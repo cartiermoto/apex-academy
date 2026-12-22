@@ -3,11 +3,11 @@ import type { Lesson } from "@/lib/types";
 export const l03Relaciones: Lesson = {
   id: "m03-l03",
   slug: "consultas-de-relacion",
-  n: 3,
+  n: 2,
   kind: "lesson",
-  minutes: 30,
+  minutes: 38,
   warmup: {
-    title: { es: "¿Te acuerdas? · Repaso de la lección 2", en: "Remember? · Review of lesson 2" },
+    title: { es: "¿Te acuerdas? · Repaso de la lección 1", en: "Remember? · Review of lesson 1" },
     prompt: { es: "¿En qué orden van estas cláusulas en una consulta?", en: "In which order do these clauses go in a query?" },
     options: [
       { es: "LIMIT, WHERE, ORDER BY", en: "LIMIT, WHERE, ORDER BY" },
@@ -15,20 +15,17 @@ export const l03Relaciones: Lesson = {
       { es: "WHERE, ORDER BY, LIMIT", en: "WHERE, ORDER BY, LIMIT" },
     ],
     answer: 2,
-    explain: { es: "Primero filtras las filas, luego las ordenas y al final recortas, como en el informe: filtros, orden y «Mostrar las 10 primeras».", en: "First you filter the rows, then you sort them and finally you trim, as in the report: filters, sort and «Show the first 10»." },
+    explain: {
+      es: "Primero filtras las filas, luego las ordenas y al final recortas, como en el informe: filtros, orden y «Mostrar las 10 primeras».",
+      en: "First you filter the rows, then you sort them and finally you trim, as in the report: filters, sort and «Show the first 10».",
+    },
   },
-  title: {
-    es: "Consultas de relación (padre e hijo)",
-    en: "Relationship queries (parent and child)",
-  },
+  title: { es: "Relaciones y subconsultas", en: "Relationships and subqueries" },
   summary: {
-    es: "Subir al padre con un punto, bajar a los hijos con una subconsulta: una sola consulta trae la cuenta, su propietario y todos sus contactos.",
-    en: "Go up to the parent with a dot, down to the children with a subquery: one query brings the account, its owner and all its contacts.",
+    es: "Subir al padre con un punto, bajar a los hijos con una subconsulta (con su propio filtro, orden y límite) y filtrar los padres por sus hijos con IN y NOT IN. Todo en una sola consulta.",
+    en: "Go up to the parent with a dot, down to the children with a subquery (with its own filter, order and limit), and filter parents by their children with IN and NOT IN. All in a single query.",
   },
-  analogy: {
-    es: "Una fórmula entre objetos hacia arriba, una related list hacia abajo",
-    en: "A cross-object formula going up, a related list going down",
-  },
+  analogy: { es: "Una fórmula entre objetos hacia arriba, una related list hacia abajo", en: "A cross-object formula going up, a related list going down" },
   objectives: [
     {
       es: "Leer campos del registro padre con la notación de punto (Account.Name, Owner.Email).",
@@ -39,15 +36,18 @@ export const l03Relaciones: Lesson = {
       en: "Bring back child records with a subquery and loop them with a nested loop.",
     },
     {
-      es: "Distinguir el campo __c del nombre de relación __r en objetos personalizados.",
-      en: "Tell the __c field apart from the __r relationship name on custom objects.",
+      es: "Encontrar el nombre de la relación hija en Object Manager y escribirlo bien en el FROM de la subconsulta.",
+      en: "Find the child relationship name in Object Manager and write it correctly in the subquery's FROM.",
     },
     {
-      es: "Filtrar por los hijos con IN (SELECT ...), como el filtro cruzado de un informe.",
-      en: "Filter by children with IN (SELECT ...), like a report's cross filter.",
+      es: "Filtrar, ordenar y limitar DENTRO de la subconsulta, sabiendo que cada padre recibe su propio resultado.",
+      en: "Filter, order and limit INSIDE the subquery, knowing each parent gets its own result.",
+    },
+    {
+      es: "Combinar en una misma consulta traer los hijos y filtrar los padres por sus hijos.",
+      en: "Combine, in one query, bringing the children back and filtering the parents by their children.",
     },
   ],
-
   theory: [
     {
       type: "lead",
@@ -220,42 +220,240 @@ for (Account a : accounts) {
       ],
     },
     {
+      type: "callout",
+      variant: "admin",
+      title: { es: "Lo configuraste tú al crear el campo", en: "You set it yourself when you created the field" },
+      text: {
+        es: "Está en Object Manager → el objeto HIJO → Fields & Relationships → el campo que apunta al padre → «Child Relationship Name». Es el nombre que elegiste en el asistente al crear la relación, junto a la etiqueta de la related list. Con __r detrás, es lo que va en el FROM.",
+        en: "It is in Object Manager → the CHILD object → Fields & Relationships → the field pointing at the parent → «Child Relationship Name». It is the name you chose in the wizard when you created the relationship, next to the related list label. With __r after it, it is what goes in the FROM.",
+      },
+      voice: "otter",
+    },
+    {
+      type: "table",
+      head: [
+        { es: "Objeto hijo", en: "Child object" },
+        { es: "Campo que apunta al padre", en: "Field pointing at the parent" },
+        { es: "En el FROM de la subconsulta", en: "In the subquery's FROM" },
+      ],
+      rows: [
+        [
+          { es: "Contact", en: "Contact" },
+          { es: "AccountId", en: "AccountId" },
+          { es: "Contacts", en: "Contacts" },
+        ],
+        [
+          { es: "Opportunity", en: "Opportunity" },
+          { es: "AccountId", en: "AccountId" },
+          { es: "Opportunities", en: "Opportunities" },
+        ],
+        [
+          { es: "Case", en: "Case" },
+          { es: "AccountId", en: "AccountId" },
+          { es: "Cases", en: "Cases" },
+        ],
+        [
+          { es: "OpportunityLineItem", en: "OpportunityLineItem" },
+          { es: "OpportunityId", en: "OpportunityId" },
+          { es: "OpportunityLineItems", en: "OpportunityLineItems" },
+        ],
+        [
+          { es: "Renewal_Line__c (personalizado)", en: "Renewal_Line__c (custom)" },
+          { es: "Contract__c", en: "Contract__c" },
+          { es: "Renewal_Lines__r (el que pusieras al crearlo)", en: "Renewal_Lines__r — whatever you named it" },
+        ],
+      ],
+    },
+    {
       type: "h",
-      text: { es: "Filtrar por los hijos: el filtro cruzado", en: "Filtering by children: the cross filter" },
+      text: { es: "La subconsulta, con su propio filtro", en: "The subquery, with its own filter" },
     },
     {
       type: "p",
       text: {
-        es: "En los informes existe el filtro cruzado: «Cuentas con Oportunidades» o «Cuentas sin Casos». En SOQL se escribe con IN o NOT IN y una consulta que devuelve Ids. Es distinto de la subconsulta del SELECT: aquella trae los hijos; esta solo los usa para decidir qué padres entran.",
-        en: "Reports have cross filters: “Accounts with Opportunities” or “Accounts without Cases”. In SOQL you write it with IN or NOT IN and a query that returns Ids. It is different from the subquery in the SELECT: that one brings the children; this one only uses them to decide which parents get in.",
+        es: "Dentro de los paréntesis de una subconsulta caben las mismas cláusulas que ya conoces. Y aquí está la idea que más cuesta al principio: se aplican a los hijos DE CADA PADRE por separado. LIMIT 3 dentro de la subconsulta no significa «tres oportunidades en total», significa «como mucho tres oportunidades por cuenta».",
+        en: "Inside a subquery's brackets fit the same clauses you already know. And here is the idea that costs most at first: they apply to EACH PARENT's children separately. LIMIT 3 inside the subquery does not mean “three opportunities in total”, it means “at most three opportunities per account”.",
       },
     },
     {
       type: "code",
       code: {
-        es: `// Cuentas CON al menos una oportunidad ganada
-[SELECT Id, Name FROM Account
- WHERE Id IN (SELECT AccountId FROM Opportunity WHERE IsWon = true)]
+        es: `List<Account> accounts = [
+    SELECT Name,
+        (SELECT Name, Amount
+         FROM Opportunities
+         WHERE IsClosed = false
+         ORDER BY Amount DESC
+         LIMIT 3)
+    FROM Account
+    WHERE Industry = 'Technology'
+];
+// 10 cuentas → hasta 30 oportunidades: las 3 mayores DE CADA UNA`,
+        en: `List<Account> accounts = [
+    SELECT Name,
+        (SELECT Name, Amount
+         FROM Opportunities
+         WHERE IsClosed = false
+         ORDER BY Amount DESC
+         LIMIT 3)
+    FROM Account
+    WHERE Industry = 'Technology'
+];
+// 10 accounts → up to 30 opportunities: the top 3 OF EACH ONE`,
+      },
+      caption: {
+        es: "El WHERE de dentro elige qué hijos vuelven. El WHERE de fuera elige qué padres. Son dos filtros distintos.",
+        en: "The inner WHERE picks which children come back. The outer WHERE picks which parents. They are two different filters.",
+      },
+    },
+    {
+      type: "callout",
+      variant: "warn",
+      title: { es: "El WHERE de dentro no quita padres", en: "The inner WHERE does not remove parents" },
+      text: {
+        es: "Si una cuenta no tiene ninguna oportunidad abierta, la consulta de arriba la devuelve IGUALMENTE, con la lista de oportunidades vacía. El filtro de la subconsulta solo decide qué hijos cuelgan de cada padre; nunca saca a un padre del resultado. Para eso hace falta la otra herramienta: IN, que viene dos apartados más abajo.",
+        en: "If an account has no open opportunities, the query above returns it ANYWAY, with an empty opportunities list. The subquery's filter only decides which children hang off each parent; it never takes a parent out of the result. For that you need the other tool: IN, two sections further down.",
+      },
+    },
+    {
+      type: "p",
+      text: {
+        es: "Cada cuenta trae sus hijos en una propiedad con el nombre de la relación (a.Opportunities, a.Contacts): una List normal que recorres con el for de siempre. Si no hay hijos llega vacía, no null, y el bucle no da ninguna vuelta.",
+        en: "Every account carries its children in a property named after the relationship (a.Opportunities, a.Contacts): a normal List you loop with the usual for. With no children it arrives empty, not null, and the loop does not go round.",
+      },
+    },
+    {
+      type: "code",
+      code: {
+        es: `for (Account a : accounts) {
+    System.debug(a.Name + ' tiene ' + a.Opportunities.size() + ' abiertas');
 
-// Cuentas SIN ningún caso
-[SELECT Id, Name FROM Account
- WHERE Id NOT IN (SELECT AccountId FROM Case)]`,
-        en: `// Accounts WITH at least one won opportunity
-[SELECT Id, Name FROM Account
- WHERE Id IN (SELECT AccountId FROM Opportunity WHERE IsWon = true)]
+    for (Opportunity o : a.Opportunities) {
+        System.debug('   ' + o.Name + ' · ' + o.Amount);
+    }
+}`,
+        en: `for (Account a : accounts) {
+    System.debug(a.Name + ' has ' + a.Opportunities.size() + ' open');
 
-// Accounts WITHOUT any case
-[SELECT Id, Name FROM Account
- WHERE Id NOT IN (SELECT AccountId FROM Case)]`,
+    for (Opportunity o : a.Opportunities) {
+        System.debug('   ' + o.Name + ' · ' + o.Amount);
+    }
+}`,
+      },
+    },
+    {
+      type: "h",
+      text: { es: "Filtrar los padres por sus hijos: IN y NOT IN", en: "Filtering parents by their children: IN and NOT IN" },
+    },
+    {
+      type: "p",
+      text: {
+        es: "Cuando lo que quieres es decidir QUÉ padres entran según sus hijos, la subconsulta va en el WHERE, detrás de IN o NOT IN, y devuelve una lista de Ids. Es exactamente el filtro cruzado de los informes: «Cuentas CON casos abiertos» es IN; «Cuentas SIN oportunidades» es NOT IN.",
+        en: "When what you want is to decide WHICH parents get in based on their children, the subquery goes in the WHERE, after IN or NOT IN, and returns a list of Ids. It is exactly the report cross filter: “Accounts WITH open cases” is IN; “Accounts WITHOUT opportunities” is NOT IN.",
+      },
+    },
+    {
+      type: "code",
+      code: {
+        es: `// Filtro cruzado «CON»: cuentas que tienen algún caso abierto
+List<Account> withOpenCases = [
+    SELECT Name FROM Account
+    WHERE Id IN (SELECT AccountId FROM Case WHERE IsClosed = false)
+];
+
+// Filtro cruzado «SIN»: cuentas que nunca han tenido una oportunidad
+List<Account> neverSold = [
+    SELECT Name FROM Account
+    WHERE Id NOT IN (SELECT AccountId FROM Opportunity)
+];`,
+        en: `// "WITH" cross filter: accounts that have some open case
+List<Account> withOpenCases = [
+    SELECT Name FROM Account
+    WHERE Id IN (SELECT AccountId FROM Case WHERE IsClosed = false)
+];
+
+// "WITHOUT" cross filter: accounts that never had an opportunity
+List<Account> neverSold = [
+    SELECT Name FROM Account
+    WHERE Id NOT IN (SELECT AccountId FROM Opportunity)
+];`,
+      },
+    },
+    {
+      type: "list",
+      items: [
+        {
+          es: "A la izquierda del IN va el Id o un campo que apunta a otro registro (AccountId, OwnerId), y sin puntos: Account.Id no vale.",
+          en: "Left of the IN goes the Id or a field pointing at another record (AccountId, OwnerId), with no dots: Account.Id is not allowed.",
+        },
+        {
+          es: "La subconsulta selecciona UN solo campo, que también apunta a un registro, y tampoco puede llevar puntos.",
+          en: "The subquery selects ONE field, which also points at a record, and it cannot use dots either.",
+        },
+        {
+          es: "Los dos lados tienen que hablar del mismo objeto: Id de Account a la izquierda, AccountId a la derecha.",
+          en: "Both sides must talk about the same object: an Account Id on the left, AccountId on the right.",
+        },
+      ],
+    },
+    {
+      type: "h",
+      text: { es: "Los límites que hay que saberse", en: "The limits you need to know" },
+    },
+    {
+      type: "table",
+      head: [
+        { es: "Regla", en: "Rule" },
+        { es: "Límite", en: "Limit" },
+        { es: "Qué significa en la práctica", en: "What it means in practice" },
+      ],
+      rows: [
+        [
+          { es: "Hacia abajo (subconsulta)", en: "Downwards (subquery)" },
+          { es: "1 nivel", en: "1 level" },
+          {
+            es: "No se anida una subconsulta dentro de otra: cuentas → oportunidades sí; cuentas → oportunidades → productos, no.",
+            en: "No subquery inside another: accounts → opportunities yes; accounts → opportunities → products, no.",
+          },
+        ],
+        [
+          { es: "Hacia arriba (punto)", en: "Upwards (dot)" },
+          { es: "5 niveles", en: "5 levels" },
+          { es: "Contact.Account.Owner.Manager.Name es válido.", en: "Contact.Account.Owner.Manager.Name is valid." },
+        ],
+        [
+          { es: "IN / NOT IN con subconsulta", en: "IN / NOT IN with a subquery" },
+          { es: "2 por consulta", en: "2 per query" },
+          {
+            es: "«Con casos abiertos Y sin oportunidades» cabe; una tercera condición así, no.",
+            en: "“With open cases AND without opportunities” fits; a third such condition does not.",
+          },
+        ],
+        [
+          { es: "Filas devueltas", en: "Rows returned" },
+          { es: "50.000 por transacción", en: "50,000 per transaction" },
+          {
+            es: "Los hijos cuentan: 200 cuentas con 10 contactos cada una son 2.200 filas, no 200.",
+            en: "Children count: 200 accounts with 10 contacts each are 2,200 rows, not 200.",
+          },
+        ],
+      ],
+    },
+    {
+      type: "diagram",
+      id: "m03-subquery-cost",
+      caption: {
+        es: "Los mismos datos, dos maneras de pedirlos. Las filas son idénticas; lo que cambia es cuántas veces preguntas. Esto es el Módulo 4 asomando la cabeza.",
+        en: "The same data, two ways of asking for it. The rows are identical; what changes is how many times you ask. This is Module 4 peeking in.",
       },
     },
     {
       type: "callout",
       variant: "admin",
-      title: { es: "¿Y por qué no un Flow? Porque Get Records no empareja padres e hijos", en: "Why not a Flow? Because Get Records does not pair parents with children" },
+      title: { es: "¿Y por qué no un Flow? Porque «las que nunca compraron» no se puede preguntar", en: "Why not a Flow? Because «the ones that never bought» cannot be asked" },
       text: {
-        es: "Para la ronda de visitas de Retail lo probé primero en Flow. «Cada cuenta con sus contactos» eran dos Get Records (las cuentas, y los contactos con AccountId In) y dos Loops anidados para emparejarlos a mano; o un Get Records por cuenta dentro del Loop, que revienta con más de 100 cuentas. Y el filtro de Get Records solo ofrece campos del propio objeto: «contactos cuya cuenta es de Retail» no se puede escribir. Desde Summer '25 hay una opción beta para traer relacionados en el mismo Get Records, solo en flows autolanzados. En SOQL, una consulta te lo da ya emparejado.",
-        en: "For the Retail visit round I tried Flow first. «Each account with its contacts» meant two Get Records (the accounts, and the contacts with AccountId In) and two nested Loops to pair them by hand; or one Get Records per account inside the Loop, which blows up past 100 accounts. And the Get Records filter only offers the object's own fields: «contacts whose account is Retail» cannot be written. Since Summer '25 there is a beta option to bring related records in the same Get Records, in autolaunched flows only. In SOQL, one query hands it to you already paired.",
+        es: "«Cuentas con negocio abierto» sale en Flow con dos Get Records y un Loop que copia los AccountId para el operador In. Pero «las que nunca han tenido una oportunidad» obliga a traer al flow todas las oportunidades de la historia solo para saber qué cuentas tienen alguna, y en una org con años de datos ese Get Records revienta en «Too many query rows: 50001». Con NOT IN (SELECT AccountId FROM Opportunity), el cruce lo hace la base de datos y a tu código solo llegan las cuentas.",
+        en: "«Accounts with open business» comes out of Flow with two Get Records and a Loop that copies the AccountIds for the In operator. But «the ones that never had an opportunity» forces you to bring every opportunity in history into the flow just to learn which accounts have one, and in an org with years of data that Get Records blows up with «Too many query rows: 50001». With NOT IN (SELECT AccountId FROM Opportunity), the database does the match and only the accounts reach your code.",
       },
       voice: "otter",
     },
@@ -292,12 +490,11 @@ for (Account a : accounts) {
       variant: "recall",
       title: { es: "Antes de seguir", en: "Before moving on" },
       text: {
-        es: "Sin mirar: desde Opportunity, ¿cómo pides el sector de su cuenta? Desde Account, ¿qué escribes en el FROM de la subconsulta para traer sus oportunidades? ¿Qué sufijo usa un camino personalizado?",
-        en: "Without looking: from Opportunity, how do you ask for its account's industry? From Account, what goes in the subquery's FROM to bring its opportunities? What suffix does a custom path use?",
+        es: "Sin mirar arriba: desde Opportunity, ¿cómo pides el sector de su cuenta? Desde Account, ¿qué va en el FROM de la subconsulta para traer sus oportunidades? ¿Qué significa LIMIT 3 dentro de una subconsulta? ¿Y una cuenta sin hijos que cumplan su WHERE, sale o no sale?",
+        en: "Without looking up: from Opportunity, how do you ask for its account's industry? From Account, what goes in the subquery's FROM to bring its opportunities? What does LIMIT 3 inside a subquery mean? And does an account with no children matching its WHERE come back or not?",
       },
     },
   ],
-
   quiz: [
     {
       id: "m03-l03-q1",
@@ -317,24 +514,17 @@ for (Account a : accounts) {
         es: "Subes de Opportunity a Account y de Account a su Owner: dos puntos, dos niveles. Los campos Id (AccountId) guardan el valor; el camino es sin «Id».",
         en: "You climb from Opportunity to Account and from Account to its Owner: two dots, two levels. The Id fields (AccountId) store the value; the path is without “Id”.",
       },
-      tags: ["recall"],
+      tags: [
+        "recall",
+      ],
     },
     {
       id: "m03-l03-q2",
       kind: "single",
-      prompt: {
-        es: "Esta subconsulta no compila. ¿Por qué?",
-        en: "This subquery does not compile. Why?",
-      },
-      code: {
-        es: `[SELECT Name, (SELECT LastName FROM Contact) FROM Account]`,
-        en: `[SELECT Name, (SELECT LastName FROM Contact) FROM Account]`,
-      },
+      prompt: { es: "Esta subconsulta no compila. ¿Por qué?", en: "This subquery does not compile. Why?" },
+      code: { es: "[SELECT Name, (SELECT LastName FROM Contact) FROM Account]", en: "[SELECT Name, (SELECT LastName FROM Contact) FROM Account]" },
       options: [
-        {
-          es: "Dentro de la subconsulta va el nombre de la relación en plural: Contacts.",
-          en: "Inside the subquery goes the relationship name in plural: Contacts.",
-        },
+        { es: "Dentro de la subconsulta va el nombre de la relación en plural: Contacts.", en: "Inside the subquery goes the relationship name in plural: Contacts." },
         { es: "Las subconsultas no pueden pedir LastName.", en: "Subqueries cannot ask for LastName." },
         { es: "Falta un WHERE en la subconsulta.", en: "The subquery is missing a WHERE." },
       ],
@@ -343,7 +533,9 @@ for (Account a : accounts) {
         es: "Contact es el objeto; Contacts es la relación de la cuenta hacia sus contactos, el nombre de la related list.",
         en: "Contact is the object; Contacts is the account's relationship to its contacts, the related list's name.",
       },
-      tags: ["find-error"],
+      tags: [
+        "find-error",
+      ],
     },
     {
       id: "m03-l03-q3",
@@ -362,35 +554,9 @@ for (Account a : accounts) {
         es: "Customer__c guarda el Id; Customer__r es el camino hasta el registro. El nombre del objeto padre (Account) no se usa aquí: se usa el de la relación.",
         en: "Customer__c stores the Id; Customer__r is the path to the record. The parent object's name (Account) is not used here: the relationship's name is.",
       },
-      tags: ["recall"],
-    },
-    {
-      id: "m03-l03-q4",
-      kind: "single",
-      prompt: {
-        es: "¿Qué muestra este código para una cuenta que no tiene ningún contacto?",
-        en: "What does this code print for an account with no contacts?",
-      },
-      code: {
-        es: `Account a = [SELECT Name, (SELECT Id FROM Contacts)
-             FROM Account WHERE Name = 'Solo' LIMIT 1];
-System.debug(a.Contacts.size());`,
-        en: `Account a = [SELECT Name, (SELECT Id FROM Contacts)
-             FROM Account WHERE Name = 'Solo' LIMIT 1];
-System.debug(a.Contacts.size());`,
-      },
-      options: [
-        { es: "0", en: "0" },
-        { es: "null", en: "null" },
-        { es: "NullPointerException", en: "NullPointerException" },
+      tags: [
+        "recall",
       ],
-      answer: 0,
-      explain: {
-        es: "Los hijos de una subconsulta siempre llegan como lista, aunque sea vacía. Vacía no es null: lo viste con las colecciones.",
-        en: "A subquery's children always arrive as a list, even an empty one. Empty is not null: you saw it with collections.",
-      },
-      tags: ["predict-output", "spaced"],
-      from: { es: "Repaso · M1 L8", en: "Review · M1 L8" },
     },
     {
       id: "m03-l03-q5",
@@ -400,62 +566,140 @@ System.debug(a.Contacts.size());`,
         en: "Marketing wants the accounts that have NO opportunity at all, for an acquisition campaign. Which is the BEST query?",
       },
       options: [
-        {
-          es: "WHERE Id NOT IN (SELECT AccountId FROM Opportunity)",
-          en: "WHERE Id NOT IN (SELECT AccountId FROM Opportunity)",
-        },
+        { es: "WHERE Id NOT IN (SELECT AccountId FROM Opportunity)", en: "WHERE Id NOT IN (SELECT AccountId FROM Opportunity)" },
         {
           es: "Traer todas las cuentas con (SELECT Id FROM Opportunities) y quedarte en Apex con las que tienen la lista vacía",
           en: "Bring all accounts with (SELECT Id FROM Opportunities) and keep in Apex the ones with an empty list",
         },
-        {
-          es: "WHERE Opportunities = null",
-          en: "WHERE Opportunities = null",
-        },
+        { es: "WHERE Opportunities = null", en: "WHERE Opportunities = null" },
       ],
       answer: 0,
       explain: {
         es: "Es el filtro cruzado «Cuentas sin Oportunidades»: la base de datos decide y solo viajan las cuentas que buscas. La segunda funciona pero trae todas las cuentas y sus hijos; la tercera no es SOQL válido.",
         en: "It is the “Accounts without Opportunities” cross filter: the database decides and only the accounts you want travel. The second works but brings every account and its children; the third is not valid SOQL.",
       },
-      tags: ["interleaving"],
+      tags: [
+        "interleaving",
+      ],
     },
     {
-      id: "m03-l03-q6",
-      kind: "multi",
+      id: "m03-l08-q1",
+      kind: "single",
       prompt: {
-        es: "¿Qué afirmaciones son ciertas?",
-        en: "Which statements are true?",
+        es: "Hay 10 cuentas de Technology y cada una tiene 8 oportunidades abiertas. ¿Cuántas oportunidades devuelve esta consulta en total?",
+        en: "There are 10 Technology accounts and each has 8 open opportunities. How many opportunities does this query return in total?",
+      },
+      code: {
+        es: `[SELECT Name,
+    (SELECT Name FROM Opportunities
+     WHERE IsClosed = false ORDER BY Amount DESC LIMIT 3)
+ FROM Account WHERE Industry = 'Technology']`,
+        en: `[SELECT Name,
+    (SELECT Name FROM Opportunities
+     WHERE IsClosed = false ORDER BY Amount DESC LIMIT 3)
+ FROM Account WHERE Industry = 'Technology']`,
+      },
+      options: [
+        { es: "30", en: "30" },
+        { es: "3", en: "3" },
+        { es: "80", en: "80" },
+        { es: "10", en: "10" },
+      ],
+      answer: 0,
+      explain: {
+        es: "El LIMIT de la subconsulta se aplica a los hijos de CADA cuenta por separado: 3 por cuenta × 10 cuentas = 30.",
+        en: "The subquery's LIMIT applies to EACH account's children separately: 3 per account × 10 accounts = 30.",
+      },
+      tags: [
+        "predict-output",
+      ],
+    },
+    {
+      id: "m03-l08-q3",
+      kind: "single",
+      prompt: {
+        es: "Una cuenta de Technology no tiene ninguna oportunidad abierta. ¿Qué pasa con ella en la consulta de la pregunta 1?",
+        en: "A Technology account has no open opportunities. What happens to it in the query from question 1?",
+      },
+      options: [
+        { es: "Aparece en el resultado, con la lista de oportunidades vacía.", en: "It appears in the result, with an empty opportunities list." },
+        { es: "No aparece: el WHERE de la subconsulta la descarta.", en: "It does not appear: the subquery's WHERE discards it." },
+        { es: "Aparece con a.Opportunities igual a null.", en: "It appears with a.Opportunities equal to null." },
+        { es: "La consulta lanza una excepción.", en: "The query throws an exception." },
+      ],
+      answer: 0,
+      explain: {
+        es: "El WHERE de dentro solo elige qué hijos cuelgan de cada padre; nunca quita padres. La lista llega vacía (no null), así que recorrerla es seguro. Para quitar esa cuenta haría falta un IN en el WHERE de fuera.",
+        en: "The inner WHERE only picks which children hang off each parent; it never removes parents. The list arrives empty — not null — so looping it is safe. Removing that account would take an IN in the outer WHERE.",
+      },
+      tags: [
+        "predict-output",
+      ],
+    },
+    {
+      id: "m03-l08-q4",
+      kind: "single",
+      prompt: {
+        es: "Quieres cada cuenta con sus oportunidades, y dentro de cada oportunidad sus productos. ¿Qué pasa con esta consulta?",
+        en: "You want each account with its opportunities, and inside each opportunity its products. What happens with this query?",
+      },
+      code: {
+        es: `[SELECT Name,
+    (SELECT Name,
+        (SELECT Quantity FROM OpportunityLineItems)
+     FROM Opportunities)
+ FROM Account]`,
+        en: `[SELECT Name,
+    (SELECT Name,
+        (SELECT Quantity FROM OpportunityLineItems)
+     FROM Opportunities)
+ FROM Account]`,
       },
       options: [
         {
-          es: "Puedes filtrar por un campo del padre: WHERE Account.Industry = 'Retail'.",
-          en: "You can filter on a parent field: WHERE Account.Industry = 'Retail'.",
+          es: "No compila: hacia abajo solo se baja un nivel, no se anida una subconsulta dentro de otra.",
+          en: "It does not compile: you only go one level down, a subquery cannot nest inside another.",
         },
-        { es: "SOQL tiene JOIN como SQL.", en: "SOQL has JOIN like SQL." },
-        {
-          es: "La subconsulta puede tener su propio ORDER BY.",
-          en: "The subquery can have its own ORDER BY.",
-        },
-        {
-          es: "c.Account.Name es seguro aunque el contacto no tenga cuenta.",
-          en: "c.Account.Name is safe even if the contact has no account.",
-        },
+        { es: "Funciona y trae los tres niveles.", en: "It works and brings all three levels." },
+        { es: "Compila, pero ignora la subconsulta de productos.", en: "It compiles, but ignores the products subquery." },
+        { es: "Funciona solo si se añade LIMIT a cada subconsulta.", en: "It works only if LIMIT is added to each subquery." },
       ],
-      answers: [0, 2],
+      answer: 0,
       explain: {
-        es: "No hay JOIN: recorres relaciones. Y si el padre falta, c.Account es null: usa c.Account?.Name.",
-        en: "There is no JOIN: you walk relationships. And if the parent is missing, c.Account is null: use c.Account?.Name.",
+        es: "Hacia arriba se suben hasta cinco niveles con puntos; hacia abajo, uno solo. La salida habitual es consultar desde el nivel del medio: SELECT Name, Account.Name, (SELECT Quantity FROM OpportunityLineItems) FROM Opportunity.",
+        en: "Upwards you climb up to five levels with dots; downwards, only one. The usual way out is to query from the middle level: SELECT Name, Account.Name, (SELECT Quantity FROM OpportunityLineItems) FROM Opportunity.",
       },
-      tags: ["interleaving", "spaced"],
-      from: { es: "Repaso · M1 L6", en: "Review · M1 L6" },
+      tags: [
+        "find-error",
+      ],
+    },
+    {
+      id: "m03-l08-q6",
+      kind: "single",
+      prompt: {
+        es: "Una consulta trae las cuentas con sus contactos y sus oportunidades, con dos subconsultas en el SELECT. ¿Cuántas de las 100 consultas SOQL de la transacción gasta?",
+        en: "A query brings accounts with their contacts and opportunities, using two subqueries in the SELECT. How many of the transaction's 100 SOQL queries does it use?",
+      },
+      options: [
+        { es: "1", en: "1" },
+        { es: "3", en: "3" },
+        { es: "Una por cada cuenta devuelta", en: "One per account returned" },
+        { es: "2", en: "2" },
+      ],
+      answer: 0,
+      explain: {
+        es: "Es una sola sentencia SOQL, traiga los hijos que traiga. Las filas sí cuentan todas para el tope de 50.000: cuentas, contactos y oportunidades.",
+        en: "It is a single SOQL statement, however many children it brings. The rows do all count towards the 50,000 cap: accounts, contacts and opportunities.",
+      },
+      tags: [
+        "recall",
+      ],
     },
   ],
-
   exercise: {
     prompt: {
-      es: "TAREA 3 DE 8 · Las oportunidades ya están filtradas; ahora la revisión cruza objetos: cada cuenta con su propietario y sus contactos. El responsable de cuentas de Retail quiere, antes de su ronda de visitas, cada cuenta de Retail con su propietario y la lista de sus contactos ordenada por apellido. Escríbelo con una sola consulta.",
-      en: "TASK 3 OF 8 · The opportunities are filtered; now the review crosses objects: each account with its owner and its contacts. The Retail account manager wants, before their round of visits, each Retail account with its owner and its list of contacts sorted by last name. Write it with a single query.",
+      es: "TAREA 2 DE 4 · La revisión cruza objetos. Parte 1: el responsable de cuentas de Retail quiere, antes de su ronda de visitas, cada cuenta de Retail con su propietario y sus contactos, en una sola consulta. Parte 2: para la reunión del lunes, dos listas más: las cuentas de Retail con negocio abierto (cada una con su propietario y sus tres oportunidades abiertas más grandes) y, aparte, las de Retail que nunca han tenido una oportunidad.",
+      en: "TASK 2 OF 4 · The review crosses objects. Part 1: the Retail account manager wants, before the round of visits, each Retail account with its owner and its contacts, in a single query. Part 2: for Monday's meeting, two more lists: the Retail accounts with open business (each with its owner and its three largest open opportunities) and, separately, the Retail ones that have never had an opportunity.",
     },
     brief: [
       {
@@ -466,18 +710,36 @@ System.debug(a.Contacts.size());`,
         es: "Dentro de la misma consulta, los contactos de cada cuenta con LastName y Email, ordenados por apellido.",
         en: "Inside the same query, each account's contacts with LastName and Email, sorted by last name.",
       },
+      { es: "Solo cuentas cuyo Industry sea 'Retail'.", en: "Only accounts whose Industry is 'Retail'." },
+      { es: "Recorre las cuentas mostrando nombre y propietario, y dentro, cada contacto.", en: "Loop the accounts showing name and owner, and inside, each contact." },
       {
-        es: "Solo cuentas cuyo Industry sea 'Retail'.",
-        en: "Only accounts whose Industry is 'Retail'.",
+        es: "pipeline: una List<Account> con el nombre de la cuenta y el nombre de su propietario.",
+        en: "pipeline: a List<Account> with the account name and its owner's name.",
       },
       {
-        es: "Recorre las cuentas mostrando nombre y propietario, y dentro, cada contacto.",
-        en: "Loop the accounts showing name and owner, and inside, each contact.",
+        es: "Dentro de la misma consulta, de cada cuenta, sus oportunidades ABIERTAS con Name, Amount y StageName: solo las tres de mayor importe.",
+        en: "In that same query, for each account, its OPEN opportunities with Name, Amount and StageName: only the three largest by amount.",
       },
+      {
+        es: "En pipeline solo entran cuentas de Retail que tengan AL MENOS una oportunidad abierta. Una cuenta sin negocio abierto no debe aparecer con la lista vacía.",
+        en: "pipeline only takes Retail accounts with AT LEAST one open opportunity. An account with no open business must not show up with an empty list.",
+      },
+      {
+        es: "Recorre pipeline mostrando cada cuenta con su propietario y, debajo, cada una de sus oportunidades.",
+        en: "Loop pipeline showing each account with its owner and, beneath it, each of its opportunities.",
+      },
+      {
+        es: "noPipeline: las cuentas de Retail que no tienen ninguna oportunidad, ni abierta ni cerrada.",
+        en: "noPipeline: the Retail accounts with no opportunity at all, open or closed.",
+      },
+      { es: "toAssign: cuántas cuentas hay en noPipeline, calculado.", en: "toAssign: how many accounts are in noPipeline, computed." },
+      { es: "«Abierta» es IsClosed = false. Y ninguna consulta dentro de un bucle.", en: "“Open” is IsClosed = false. And no query inside a loop." },
     ],
     starter: {
       es: `// CASO: la revisión trimestral de cartera del equipo de cuentas
-// Tarea 3 de 8: cuentas con su propietario y sus contactos, en una consulta.
+// Tarea 2 de 4: cuentas con su propietario, sus contactos y su negocio abierto.
+
+// Parte 1 · Cuentas con su propietario y sus contactos, en una consulta.
 
 List<Account> accounts = [
     SELECT Id, Name
@@ -487,9 +749,18 @@ List<Account> accounts = [
 for (Account a : accounts) {
 
 }
+
+
+// Parte 2 · La cartera con negocio abierto, y la que nunca ha comprado.
+
+// Revisión de cartera de Retail · reunión del lunes
+// Dos consultas: la cartera con negocio abierto y las cuentas sin estrenar.
+
 `,
       en: `// CASE: the account team's quarterly portfolio review
-// Task 3 of 8: accounts with their owner and contacts, in one query.
+// Task 2 of 4: accounts with their owner, their contacts and their open business.
+
+// Part 1 · Accounts with their owner and contacts, in one query.
 
 List<Account> accounts = [
     SELECT Id, Name
@@ -499,20 +770,27 @@ List<Account> accounts = [
 for (Account a : accounts) {
 
 }
+
+
+// Part 2 · The portfolio with open business, and the part that never bought.
+
+// Retail portfolio review · Monday's meeting
+// Two queries: the portfolio with open business and the untouched accounts.
+
 `,
     },
     hints: [
       {
-        es: "Yo lo veo como la página de una cuenta: arriba, el propietario (un punto, como en una fórmula); abajo, la related list de contactos (una subconsulta en el SELECT). Dos direcciones en una consulta.",
-        en: "I see it as an account's page: at the top, the owner (a dot, as in a formula); below, the contacts related list (a subquery in the SELECT). Two directions in one query.",
+        es: "Mira de qué parte es el check en rojo. En la 1 suele ser el FROM de la subconsulta (va el nombre de la relación, en plural) o leer los hijos sin recorrerlos. En la 2, confundir traer hijos con filtrar padres por sus hijos.",
+        en: "Check which part the red check belongs to. In part 1 it is usually the subquery's FROM (it takes the relationship name, in plural) or reading the children without looping them. In part 2, mixing up bringing children with filtering parents by their children.",
       },
       {
-        es: "Lo que me ayudó: la subconsulta va entre paréntesis y su FROM usa el nombre de la relación, Contacts, en plural, como la related list. Dentro del for de cuentas, otro for recorre a.Contacts.",
-        en: "What helped me: the subquery goes in brackets and its FROM uses the relationship name, Contacts, in the plural, like the related list. Inside the account for, another for walks a.Contacts.",
+        es: "Hacia el padre, un punto: Owner.Name. Hacia los hijos, una subconsulta en el SELECT, con su propio WHERE, ORDER BY y LIMIT, que se aplican a los hijos de cada padre. Para decidir qué padres entran, la subconsulta va en el WHERE: Id IN (…) para «con» y Id NOT IN (…) para «sin».",
+        en: "To the parent, a dot: Owner.Name. To the children, a subquery in the SELECT, with its own WHERE, ORDER BY and LIMIT, applied to each parent's children. To decide which parents get in, the subquery goes in the WHERE: Id IN (…) for “with” and Id NOT IN (…) for “without”.",
       },
       {
-        es: "Te dejo el esquema: SELECT Id, Name, Owner.Name, (SELECT LastName, Email FROM Contacts ORDER BY LastName) FROM Account WHERE Industry = 'Retail'. Luego for (Contact c : a.Contacts) { ... }",
-        en: "Here is the outline: SELECT Id, Name, Owner.Name, (SELECT LastName, Email FROM Contacts ORDER BY LastName) FROM Account WHERE Industry = 'Retail' — then for (Contact c : a.Contacts) { ... }",
+        es: "Te dejo los moldes: (SELECT LastName, Email FROM Contacts ORDER BY LastName) en el SELECT; for (Contact c : a.Contacts) { … } para recorrerlos; y WHERE Industry = 'Retail' AND Id NOT IN (SELECT AccountId FROM Opportunity) para las que nunca compraron.",
+        en: "Here are the templates: (SELECT LastName, Email FROM Contacts ORDER BY LastName) in the SELECT; for (Contact c : a.Contacts) { … } to loop them; and WHERE Industry = 'Retail' AND Id NOT IN (SELECT AccountId FROM Opportunity) for the ones that never bought.",
       },
     ],
     solution: {
@@ -528,7 +806,34 @@ for (Account a : accounts) {
     for (Contact c : a.Contacts) {
         System.debug('   · ' + c.LastName + ' <' + c.Email + '>');
     }
-}`,
+}
+
+List<Account> pipeline = [
+    SELECT Id, Name, Owner.Name,
+        (SELECT Name, Amount, StageName
+         FROM Opportunities
+         WHERE IsClosed = false
+         ORDER BY Amount DESC
+         LIMIT 3)
+    FROM Account
+    WHERE Industry = 'Retail'
+      AND Id IN (SELECT AccountId FROM Opportunity WHERE IsClosed = false)
+];
+
+for (Account a : pipeline) {
+    System.debug(a.Name + ' · ' + a.Owner.Name);
+    for (Opportunity o : a.Opportunities) {
+        System.debug('   ' + o.Name + ' · ' + o.Amount + ' · ' + o.StageName);
+    }
+}
+
+List<Account> noPipeline = [
+    SELECT Id, Name
+    FROM Account
+    WHERE Industry = 'Retail'
+      AND Id NOT IN (SELECT AccountId FROM Opportunity)
+];
+Integer toAssign = noPipeline.size();`,
       en: `List<Account> accounts = [
     SELECT Id, Name, Owner.Name,
            (SELECT LastName, Email FROM Contacts ORDER BY LastName)
@@ -541,20 +846,44 @@ for (Account a : accounts) {
     for (Contact c : a.Contacts) {
         System.debug('   · ' + c.LastName + ' <' + c.Email + '>');
     }
-}`,
+}
+
+List<Account> pipeline = [
+    SELECT Id, Name, Owner.Name,
+        (SELECT Name, Amount, StageName
+         FROM Opportunities
+         WHERE IsClosed = false
+         ORDER BY Amount DESC
+         LIMIT 3)
+    FROM Account
+    WHERE Industry = 'Retail'
+      AND Id IN (SELECT AccountId FROM Opportunity WHERE IsClosed = false)
+];
+
+for (Account a : pipeline) {
+    System.debug(a.Name + ' · ' + a.Owner.Name);
+    for (Opportunity o : a.Opportunities) {
+        System.debug('   ' + o.Name + ' · ' + o.Amount + ' · ' + o.StageName);
+    }
+}
+
+List<Account> noPipeline = [
+    SELECT Id, Name
+    FROM Account
+    WHERE Industry = 'Retail'
+      AND Id NOT IN (SELECT AccountId FROM Opportunity)
+];
+Integer toAssign = noPipeline.size();`,
     },
     checks: [
       {
         id: "m03-l03-c1",
-        label: {
-          es: "Pide el nombre del propietario con Owner.Name",
-          en: "Asks for the owner's name with Owner.Name",
+        label: { es: "Pide el nombre del propietario con Owner.Name", en: "Asks for the owner's name with Owner.Name" },
+        rule: {
+          op: "match",
+          pattern: "SELECT[^\\]]*\\bOwner\\.Name\\b[^\\]]*FROM\\s+Account\\b",
         },
-        rule: { op: "match", pattern: "SELECT[^\\]]*\\bOwner\\.Name\\b[^\\]]*FROM\\s+Account\\b" },
-        onFail: {
-          es: "Sube al propietario con un punto en el SELECT: Owner.Name.",
-          en: "Climb to the owner with a dot in the SELECT: Owner.Name.",
-        },
+        onFail: { es: "Sube al propietario con un punto en el SELECT: Owner.Name.", en: "Climb to the owner with a dot in the SELECT: Owner.Name." },
         otter: {
           es: "El propietario es el padre, así que subes con un punto, igual que en una fórmula entre objetos: Owner.Name en el SELECT.",
           en: "The owner is the parent, so you go up with a dot, just as in a cross-object formula: Owner.Name in the SELECT.",
@@ -562,15 +891,18 @@ for (Account a : accounts) {
       },
       {
         id: "m03-l03-c2",
-        label: {
-          es: "Una subconsulta trae LastName y Email de Contacts",
-          en: "A subquery brings LastName and Email from Contacts",
-        },
+        label: { es: "Una subconsulta trae LastName y Email de Contacts", en: "A subquery brings LastName and Email from Contacts" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "\\(\\s*SELECT[^)]*\\bLastName\\b[^)]*FROM\\s+Contacts\\b" },
-            { op: "match", pattern: "\\(\\s*SELECT[^)]*\\bEmail\\b[^)]*FROM\\s+Contacts\\b" },
+            {
+              op: "match",
+              pattern: "\\(\\s*SELECT[^)]*\\bLastName\\b[^)]*FROM\\s+Contacts\\b",
+            },
+            {
+              op: "match",
+              pattern: "\\(\\s*SELECT[^)]*\\bEmail\\b[^)]*FROM\\s+Contacts\\b",
+            },
           ],
         },
         onFail: {
@@ -584,11 +916,11 @@ for (Account a : accounts) {
       },
       {
         id: "m03-l03-c3",
-        label: {
-          es: "Los contactos van ordenados por apellido",
-          en: "Contacts are sorted by last name",
+        label: { es: "Los contactos van ordenados por apellido", en: "Contacts are sorted by last name" },
+        rule: {
+          op: "match",
+          pattern: "FROM\\s+Contacts\\s+ORDER\\s+BY\\s+LastName\\b",
         },
-        rule: { op: "match", pattern: "FROM\\s+Contacts\\s+ORDER\\s+BY\\s+LastName\\b" },
         onFail: {
           es: "El orden de la related list va dentro de la subconsulta: FROM Contacts ORDER BY LastName.",
           en: "The related list's sort goes inside the subquery: FROM Contacts ORDER BY LastName.",
@@ -600,15 +932,12 @@ for (Account a : accounts) {
       },
       {
         id: "m03-l03-c4",
-        label: {
-          es: "Filtra las cuentas de Retail",
-          en: "Filters Retail accounts",
+        label: { es: "Filtra las cuentas de Retail", en: "Filters Retail accounts" },
+        rule: {
+          op: "match",
+          pattern: "FROM\\s+Account\\s+WHERE\\s+Industry\\s*=\\s*'Retail'",
         },
-        rule: { op: "match", pattern: "FROM\\s+Account\\s+WHERE\\s+Industry\\s*=\\s*'Retail'" },
-        onFail: {
-          es: "Después de FROM Account: WHERE Industry = 'Retail'.",
-          en: "After FROM Account: WHERE Industry = 'Retail'.",
-        },
+        onFail: { es: "Después de FROM Account: WHERE Industry = 'Retail'.", en: "After FROM Account: WHERE Industry = 'Retail'." },
         otter: {
           es: "Es el filtro de tu informe: después de FROM Account, WHERE Industry = 'Retail'.",
           en: "It is your report filter: after FROM Account, WHERE Industry = 'Retail'.",
@@ -616,15 +945,18 @@ for (Account a : accounts) {
       },
       {
         id: "m03-l03-c5",
-        label: {
-          es: "Un bucle anidado recorre a.Contacts",
-          en: "A nested loop walks a.Contacts",
-        },
+        label: { es: "Un bucle anidado recorre a.Contacts", en: "A nested loop walks a.Contacts" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "for\\s*\\(\\s*Contact\\s+\\w+\\s*:\\s*\\w+\\.Contacts\\s*\\)" },
-            { op: "match", pattern: "System\\.debug\\([^;]*\\.Owner\\.Name\\b[^;]*\\)" },
+            {
+              op: "match",
+              pattern: "for\\s*\\(\\s*Contact\\s+\\w+\\s*:\\s*\\w+\\.Contacts\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "System\\.debug\\([^;]*\\.Owner\\.Name\\b[^;]*\\)",
+            },
           ],
         },
         onFail: {
@@ -640,16 +972,183 @@ for (Account a : accounts) {
           en: "One query, three levels of information: account, owner and contacts. That is how SOQL thinks.",
         },
       },
+      {
+        id: "l08-c1",
+        label: { es: "pipeline trae el propietario subiendo al padre", en: "pipeline brings the owner by going up to the parent" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "List\\s*<\\s*Account\\s*>\\s+pipeline\\s*=\\s*\\[",
+            },
+            {
+              op: "match",
+              pattern: "Owner\\s*\\.\\s*Name",
+            },
+          ],
+        },
+        onFail: {
+          es: "El propietario es el padre de la cuenta: se sube con un punto, Owner.Name, dentro del SELECT de pipeline.",
+          en: "The owner is the account's parent: you go up with a dot, Owner.Name, in pipeline's SELECT.",
+        },
+        otter: {
+          es: "El propietario es el padre de la cuenta, como en una fórmula entre objetos: se sube con un punto, Owner.Name, dentro del SELECT de pipeline.",
+          en: "The owner is the account's parent, as in a cross-object formula: you go up with a dot, Owner.Name, inside pipeline's SELECT.",
+        },
+      },
+      {
+        id: "l08-c2",
+        label: { es: "La subconsulta trae las tres oportunidades mayores de cada cuenta", en: "The subquery brings each account's three largest opportunities" },
+        rule: {
+          op: "match",
+          pattern: "\\(\\s*SELECT[^()]*FROM\\s+Opportunities\\b[^()]*ORDER\\s+BY\\s+Amount\\s+DESC[^()]*LIMIT\\s+3\\s*\\)",
+        },
+        onFail: {
+          es: "Dentro de los paréntesis: FROM Opportunities (el nombre de la relación, en plural), ORDER BY Amount DESC y LIMIT 3. Ese LIMIT se aplica a cada cuenta por separado, que es justo lo que pide Ventas.",
+          en: "Inside the brackets: FROM Opportunities (the relationship name, plural), ORDER BY Amount DESC and LIMIT 3. That LIMIT applies to each account separately, which is exactly what Sales asks for.",
+        },
+        otter: {
+          es: "Las tres mayores de cada cuenta son su related list ordenada y recortada: dentro de los paréntesis, FROM Opportunities (el nombre de la relación, en plural), ORDER BY Amount DESC y LIMIT 3. Ese LIMIT se aplica a cada cuenta por separado.",
+          en: "Each account's three biggest are its related list, sorted and trimmed: inside the brackets, FROM Opportunities (the relationship name, plural), ORDER BY Amount DESC and LIMIT 3. That LIMIT applies to each account separately.",
+        },
+        onPass: {
+          es: "LIMIT dentro de la subconsulta = como mucho tres POR CUENTA, no tres en total.",
+          en: "LIMIT inside the subquery = at most three PER ACCOUNT, not three in total.",
+        },
+      },
+      {
+        id: "l08-c3",
+        label: { es: "Solo entran cuentas con negocio abierto (IN en el WHERE de fuera)", en: "Only accounts with open business get in (IN in the outer WHERE)" },
+        rule: {
+          op: "match",
+          pattern: "\\bId\\s+IN\\s*\\(\\s*SELECT\\s+AccountId\\s+FROM\\s+Opportunity\\s+WHERE\\s+IsClosed\\s*=\\s*false\\s*\\)",
+        },
+        onFail: {
+          es: "El WHERE de la subconsulta del SELECT no quita cuentas: una cuenta sin oportunidades abiertas saldría igualmente, con la lista vacía. Para dejarla fuera hace falta Id IN (SELECT AccountId FROM Opportunity WHERE IsClosed = false) en el WHERE de fuera.",
+          en: "The SELECT subquery's WHERE removes no accounts: an account with no open opportunities would still come back, with an empty list. Keeping it out takes Id IN (SELECT AccountId FROM Opportunity WHERE IsClosed = false) in the outer WHERE.",
+        },
+        otter: {
+          es: "Aquí caí yo: el WHERE de la subconsulta decide qué oportunidades viajan, pero no quita cuentas. Una cuenta sin negocio abierto saldría igual, con la lista vacía. Es tu filtro cruzado «Cuentas con Oportunidades»: Id IN (SELECT AccountId FROM Opportunity WHERE IsClosed = false) en el WHERE de fuera.",
+          en: "This is where I fell: the subquery's WHERE decides which opportunities travel, but it removes no accounts. An account with no open business would still come out, with an empty list. It is your «Accounts with Opportunities» cross filter: Id IN (SELECT AccountId FROM Opportunity WHERE IsClosed = false) in the outer WHERE.",
+        },
+        onPass: {
+          es: "Ese es el punto difícil del ejercicio: IsClosed = false aparece dos veces porque son dos filtros distintos (qué cuentas entran y qué oportunidades viajan con ellas).",
+          en: "That is the hard part of the exercise: IsClosed = false appears twice because they are two different filters — which accounts get in, and which opportunities travel with them.",
+        },
+      },
+      {
+        id: "l08-c4",
+        label: { es: "Las dos listas se quedan en Retail", en: "Both lists stay in Retail" },
+        rule: {
+          op: "count",
+          pattern: "Industry\\s*=\\s*'Retail'",
+          min: 2,
+        },
+        onFail: {
+          es: "Cada consulta tiene su propio WHERE: las dos necesitan Industry = 'Retail'. Si la segunda no lo lleva, prospección recibiría cuentas de toda la org.",
+          en: "Each query has its own WHERE: both need Industry = 'Retail'. If the second lacks it, prospecting would receive accounts from the whole org.",
+        },
+        otter: {
+          es: "Cada consulta es un informe distinto, con sus propios filtros: las dos necesitan Industry = 'Retail'. Si la segunda no lo lleva, prospección recibiría cuentas de toda la org.",
+          en: "Each query is a different report, with its own filters: both need Industry = 'Retail'. If the second one lacks it, prospecting would get accounts from the whole org.",
+        },
+      },
+      {
+        id: "l08-c5",
+        label: { es: "Recorre las cuentas y, dentro, sus oportunidades", en: "Loops the accounts and, inside, their opportunities" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "for\\s*\\(\\s*Account\\s+(\\w+)\\s*:\\s*pipeline\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "for\\s*\\(\\s*Opportunity\\s+\\w+\\s*:\\s*\\w+\\s*\\.\\s*Opportunities\\s*\\)",
+            },
+          ],
+        },
+        onFail: {
+          es: "Un for por las cuentas de pipeline y, dentro, otro por a.Opportunities: los hijos viajan en una propiedad con el nombre de la relación.",
+          en: "One for over pipeline's accounts and, inside, another over a.Opportunities: the children travel in a property named after the relationship.",
+        },
+        otter: {
+          es: "Como leer la página de cada cuenta con su related list: un for por las cuentas de pipeline y, dentro, otro por a.Opportunities.",
+          en: "Like reading each account's page with its related list: a for over pipeline's accounts and, inside it, another over a.Opportunities.",
+        },
+      },
+      {
+        id: "l08-c6",
+        label: { es: "noPipeline usa NOT IN contra todas las oportunidades", en: "noPipeline uses NOT IN against every opportunity" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "List\\s*<\\s*Account\\s*>\\s+noPipeline\\s*=\\s*\\[",
+            },
+            {
+              op: "match",
+              pattern: "\\bId\\s+NOT\\s+IN\\s*\\(\\s*SELECT\\s+AccountId\\s+FROM\\s+Opportunity\\s*\\)",
+            },
+          ],
+        },
+        onFail: {
+          es: "«Nunca ha tenido una oportunidad» es el filtro cruzado SIN: Id NOT IN (SELECT AccountId FROM Opportunity). Sin filtro dentro: si le pones IsClosed = false, entrarían cuentas que sí tuvieron negocio, aunque ya esté cerrado.",
+          en: "“Never had an opportunity” is the WITHOUT cross filter: Id NOT IN (SELECT AccountId FROM Opportunity). With no filter inside: add IsClosed = false and accounts that did have business, now closed, would get in.",
+        },
+        otter: {
+          es: "«Nunca ha tenido una oportunidad» es tu filtro cruzado «Cuentas sin Oportunidades», sin condiciones: Id NOT IN (SELECT AccountId FROM Opportunity). Si le pones IsClosed = false, entrarían cuentas que sí tuvieron negocio, aunque ya esté cerrado.",
+          en: "«Has never had an opportunity» is your «Accounts without Opportunities» cross filter, with no conditions: Id NOT IN (SELECT AccountId FROM Opportunity). Add IsClosed = false and accounts that did have business, even if it is already closed, would get in.",
+        },
+      },
+      {
+        id: "l08-c7",
+        label: { es: "toAssign se calcula con size()", en: "toAssign is computed with size()" },
+        rule: {
+          op: "match",
+          pattern: "Integer\\s+toAssign\\s*=\\s*noPipeline\\s*\\.\\s*size\\s*\\(\\s*\\)",
+        },
+        onFail: { es: "Cuántas hay en una lista lo dice size(), y es un Integer.", en: "How many a list holds is size(), and it is an Integer." },
+        otter: {
+          es: "Cuántas cuentas hay que asignar es el Record Count de esa lista: size(), que es un Integer.",
+          en: "How many accounts need assigning is that list's Record Count: size(), which is an Integer.",
+        },
+      },
+      {
+        id: "l08-c8",
+        label: { es: "Exactamente tres consultas: ninguna dentro de un bucle", en: "Exactly three queries: none inside a loop" },
+        rule: {
+          op: "count",
+          pattern: "\\[\\s*SELECT\\b",
+          min: 3,
+          max: 3,
+        },
+        onFail: {
+          es: "Son tres listas y hacen falta tres consultas: la de la parte 1 y las dos de la parte 2. Si hay más, lo normal es que una esté dentro de un bucle, preguntando por los hijos de cada cuenta: eso es exactamente lo que la subconsulta evita, y con 200 cuentas revienta el límite de 100 consultas.",
+          en: "There are three lists and three queries are needed: the one in part 1 and the two in part 2. If there are more, usually one sits inside a loop asking for each account's children: exactly what the subquery avoids, and with 200 accounts it blows the 100-query limit.",
+        },
+        otter: {
+          es: "Tres listas, tres consultas. Si hay más, seguro que una está dentro de un bucle, preguntando por cada cuenta: es el Get Records dentro de un Loop que tanto se desaconseja en Flow, y con 200 cuentas revienta el límite de 100 consultas.",
+          en: "Three lists, three queries. If there are more, one is surely inside a loop, asking about each account: it is the Get Records inside a Loop that Flow best practice warns against, and with 200 accounts it blows the 100-query limit.",
+        },
+      },
     ],
     rubric: [
       {
         es: "¿Cuántas consultas harías si trajeras las cuentas primero y luego, dentro del bucle, los contactos de cada una? ¿Qué pasaría con 150 cuentas?",
         en: "How many queries would you run if you fetched the accounts first and then, inside the loop, each one's contacts? What would happen with 150 accounts?",
       },
+      {
+        es: "Si mañana Ventas pide además «y que no tengan ningún caso abierto», ¿cabe en la primera consulta? Cuenta cuántos IN y NOT IN llevarías y compáralo con el límite.",
+        en: "If tomorrow Sales also asks “and with no open cases”, does it fit in the first query? Count how many IN and NOT IN you would carry and compare it with the limit.",
+      },
     ],
     outro: {
-      es: "Ya subes al padre con un punto y bajas a los hijos con una subconsulta, en una sola consulta. En la tarea 4, la ronda de visitas solo tiene sentido en cuentas con negocio abierto: hace falta filtrar los padres por sus hijos.",
-      en: "You can now go up to the parent with a dot and down to the children with a subquery, in a single query. In task 4, the round of visits only makes sense for accounts with open business: you need to filter parents by their children.",
+      es: "Ya subes al padre con un punto, bajas a los hijos con una subconsulta y filtras padres por sus hijos con IN y NOT IN. En la tarea 3, Soporte entra en la revisión con un buscador que tiene un agujero de seguridad, y el comité quiere totales en vez de filas.",
+      en: "You now go up to the parent with a dot, down to the children with a subquery, and filter parents by their children with IN and NOT IN. In task 3, Support joins the review with a search box that has a security hole, and the committee wants totals instead of rows.",
     },
     voice: "otter",
   },

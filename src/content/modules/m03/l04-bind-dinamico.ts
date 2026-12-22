@@ -3,47 +3,39 @@ import type { Lesson } from "@/lib/types";
 export const l04BindDinamico: Lesson = {
   id: "m03-l04",
   slug: "variables-de-enlace-y-soql-dinamico",
-  n: 5,
+  n: 3,
   kind: "lesson",
-  minutes: 30,
+  minutes: 35,
   warmup: {
-    title: { es: "¿Te acuerdas? · Repaso de la lección 4", en: "Remember? · Review of lesson 4" },
-    prompt: { es: "La subconsulta (SELECT Id FROM Opportunities WHERE IsClosed = false) en el SELECT de cuentas, ¿quita las cuentas sin oportunidades abiertas?", en: "Does the subquery (SELECT Id FROM Opportunities WHERE IsClosed = false) in the accounts' SELECT remove the accounts with no open opportunities?" },
+    title: { es: "¿Te acuerdas? · Repaso de la lección 2", en: "Remember? · Review of lesson 2" },
+    prompt: {
+      es: "La subconsulta (SELECT Id FROM Opportunities WHERE IsClosed = false) en el SELECT de cuentas, ¿quita las cuentas sin oportunidades abiertas?",
+      en: "Does the subquery (SELECT Id FROM Opportunities WHERE IsClosed = false) in the accounts' SELECT remove the accounts with no open opportunities?",
+    },
     options: [
       { es: "Sí, desaparecen", en: "Yes, they disappear" },
       { es: "No: salen con la lista vacía", en: "No: they come out with an empty list" },
       { es: "Solo si añades LIMIT", en: "Only if you add LIMIT" },
     ],
     answer: 1,
-    explain: { es: "La subconsulta decide qué hijos viajan, no qué padres entran. Para quitar cuentas hace falta Id IN (…) en el WHERE de fuera.", en: "The subquery decides which children travel, not which parents get in. To remove accounts you need Id IN (…) in the outer WHERE." },
+    explain: {
+      es: "La subconsulta decide qué hijos viajan, no qué padres entran. Para quitar cuentas hace falta Id IN (…) en el WHERE de fuera.",
+      en: "The subquery decides which children travel, not which parents get in. To remove accounts you need Id IN (…) in the outer WHERE.",
+    },
   },
-  title: {
-    es: "Variables de enlace y SOQL dinámico",
-    en: "Bind variables and dynamic SOQL",
-  },
+  title: { es: "Variables de enlace y agregados", en: "Bind variables and aggregates" },
   summary: {
-    es: "Meter valores de Apex dentro de la consulta con dos puntos, filtrar por una colección entera con IN y construir consultas en tiempo de ejecución sin abrirle la puerta a nadie.",
-    en: "Put Apex values into the query with a colon, filter by a whole collection with IN, and build queries at runtime without opening the door to anyone.",
+    es: "Meter valores de Apex en una consulta sin riesgo (:variable e IN :conjunto), cuándo hace falta SOQL dinámico y por qué pegar texto del usuario es un agujero. Y los informes de resumen en código: COUNT, SUM, GROUP BY y HAVING.",
+    en: "Putting Apex values into a query safely (:variable and IN :set), when dynamic SOQL is needed and why pasting user text is a hole. And summary reports in code: COUNT, SUM, GROUP BY and HAVING.",
   },
-  analogy: {
-    es: "El filtro de un Get Records que usa {!recordId}",
-    en: "A Get Records filter that uses {!recordId}",
-  },
+  analogy: { es: "El filtro {!variable} de un Get Records, y un informe de resumen", en: "A Get Records filter on {!variable}, and a summary report" },
   objectives: [
-    {
-      es: "Usar una variable de Apex dentro de una consulta con :variable.",
-      en: "Use an Apex variable inside a query with :variable.",
-    },
-    {
-      es: "Filtrar por muchos Ids a la vez con IN :conjunto.",
-      en: "Filter by many Ids at once with IN :set.",
-    },
-    {
-      es: "Saber cuándo hace falta SOQL dinámico y cómo evitar la inyección de SOQL.",
-      en: "Know when dynamic SOQL is needed and how to avoid SOQL injection.",
-    },
+    { es: "Usar una variable de Apex dentro de una consulta con :variable.", en: "Use an Apex variable inside a query with :variable." },
+    { es: "Filtrar por muchos Ids a la vez con IN :conjunto.", en: "Filter by many Ids at once with IN :set." },
+    { es: "Saber cuándo hace falta SOQL dinámico y cómo evitar la inyección de SOQL.", en: "Know when dynamic SOQL is needed and how to avoid SOQL injection." },
+    { es: "Contar registros con COUNT() sin traerlos.", en: "Count records with COUNT() without bringing them back." },
+    { es: "Agrupar con GROUP BY y leer SUM, AVG, MIN y MAX desde AggregateResult.", en: "Group with GROUP BY and read SUM, AVG, MIN and MAX from AggregateResult." },
   ],
-
   theory: [
     {
       type: "lead",
@@ -248,24 +240,170 @@ List<Account> accs = Database.query(soql);`,
       },
     },
     {
+      type: "h",
+      text: { es: "Agregados: que la base de datos sume por ti", en: "Aggregates: let the database add up for you" },
+    },
+    {
+      type: "p",
+      text: {
+        es: "Muchas preguntas de negocio no piden registros sino números: cuántos casos abiertos hay, cuánto pipeline tiene cada etapa, cuál es el ticket medio. Podrías traer todas las oportunidades y sumarlas en un bucle, pero sería como exportar el informe a Excel para sumar una columna que el propio informe ya sabía sumar.",
+        en: "Many business questions do not ask for records but for numbers: how many open cases there are, how much pipeline each stage holds, what the average deal size is. You could bring back every opportunity and add them up in a loop, but it would be like exporting the report to Excel to sum a column the report already knew how to sum.",
+      },
+    },
+    {
+      type: "callout",
+      variant: "admin",
+      title: { es: "El paralelo de Admin", en: "The Admin parallel" },
+      text: {
+        es: "Yo hacía esto con un informe de resumen: agrupaba filas (Agrupar por: Etapa) y mostraba totales por grupo (Suma de Importe, Recuento de registros). Un campo roll-up hace lo mismo en el registro padre: COUNT, SUM, MIN o MAX de sus hijos. SOQL tiene exactamente esas funciones, más AVG, y GROUP BY es tu «Agrupar filas por».",
+        en: "I did this with a summary report: I grouped rows (Group by: Stage) and showed totals per group (Sum of Amount, Record Count). A roll-up field does the same on the parent record: COUNT, SUM, MIN or MAX of its children. SOQL has exactly those functions, plus AVG, and GROUP BY is your «Group rows by».",
+      },
+      voice: "otter",
+    },
+    {
+      type: "h",
+      text: { es: "Contar: COUNT()", en: "Counting: COUNT()" },
+    },
+    {
+      type: "code",
+      code: {
+        es: `Integer openCases = [SELECT COUNT() FROM Case WHERE IsClosed = false];
+System.debug('Casos abiertos: ' + openCases);`,
+        en: `Integer openCases = [SELECT COUNT() FROM Case WHERE IsClosed = false];
+System.debug('Open cases: ' + openCases);`,
+      },
+      caption: {
+        es: "COUNT() sin nada dentro es especial: la consulta devuelve directamente un Integer. Es el «Recuento de registros» del informe.",
+        en: "COUNT() with nothing inside is special: the query returns an Integer directly. It is the report's “Record Count”.",
+      },
+    },
+    {
+      type: "h",
+      text: { es: "Agrupar: GROUP BY y AggregateResult", en: "Grouping: GROUP BY and AggregateResult" },
+    },
+    {
+      type: "code",
+      code: {
+        es: `List<AggregateResult> byStage = [
+    SELECT StageName, COUNT(Id) deals, SUM(Amount) total, AVG(Amount) average
+    FROM Opportunity
+    WHERE IsClosed = false
+    GROUP BY StageName
+];
+
+for (AggregateResult ar : byStage) {
+    String  stage = (String)  ar.get('StageName');
+    Integer deals = (Integer) ar.get('deals');
+    Decimal total = (Decimal) ar.get('total');
+    System.debug(stage + ': ' + deals + ' oportunidades, ' + total);
+}`,
+        en: `List<AggregateResult> byStage = [
+    SELECT StageName, COUNT(Id) deals, SUM(Amount) total, AVG(Amount) average
+    FROM Opportunity
+    WHERE IsClosed = false
+    GROUP BY StageName
+];
+
+for (AggregateResult ar : byStage) {
+    String  stage = (String)  ar.get('StageName');
+    Integer deals = (Integer) ar.get('deals');
+    Decimal total = (Decimal) ar.get('total');
+    System.debug(stage + ': ' + deals + ' opportunities, ' + total);
+}`,
+      },
+    },
+    {
+      type: "diagram",
+      id: "m03-aggregate",
+      caption: {
+        es: "Las filas entran en la base de datos; a tu código solo sale una fila por grupo.",
+        en: "Rows go into the database; only one row per group comes out to your code.",
+      },
+    },
+    {
+      type: "list",
+      items: [
+        {
+          es: "Con GROUP BY ya no recibes Opportunity, sino AggregateResult: una fila por grupo, no por registro.",
+          en: "With GROUP BY you no longer get Opportunity but AggregateResult: one row per group, not per record.",
+        },
+        {
+          es: "Cada total lleva un alias (deals, total, average) escrito justo detrás de la función. Con ese alias lo lees: ar.get('total'). Sin alias, Salesforce los llama expr0, expr1… y tu código se vuelve ilegible.",
+          en: "Each total carries an alias (deals, total, average) written right after the function. You read it with that alias: ar.get('total'). Without an alias, Salesforce calls them expr0, expr1… and your code becomes unreadable.",
+        },
+        {
+          es: "get() devuelve Object, el tipo comodín. Para usarlo como número haces el casting del Módulo 1: (Decimal) ar.get('total').",
+          en: "get() returns Object, the catch-all type. To use it as a number you do Module 1's casting: (Decimal) ar.get('total').",
+        },
+        {
+          es: "Todo campo del SELECT tiene que estar agrupado o dentro de una función. Pedir Name aquí no compila: ¿el nombre de cuál de las cuarenta oportunidades del grupo?",
+          en: "Every field in the SELECT must be grouped or inside a function. Asking for Name here does not compile: the name of which of the group's forty opportunities?",
+        },
+      ],
+    },
+    {
+      type: "h",
+      text: { es: "WHERE antes, HAVING después", en: "WHERE before, HAVING after" },
+    },
+    {
+      type: "p",
+      text: {
+        es: "WHERE decide qué filas entran en los grupos. HAVING decide qué grupos salen, mirando sus totales. En un informe de resumen no hay forma sencilla de decir «enséñame solo las etapas con más de 100.000»: lo miras a ojo. HAVING lo hace por ti.",
+        en: "WHERE decides which rows go into the groups. HAVING decides which groups come out, looking at their totals. In a summary report there is no simple way to say “show me only stages with more than 100,000”: you eyeball it. HAVING does it for you.",
+      },
+    },
+    {
+      type: "code",
+      code: {
+        es: `// Cuentas con más de 5 casos abiertos: candidatas a revisión de servicio
+List<AggregateResult> busy = [
+    SELECT AccountId, COUNT(Id) openCases
+    FROM Case
+    WHERE IsClosed = false            // filas: solo casos abiertos
+    GROUP BY AccountId
+    HAVING COUNT(Id) > 5              // grupos: solo cuentas con más de 5
+    ORDER BY COUNT(Id) DESC
+];`,
+        en: `// Accounts with more than 5 open cases: service review candidates
+List<AggregateResult> busy = [
+    SELECT AccountId, COUNT(Id) openCases
+    FROM Case
+    WHERE IsClosed = false            // rows: only open cases
+    GROUP BY AccountId
+    HAVING COUNT(Id) > 5              // groups: only accounts with more than 5
+    ORDER BY COUNT(Id) DESC
+];`,
+      },
+      caption: {
+        es: "En HAVING y ORDER BY repites la función (COUNT(Id)), no el alias. El alias solo sirve para leer el resultado.",
+        en: "In HAVING and ORDER BY you repeat the function (COUNT(Id)), not the alias. The alias is only for reading the result.",
+      },
+    },
+    {
+      type: "callout",
+      variant: "admin",
+      title: { es: "¿Y por qué no un Flow? Porque Get Records no agrupa", en: "Why not a Flow? Because Get Records does not group" },
+      text: {
+        es: "El pipeline por etapa lo intenté con un flow programado. Get Records no tiene GROUP BY ni HAVING: devuelve filas, no totales por grupo. Tocaba traer todas las oportunidades abiertas al flow y repartirlas por etapa a mano, con un Loop y una Decision con una rama por etapa, que había que tocar cada vez que Ventas creaba una etapa nueva. En SOQL, GROUP BY StageName hace el reparto en la base de datos y te devuelve una fila por etapa, sea cual sea el número de etapas.",
+        en: "I tried the pipeline by stage with a scheduled flow. Get Records has no GROUP BY or HAVING: it returns rows, not totals per group. You had to bring every open opportunity into the flow and split them by stage by hand, with a Loop and a Decision with one branch per stage, which needed editing every time Sales created a new stage. In SOQL, GROUP BY StageName does the split in the database and returns one row per stage, however many stages there are.",
+      },
+      voice: "otter",
+    },
+    {
       type: "callout",
       variant: "recall",
       title: { es: "Antes de seguir", en: "Before moving on" },
       text: {
-        es: "Sin mirar: ¿cómo filtras por 300 Ids con una sola consulta? ¿Qué pierdes al pasar de SOQL estático a Database.query, además de seguridad?",
-        en: "Without looking: how do you filter by 300 Ids with a single query? What do you lose by moving from static SOQL to Database.query, besides safety?",
+        es: "Sin mirar arriba: ¿cómo filtras por 300 Ids con una sola consulta? ¿Qué pierdes al pasar a Database.query, además de seguridad? ¿Qué tipo devuelve una consulta con GROUP BY? ¿Y qué filtra WHERE y qué filtra HAVING?",
+        en: "Without looking up: how do you filter by 300 Ids with a single query? What do you lose moving to Database.query, besides safety? Which type does a GROUP BY query return? And what does WHERE filter versus HAVING?",
       },
     },
   ],
-
   quiz: [
     {
       id: "m03-l04-q1",
       kind: "single",
-      prompt: {
-        es: "¿Cómo filtras por el valor de la variable String region?",
-        en: "How do you filter by the value of the String variable region?",
-      },
+      prompt: { es: "¿Cómo filtras por el valor de la variable String region?", en: "How do you filter by the value of the String variable region?" },
       options: [
         { es: "WHERE BillingState = :region", en: "WHERE BillingState = :region" },
         { es: "WHERE BillingState = ':region'", en: "WHERE BillingState = ':region'" },
@@ -277,15 +415,14 @@ List<Account> accs = Database.query(soql);`,
         es: "Dos puntos y sin comillas. Con comillas buscarías literalmente el texto «:region»; sin dos puntos, SOQL buscaría un campo llamado region. {!…} es la sintaxis de Flow y fórmulas.",
         en: "Colon and no quotes. With quotes you would search for the literal text “:region”; without the colon, SOQL would look for a field called region. {!…} is Flow and formula syntax.",
       },
-      tags: ["recall"],
+      tags: [
+        "recall",
+      ],
     },
     {
       id: "m03-l04-q2",
       kind: "single",
-      prompt: {
-        es: "Tienes 200 contactos y necesitas sus cuentas. ¿Cuál es la MEJOR opción?",
-        en: "You have 200 contacts and need their accounts. Which is the BEST option?",
-      },
+      prompt: { es: "Tienes 200 contactos y necesitas sus cuentas. ¿Cuál es la MEJOR opción?", en: "You have 200 contacts and need their accounts. Which is the BEST option?" },
       options: [
         {
           es: "Juntar los AccountId en un Set<Id> y hacer una consulta con WHERE Id IN :accountIds.",
@@ -295,45 +432,21 @@ List<Account> accs = Database.query(soql);`,
           es: "Dentro del for de contactos, una consulta WHERE Id = :c.AccountId por cada uno.",
           en: "Inside the contacts loop, a WHERE Id = :c.AccountId query for each one.",
         },
-        {
-          es: "Consultar todas las cuentas de la org y buscar cada una en un bucle.",
-          en: "Query every account in the org and look each one up in a loop.",
-        },
+        { es: "Consultar todas las cuentas de la org y buscar cada una en un bucle.", en: "Query every account in the org and look each one up in a loop." },
       ],
       answer: 0,
       explain: {
         es: "Una consulta en lugar de 200. La segunda superaría el límite de 100 consultas por transacción; la tercera trae miles de filas que no necesitas.",
         en: "One query instead of 200. The second would exceed the 100-queries-per-transaction limit; the third brings thousands of rows you do not need.",
       },
-      tags: ["interleaving"],
-    },
-    {
-      id: "m03-l04-q3",
-      kind: "single",
-      prompt: {
-        es: "¿Qué tipo de colección conviene para juntar los Ids antes del IN, y por qué?",
-        en: "Which collection type is best for gathering the Ids before the IN, and why?",
-      },
-      options: [
-        { es: "Set<Id>: descarta los repetidos.", en: "Set<Id>: it drops duplicates." },
-        { es: "List<Id>: mantiene el orden.", en: "List<Id>: it keeps the order." },
-        { es: "Map<Id, Id>: es más rápido.", en: "Map<Id, Id>: it is faster." },
+      tags: [
+        "interleaving",
       ],
-      answer: 0,
-      explain: {
-        es: "Diez contactos de la misma cuenta aportarían diez veces el mismo Id. El Set se queda con uno. IN acepta también List, pero el Set expresa mejor la intención.",
-        en: "Ten contacts from the same account would contribute the same Id ten times. The Set keeps one. IN also accepts List, but the Set expresses the intent better.",
-      },
-      tags: ["spaced"],
-      from: { es: "Repaso · M1 L8", en: "Review · M1 L8" },
     },
     {
       id: "m03-l04-q4",
       kind: "single",
-      prompt: {
-        es: "¿Qué problema tiene este código?",
-        en: "What is wrong with this code?",
-      },
+      prompt: { es: "¿Qué problema tiene este código?", en: "What is wrong with this code?" },
       code: {
         es: `String name = searchBox;   // lo que escribe el usuario
 List<Account> r = Database.query(
@@ -357,34 +470,9 @@ List<Account> r = Database.query(
         es: "Y ni siquiera necesita ser dinámico: solo cambia el valor. [SELECT Id FROM Account WHERE Name = :name] es más corto, lo revisa el compilador y es inmune.",
         en: "And it does not even need to be dynamic: only the value changes. [SELECT Id FROM Account WHERE Name = :name] is shorter, compiler-checked and immune.",
       },
-      tags: ["find-error"],
-    },
-    {
-      id: "m03-l04-q5",
-      kind: "multi",
-      prompt: {
-        es: "¿Qué pierdes al usar Database.query en lugar de una consulta entre corchetes?",
-        en: "What do you lose by using Database.query instead of a query in square brackets?",
-      },
-      options: [
-        {
-          es: "La comprobación del compilador: un campo mal escrito falla al ejecutar, no al guardar.",
-          en: "The compiler check: a misspelled field fails at runtime, not on save.",
-        },
-        {
-          es: "La protección automática contra inyección si concatenas valores.",
-          en: "Automatic protection against injection if you concatenate values.",
-        },
-        { es: "La posibilidad de usar WHERE.", en: "The ability to use WHERE." },
-        { es: "Nada: son idénticas.", en: "Nothing: they are identical." },
+      tags: [
+        "find-error",
       ],
-      answers: [0, 1],
-      explain: {
-        es: "Lo dinámico es un texto: el compilador no lo lee. Por eso la regla es estática por defecto y dinámica solo cuando la forma de la consulta cambia de verdad.",
-        en: "Dynamic is text: the compiler does not read it. That is why the rule is static by default and dynamic only when the query's shape truly changes.",
-      },
-      tags: ["interleaving", "spaced"],
-      from: { es: "Repaso · M1 L1", en: "Review · M1 L1" },
     },
     {
       id: "m03-l04-q6",
@@ -393,71 +481,206 @@ List<Account> r = Database.query(
         es: "Completa la línea que construye el mapa Id → cuenta directamente desde la consulta: Map<Id, Account> m = new ______([SELECT Id, Name FROM Account WHERE Id IN :ids]);",
         en: "Complete the line that builds the Id → account map straight from the query: Map<Id, Account> m = new ______([SELECT Id, Name FROM Account WHERE Id IN :ids]);",
       },
-      accept: ["^\\s*Map\\s*<\\s*Id\\s*,\\s*Account\\s*>\\s*$"],
+      accept: [
+        "^\\s*Map\\s*<\\s*Id\\s*,\\s*Account\\s*>\\s*$",
+      ],
       placeholder: { es: "tipo", en: "type" },
       explain: {
         es: "new Map<Id, Account>(lista) usa el Id de cada registro como clave. Te ahorras el bucle de rellenar el mapa.",
         en: "new Map<Id, Account>(list) uses each record's Id as the key. It saves you the loop that fills the map.",
       },
-      tags: ["recall"],
+      tags: [
+        "recall",
+      ],
+    },
+    {
+      id: "m03-l05-q1",
+      kind: "single",
+      prompt: {
+        es: "Necesitas saber cuántos leads se crearon este mes. ¿Cuál es la MEJOR opción?",
+        en: "You need to know how many leads were created this month. Which is the BEST option?",
+      },
+      options: [
+        { es: "Integer n = [SELECT COUNT() FROM Lead WHERE CreatedDate = THIS_MONTH];", en: "Integer n = [SELECT COUNT() FROM Lead WHERE CreatedDate = THIS_MONTH];" },
+        { es: "Integer n = [SELECT Id FROM Lead WHERE CreatedDate = THIS_MONTH].size();", en: "Integer n = [SELECT Id FROM Lead WHERE CreatedDate = THIS_MONTH].size();" },
+        { es: "Recorrer todos los leads y sumar 1 a un contador si son de este mes.", en: "Loop through every lead and add 1 to a counter if it is from this month." },
+      ],
+      answer: 0,
+      explain: {
+        es: "COUNT() cuenta en la base de datos y te da el número. La segunda da el mismo resultado pero trae todas las filas a memoria; la tercera, además, trae leads de otros meses.",
+        en: "COUNT() counts in the database and hands you the number. The second gives the same result but brings every row into memory; the third also brings leads from other months.",
+      },
+      tags: [
+        "interleaving",
+      ],
+    },
+    {
+      id: "m03-l05-q2",
+      kind: "single",
+      prompt: { es: "Esta consulta no compila. ¿Por qué?", en: "This query does not compile. Why?" },
+      code: {
+        es: `[SELECT StageName, Name, SUM(Amount) total
+ FROM Opportunity
+ GROUP BY StageName]`,
+        en: `[SELECT StageName, Name, SUM(Amount) total
+ FROM Opportunity
+ GROUP BY StageName]`,
+      },
+      options: [
+        { es: "Name no está agrupado ni dentro de una función.", en: "Name is neither grouped nor inside a function." },
+        { es: "SUM no admite alias.", en: "SUM does not accept an alias." },
+        { es: "Falta un WHERE.", en: "A WHERE is missing." },
+      ],
+      answer: 0,
+      explain: {
+        es: "Cada grupo es una etapa con muchas oportunidades: no hay un único Name que mostrar. O lo agrupas, o lo quitas.",
+        en: "Each group is a stage with many opportunities: there is no single Name to show. Either group by it, or remove it.",
+      },
+      tags: [
+        "find-error",
+      ],
+    },
+    {
+      id: "m03-l05-q3",
+      kind: "single",
+      prompt: { es: "¿Cómo lees el total como número?", en: "How do you read the total as a number?" },
+      code: {
+        es: `for (AggregateResult ar : [SELECT SUM(Amount) total FROM Opportunity]) {
+    // ???
+}`,
+        en: `for (AggregateResult ar : [SELECT SUM(Amount) total FROM Opportunity]) {
+    // ???
+}`,
+      },
+      options: [
+        { es: "Decimal t = (Decimal) ar.get('total');", en: "Decimal t = (Decimal) ar.get('total');" },
+        { es: "Decimal t = ar.total;", en: "Decimal t = ar.total;" },
+        { es: "Decimal t = ar.get('total');", en: "Decimal t = ar.get('total');" },
+        { es: "Decimal t = ar.Amount;", en: "Decimal t = ar.Amount;" },
+      ],
+      answer: 0,
+      explain: {
+        es: "get() devuelve Object; para guardarlo en un Decimal lo conviertes explícitamente. Sin el casting, no compila: es lo que viste en el Módulo 1 con los tipos «hacia abajo».",
+        en: "get() returns Object; to store it in a Decimal you convert it explicitly. Without the cast, it does not compile: it is what you saw in Module 1 with “downward” types.",
+      },
+      tags: [
+        "spaced",
+        "recall",
+      ],
+      from: { es: "Repaso · M1 L9", en: "Review · M1 L9" },
+    },
+    {
+      id: "m03-l05-q4",
+      kind: "single",
+      prompt: {
+        es: "Quieres las cuentas con más de 10 oportunidades ganadas. ¿Dónde va cada condición?",
+        en: "You want the accounts with more than 10 won opportunities. Where does each condition go?",
+      },
+      options: [
+        { es: "IsWon = true en WHERE; COUNT(Id) > 10 en HAVING.", en: "IsWon = true in WHERE; COUNT(Id) > 10 in HAVING." },
+        { es: "Las dos en WHERE.", en: "Both in WHERE." },
+        { es: "Las dos en HAVING.", en: "Both in HAVING." },
+      ],
+      answer: 0,
+      explain: {
+        es: "IsWon es una propiedad de cada fila: se filtra antes de agrupar. «Más de 10» es una propiedad del grupo: solo existe después de contar.",
+        en: "IsWon is a property of each row: it is filtered before grouping. “More than 10” is a property of the group: it only exists after counting.",
+      },
+      tags: [
+        "interleaving",
+      ],
     },
   ],
-
   exercise: {
     prompt: {
-      es: "TAREA 5 DE 8 · Soporte entra en la revisión con su propio buscador de casos… y Seguridad acaba de marcarlo como vulnerable. Un compañero montó el buscador de casos del equipo de Soporte pegando textos, como en el libro. Seguridad lo ha marcado como vulnerable. Reescríbelo con una consulta estática y, de paso, trae las cuentas de los casos encontrados con una sola consulta más.",
-      en: "TASK 5 OF 8 · Support joins the review with its own case search… and Security has just flagged it as vulnerable. A colleague built the Support team's case search by gluing text, like in the book. Security has flagged it as vulnerable. Rewrite it with a static query and, while you are at it, bring the found cases' accounts with just one more query.",
+      es: "TAREA 3 DE 4 · Parte 1: Soporte entra en la revisión con su buscador de casos, y Seguridad acaba de marcarlo como vulnerable: un compañero lo montó pegando textos. Ciérralo con una variable de enlace y, de paso, trae las cuentas de esos casos con una sola consulta. Parte 2: el comité del viernes no quiere filas, quiere el pipeline abierto por etapa (cuántas oportunidades y cuánto importe), solo las etapas de más de 100.000 y de mayor a menor, sumado por la base de datos y no a mano.",
+      en: "TASK 3 OF 4 · Part 1: Support joins the review with its case search box, and Security has just flagged it as vulnerable: a colleague built it by pasting strings. Close it with a bind variable and, while you are at it, fetch those cases' accounts with a single query. Part 2: Friday's committee does not want rows, it wants the open pipeline by stage (how many opportunities and how much amount), only stages above 100,000 and largest first, added up by the database rather than by hand.",
     },
     brief: [
-      {
-        es: "Nada de Database.query ni de concatenar keyword dentro de la consulta.",
-        en: "No Database.query and no gluing keyword into the query.",
-      },
+      { es: "Nada de Database.query ni de concatenar keyword dentro de la consulta.", en: "No Database.query and no gluing keyword into the query." },
       {
         es: "Prepara una variable pattern con el comodín: % + keyword + %. Úsala con LIKE :pattern.",
         en: "Prepare a pattern variable with the wildcard: % + keyword + %. Use it with LIKE :pattern.",
       },
-      {
-        es: "Solo casos abiertos (IsClosed = false), con Id, Subject y AccountId.",
-        en: "Only open cases (IsClosed = false), with Id, Subject and AccountId.",
-      },
+      { es: "Solo casos abiertos (IsClosed = false), con Id, Subject y AccountId.", en: "Only open cases (IsClosed = false), with Id, Subject and AccountId." },
       {
         es: "Junta los AccountId en un Set<Id> accountIds y consulta esas cuentas con IN, guardándolas en un Map<Id, Account> accountsById.",
         en: "Gather the AccountIds into a Set<Id> accountIds and query those accounts with IN, storing them in a Map<Id, Account> accountsById.",
       },
+      {
+        es: "Una List<AggregateResult> llamada byStage, agrupada por StageName, solo con oportunidades abiertas.",
+        en: "A List<AggregateResult> called byStage, grouped by StageName, open opportunities only.",
+      },
+      { es: "Con COUNT(Id) de alias deals y SUM(Amount) de alias total.", en: "With COUNT(Id) aliased deals and SUM(Amount) aliased total." },
+      {
+        es: "Solo los grupos cuyo importe total supera 100.000, ordenados de mayor a menor total.",
+        en: "Only the groups whose total amount exceeds 100,000, sorted from largest to smallest total.",
+      },
+      {
+        es: "Recorre el resultado leyendo la etapa como String y el total como Decimal, y muéstralos.",
+        en: "Loop the result reading the stage as a String and the total as a Decimal, and show them.",
+      },
     ],
     starter: {
       es: `// CASO: la revisión trimestral de cartera del equipo de cuentas
-// Tarea 5 de 8: el buscador de casos, seguro, y las cuentas de esos casos.
+// Tarea 3 de 4: el buscador de casos, seguro, y el pipeline por etapa.
+
+// Parte 1 · El buscador de casos, seguro, y las cuentas de esos casos.
 
 String keyword = 'impresora';   // lo escribe el agente en el buscador
 
 String soql = 'SELECT Id, Subject, AccountId FROM Case '
             + 'WHERE IsClosed = false AND Subject LIKE \\'%' + keyword + '%\\'';
 List<Case> cases = Database.query(soql);
+
+
+// Parte 2 · El pipeline abierto por etapa, sumado por la base de datos.
+
+// Pipeline abierto por etapa (> 100.000)
+List<Opportunity> opps = [SELECT StageName, Amount FROM Opportunity WHERE IsClosed = false];
+
+Decimal total = 0;
+for (Opportunity o : opps) {
+    total += o.Amount;
+}
+
 `,
       en: `// CASE: the account team's quarterly portfolio review
-// Task 5 of 8: the case search, made safe, and those cases' accounts.
+// Task 3 of 4: the case search, made safe, and the pipeline by stage.
+
+// Part 1 · The case search, made safe, and those cases' accounts.
 
 String keyword = 'printer';   // typed by the agent in the search box
 
 String soql = 'SELECT Id, Subject, AccountId FROM Case '
             + 'WHERE IsClosed = false AND Subject LIKE \\'%' + keyword + '%\\'';
 List<Case> cases = Database.query(soql);
+
+
+// Part 2 · Open pipeline per stage, summed by the database.
+
+// Open pipeline by stage (> 100,000)
+List<Opportunity> opps = [SELECT StageName, Amount FROM Opportunity WHERE IsClosed = false];
+
+Decimal total = 0;
+for (Opportunity o : opps) {
+    total += o.Amount;
+}
+
 `,
     },
     hints: [
       {
-        es: "Yo me haría la pregunta del Get Records: ¿cambia la forma del filtro o solo el valor? Aquí solo cambia el valor que se busca, así que no hace falta nada dinámico.",
-        en: "I would ask the Get Records question: does the shape of the filter change, or only the value? Here only the searched value changes, so nothing dynamic is needed.",
+        es: "Mira de qué parte es el check en rojo. En la 1 suele quedar un + dentro de la consulta o una consulta por caso en vez de una con IN. En la 2, una condición sobre el total puesta en WHERE en vez de en HAVING, o leer el AggregateResult sin alias ni casting.",
+        en: "Check which part the red check belongs to. In part 1 there is usually a + left inside the query, or one query per case instead of one with IN. In part 2, a condition on the total placed in WHERE instead of HAVING, or reading the AggregateResult without alias or cast.",
       },
       {
-        es: "Lo que me ayudó: el % va dentro de la variable, no dentro de la consulta: String pattern = '%' + keyword + '%'; y luego Subject LIKE :pattern, como tu {!variable} en el filtro. Después, el patrón Set → IN → Map de la teoría.",
-        en: "What helped me: the % goes inside the variable, not inside the query: String pattern = '%' + keyword + '%'; and then Subject LIKE :pattern, like your {!variable} in the filter. After that, the Set → IN → Map pattern from the theory.",
+        es: "El comodín del LIKE se pega en una variable de Apex, fuera de la consulta, y se enlaza con dos puntos. Los AccountId se juntan en un Set y van a una sola consulta con IN :accountIds. Para totales: GROUP BY StageName, alias en cada función, HAVING SUM(Amount) > 100000 y ORDER BY SUM(Amount) DESC.",
+        en: "The LIKE wildcard is glued in an Apex variable, outside the query, and bound with a colon. The AccountIds are gathered in a Set and go to a single query with IN :accountIds. For totals: GROUP BY StageName, an alias on each function, HAVING SUM(Amount) > 100000 and ORDER BY SUM(Amount) DESC.",
       },
       {
-        es: "Te dejo el esquema: List<Case> cases = [SELECT ... FROM Case WHERE IsClosed = false AND Subject LIKE :pattern]; for (Case c : cases) accountIds.add(c.AccountId); Map<Id, Account> accountsById = new Map<Id, Account>([SELECT Id, Name FROM Account WHERE Id IN :accountIds]);",
-        en: "Here is the outline: List<Case> cases = [SELECT ... FROM Case WHERE IsClosed = false AND Subject LIKE :pattern]; for (Case c : cases) accountIds.add(c.AccountId); Map<Id, Account> accountsById = new Map<Id, Account>([SELECT Id, Name FROM Account WHERE Id IN :accountIds]);",
+        es: "Te dejo los moldes: String pattern = '%' + keyword + '%'; … WHERE Subject LIKE :pattern; new Map<Id, Account>([SELECT Id, Name FROM Account WHERE Id IN :accountIds]); y Decimal total = (Decimal) ar.get('total');",
+        en: "Here are the templates: String pattern = '%' + keyword + '%'; … WHERE Subject LIKE :pattern; new Map<Id, Account>([SELECT Id, Name FROM Account WHERE Id IN :accountIds]); and Decimal total = (Decimal) ar.get('total');",
       },
     ],
     solution: {
@@ -477,7 +700,23 @@ for (Case c : cases) {
 
 Map<Id, Account> accountsById = new Map<Id, Account>(
     [SELECT Id, Name FROM Account WHERE Id IN :accountIds]
-);`,
+);
+
+List<AggregateResult> byStage = [
+    SELECT StageName, COUNT(Id) deals, SUM(Amount) total
+    FROM Opportunity
+    WHERE IsClosed = false
+    GROUP BY StageName
+    HAVING SUM(Amount) > 100000
+    ORDER BY SUM(Amount) DESC
+];
+
+for (AggregateResult ar : byStage) {
+    String  stage = (String)  ar.get('StageName');
+    Integer deals = (Integer) ar.get('deals');
+    Decimal total = (Decimal) ar.get('total');
+    System.debug(stage + ' · ' + deals + ' oportunidades · ' + total);
+}`,
       en: `String keyword = 'printer';   // typed by the agent in the search box
 String pattern = '%' + keyword + '%';
 
@@ -494,20 +733,39 @@ for (Case c : cases) {
 
 Map<Id, Account> accountsById = new Map<Id, Account>(
     [SELECT Id, Name FROM Account WHERE Id IN :accountIds]
-);`,
+);
+
+List<AggregateResult> byStage = [
+    SELECT StageName, COUNT(Id) deals, SUM(Amount) total
+    FROM Opportunity
+    WHERE IsClosed = false
+    GROUP BY StageName
+    HAVING SUM(Amount) > 100000
+    ORDER BY SUM(Amount) DESC
+];
+
+for (AggregateResult ar : byStage) {
+    String  stage = (String)  ar.get('StageName');
+    Integer deals = (Integer) ar.get('deals');
+    Decimal total = (Decimal) ar.get('total');
+    System.debug(stage + ' · ' + deals + ' opportunities · ' + total);
+}`,
     },
     checks: [
       {
         id: "m03-l04-c1",
-        label: {
-          es: "Ya no hay Database.query ni concatenación en la consulta",
-          en: "No Database.query and no concatenation in the query",
-        },
+        label: { es: "Ya no hay Database.query ni concatenación en la consulta", en: "No Database.query and no concatenation in the query" },
         rule: {
           op: "all",
           of: [
-            { op: "absent", pattern: "Database\\.query" },
-            { op: "absent", pattern: "LIKE\\s*\\\\'" },
+            {
+              op: "absent",
+              pattern: "Database\\.query",
+            },
+            {
+              op: "absent",
+              pattern: "LIKE\\s*\\\\'",
+            },
           ],
         },
         onFail: {
@@ -521,15 +779,18 @@ Map<Id, Account> accountsById = new Map<Id, Account>(
       },
       {
         id: "m03-l04-c2",
-        label: {
-          es: "El comodín va en una variable pattern y se enlaza con LIKE :pattern",
-          en: "The wildcard goes in a pattern variable bound with LIKE :pattern",
-        },
+        label: { es: "El comodín va en una variable pattern y se enlaza con LIKE :pattern", en: "The wildcard goes in a pattern variable bound with LIKE :pattern" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "String\\s+pattern\\s*=\\s*'%'\\s*\\+\\s*keyword\\s*\\+\\s*'%'\\s*;" },
-            { op: "match", pattern: "Subject\\s+LIKE\\s*:\\s*pattern\\b" },
+            {
+              op: "match",
+              pattern: "String\\s+pattern\\s*=\\s*'%'\\s*\\+\\s*keyword\\s*\\+\\s*'%'\\s*;",
+            },
+            {
+              op: "match",
+              pattern: "Subject\\s+LIKE\\s*:\\s*pattern\\b",
+            },
           ],
         },
         onFail: {
@@ -543,15 +804,18 @@ Map<Id, Account> accountsById = new Map<Id, Account>(
       },
       {
         id: "m03-l04-c3",
-        label: {
-          es: "Consulta estática de casos abiertos con AccountId",
-          en: "Static query of open cases with AccountId",
-        },
+        label: { es: "Consulta estática de casos abiertos con AccountId", en: "Static query of open cases with AccountId" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "List\\s*<\\s*Case\\s*>\\s+cases\\s*=\\s*\\[\\s*SELECT[^\\]]*\\bAccountId\\b[^\\]]*FROM\\s+Case\\b" },
-            { op: "match", pattern: "FROM\\s+Case\\s+WHERE[^\\]]*IsClosed\\s*=\\s*false" },
+            {
+              op: "match",
+              pattern: "List\\s*<\\s*Case\\s*>\\s+cases\\s*=\\s*\\[\\s*SELECT[^\\]]*\\bAccountId\\b[^\\]]*FROM\\s+Case\\b",
+            },
+            {
+              op: "match",
+              pattern: "FROM\\s+Case\\s+WHERE[^\\]]*IsClosed\\s*=\\s*false",
+            },
           ],
         },
         onFail: {
@@ -565,21 +829,21 @@ Map<Id, Account> accountsById = new Map<Id, Account>(
       },
       {
         id: "m03-l04-c4",
-        label: {
-          es: "Los AccountId se juntan en un Set<Id> accountIds",
-          en: "The AccountIds are gathered into a Set<Id> accountIds",
-        },
+        label: { es: "Los AccountId se juntan en un Set<Id> accountIds", en: "The AccountIds are gathered into a Set<Id> accountIds" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "Set\\s*<\\s*Id\\s*>\\s+accountIds\\s*=\\s*new\\s+Set\\s*<\\s*Id\\s*>\\s*\\(\\s*\\)" },
-            { op: "match", pattern: "accountIds\\.add\\(\\s*\\w+\\.AccountId\\s*\\)" },
+            {
+              op: "match",
+              pattern: "Set\\s*<\\s*Id\\s*>\\s+accountIds\\s*=\\s*new\\s+Set\\s*<\\s*Id\\s*>\\s*\\(\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "accountIds\\.add\\(\\s*\\w+\\.AccountId\\s*\\)",
+            },
           ],
         },
-        onFail: {
-          es: "Crea el Set vacío y, en un for sobre cases, accountIds.add(c.AccountId);",
-          en: "Create the empty Set and, in a for over cases, accountIds.add(c.AccountId);",
-        },
+        onFail: { es: "Crea el Set vacío y, en un for sobre cases, accountIds.add(c.AccountId);", en: "Create the empty Set and, in a for over cases, accountIds.add(c.AccountId);" },
         otter: {
           es: "Primero recoges los Ids de cuenta sin repetir, como la columna que preparas antes de un BUSCARV: un Set<Id> vacío y, en un for sobre cases, accountIds.add(c.AccountId);",
           en: "First you collect the account Ids with no repeats, like the column you prepare before a VLOOKUP: an empty Set<Id> and, in a for over cases, accountIds.add(c.AccountId);",
@@ -587,16 +851,23 @@ Map<Id, Account> accountsById = new Map<Id, Account>(
       },
       {
         id: "m03-l04-c5",
-        label: {
-          es: "Una sola consulta con IN :accountIds llena un Map<Id, Account>",
-          en: "A single query with IN :accountIds fills a Map<Id, Account>",
-        },
+        label: { es: "Una sola consulta con IN :accountIds llena un Map<Id, Account>", en: "A single query with IN :accountIds fills a Map<Id, Account>" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "Map\\s*<\\s*Id\\s*,\\s*Account\\s*>\\s+accountsById\\s*=\\s*new\\s+Map\\s*<\\s*Id\\s*,\\s*Account\\s*>\\s*\\(\\s*\\[" },
-            { op: "match", pattern: "FROM\\s+Account\\s+WHERE\\s+Id\\s+IN\\s*:\\s*accountIds\\b" },
-            { op: "count", pattern: "FROM\\s+Account\\b", max: 1 },
+            {
+              op: "match",
+              pattern: "Map\\s*<\\s*Id\\s*,\\s*Account\\s*>\\s+accountsById\\s*=\\s*new\\s+Map\\s*<\\s*Id\\s*,\\s*Account\\s*>\\s*\\(\\s*\\[",
+            },
+            {
+              op: "match",
+              pattern: "FROM\\s+Account\\s+WHERE\\s+Id\\s+IN\\s*:\\s*accountIds\\b",
+            },
+            {
+              op: "count",
+              pattern: "FROM\\s+Account\\b",
+              max: 1,
+            },
           ],
         },
         onFail: {
@@ -612,16 +883,129 @@ Map<Id, Account> accountsById = new Map<Id, Account>(
           en: "Immune to injection and two queries in total, whatever the agent searches for.",
         },
       },
+      {
+        id: "m03-l05-c1",
+        label: { es: "Una List<AggregateResult> byStage con COUNT(Id) deals y SUM(Amount) total", en: "A List<AggregateResult> byStage with COUNT(Id) deals and SUM(Amount) total" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "List\\s*<\\s*AggregateResult\\s*>\\s+byStage\\s*=\\s*\\[",
+            },
+            {
+              op: "match",
+              pattern: "COUNT\\(\\s*Id\\s*\\)\\s+deals\\b",
+            },
+            {
+              op: "match",
+              pattern: "SUM\\(\\s*Amount\\s*\\)\\s+total\\b",
+            },
+          ],
+        },
+        onFail: {
+          es: "El resultado es List<AggregateResult>, y cada función lleva su alias detrás: COUNT(Id) deals, SUM(Amount) total.",
+          en: "The result is List<AggregateResult>, and each function carries its alias after it: COUNT(Id) deals, SUM(Amount) total.",
+        },
+        otter: {
+          es: "El resultado ya no son filas sino totales, como un informe de resumen: List<AggregateResult>, y cada función lleva su alias detrás, como el nombre de la columna: COUNT(Id) deals, SUM(Amount) total.",
+          en: "The result is no longer rows but totals, like a summary report: List<AggregateResult>, and each function carries its alias after it, like the column name: COUNT(Id) deals, SUM(Amount) total.",
+        },
+      },
+      {
+        id: "m03-l05-c2",
+        label: { es: "Abiertas en WHERE, agrupadas por etapa", en: "Open ones in WHERE, grouped by stage" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "WHERE\\s+IsClosed\\s*=\\s*false[^\\]]*GROUP\\s+BY\\s+StageName\\b",
+            },
+          ],
+        },
+        onFail: { es: "WHERE IsClosed = false y, después, GROUP BY StageName.", en: "WHERE IsClosed = false and, after it, GROUP BY StageName." },
+        otter: {
+          es: "Primero el filtro de filas y luego tu «Agrupar filas por»: WHERE IsClosed = false y, después, GROUP BY StageName.",
+          en: "First the row filter and then your «Group rows by»: WHERE IsClosed = false and, after it, GROUP BY StageName.",
+        },
+      },
+      {
+        id: "m03-l05-c3",
+        label: { es: "HAVING filtra los grupos de más de 100.000", en: "HAVING filters groups over 100,000" },
+        rule: {
+          op: "match",
+          pattern: "GROUP\\s+BY\\s+StageName\\s+HAVING\\s+SUM\\(\\s*Amount\\s*\\)\\s*>\\s*100000\\b",
+        },
+        onFail: {
+          es: "Justo después del GROUP BY: HAVING SUM(Amount) > 100000. Se repite la función, no el alias.",
+          en: "Right after the GROUP BY: HAVING SUM(Amount) > 100000. Repeat the function, not the alias.",
+        },
+        otter: {
+          es: "Filtrar filas es WHERE; filtrar grupos ya sumados es HAVING, justo después del GROUP BY: HAVING SUM(Amount) > 100000. Se repite la función, no el alias.",
+          en: "Filtering rows is WHERE; filtering already-summed groups is HAVING, right after the GROUP BY: HAVING SUM(Amount) > 100000. You repeat the function, not the alias.",
+        },
+      },
+      {
+        id: "m03-l05-c4",
+        label: { es: "Ordena por el total de mayor a menor", en: "Sorts by total, largest first" },
+        rule: {
+          op: "match",
+          pattern: "ORDER\\s+BY\\s+SUM\\(\\s*Amount\\s*\\)\\s+DESC\\b",
+        },
+        onFail: { es: "ORDER BY SUM(Amount) DESC, al final.", en: "ORDER BY SUM(Amount) DESC, at the end." },
+        otter: {
+          es: "Es ordenar el informe de resumen por el total, de mayor a menor: ORDER BY SUM(Amount) DESC, al final.",
+          en: "It is sorting the summary report by the total, highest first: ORDER BY SUM(Amount) DESC, at the end.",
+        },
+      },
+      {
+        id: "m03-l05-c5",
+        label: { es: "Lee la etapa y el total con casting y ya no suma a mano", en: "Reads stage and total with a cast and no longer sums by hand" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "\\(\\s*String\\s*\\)\\s*\\w+\\.get\\(\\s*'StageName'\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "\\(\\s*Decimal\\s*\\)\\s*\\w+\\.get\\(\\s*'total'\\s*\\)",
+            },
+            {
+              op: "absent",
+              pattern: "total\\s*\\+=\\s*\\w+\\.Amount",
+            },
+          ],
+        },
+        onFail: {
+          es: "Dentro del for de AggregateResult: (String) ar.get('StageName') y (Decimal) ar.get('total'). Y quita el bucle que sumaba a mano.",
+          en: "Inside the AggregateResult for: (String) ar.get('StageName') and (Decimal) ar.get('total'). And remove the loop that summed by hand.",
+        },
+        otter: {
+          es: "Cada AggregateResult es una fila de totales, y sus columnas se leen con get() y casting: (String) ar.get('StageName') y (Decimal) ar.get('total'). Y quita el bucle que sumaba a mano: ahora suma la base de datos.",
+          en: "Each AggregateResult is a row of totals, and its columns are read with get() and casting: (String) ar.get('StageName') and (Decimal) ar.get('total'). And remove the loop that added up by hand: now the database adds.",
+        },
+        onPass: {
+          es: "A tu código llegan cuatro o cinco filas, una por etapa, aunque haya miles de oportunidades detrás.",
+          en: "Four or five rows reach your code, one per stage, even with thousands of opportunities behind them.",
+        },
+      },
     ],
     rubric: [
       {
         es: "Si el agente escribe O'Brien en el buscador, ¿qué habría pasado con el código original? ¿Y con el tuyo?",
         en: "If the agent types O'Brien into the search box, what would have happened with the original code? And with yours?",
       },
+      {
+        es: "Si mañana piden además la oportunidad más grande de cada etapa, ¿qué función añades al SELECT?",
+        en: "If tomorrow they also want the largest opportunity per stage, which function do you add to the SELECT?",
+      },
     ],
     outro: {
-      es: "Ya enlazas variables con dos puntos y sabes por qué pegar texto del usuario en una consulta es un agujero de seguridad. En la tarea 6, el comité no quiere filas, quiere totales: toca que la base de datos sume por ti.",
-      en: "You can now bind variables with a colon and you know why pasting user text into a query is a security hole. In task 6, the committee does not want rows, it wants totals: time for the database to add up for you.",
+      es: "Ya enlazas variables con dos puntos, juntas Ids en un Set para una sola consulta y haces informes de resumen con GROUP BY y HAVING. La tarea 4 es la entrega: la revisión trimestral de una región entera, sin una consulta dentro de un bucle.",
+      en: "You now bind variables with a colon, gather Ids in a Set for a single query and build summary reports with GROUP BY and HAVING. Task 4 is delivery day: the quarterly review of a whole region, without a query inside a loop.",
     },
     voice: "otter",
   },

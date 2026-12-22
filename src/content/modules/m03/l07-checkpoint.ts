@@ -3,47 +3,40 @@ import type { Lesson } from "@/lib/types";
 export const l07Checkpoint: Lesson = {
   id: "m03-l07",
   slug: "checkpoint",
-  n: 8,
+  n: 4,
   kind: "checkpoint",
-  minutes: 40,
+  minutes: 35,
   warmup: {
-    title: { es: "¿Te acuerdas? · Repaso de la lección 7", en: "Remember? · Review of lesson 7" },
-    prompt: { es: "Un agente busca «Acme» y no sabe si es una cuenta, un contacto o una oportunidad. ¿Qué usas?", en: "An agent searches for «Acme» and does not know whether it is an account, a contact or an opportunity. What do you use?" },
+    title: { es: "¿Te acuerdas? · Repaso de la lección 3", en: "Remember? · Review of lesson 3" },
+    prompt: {
+      es: "Quieres quedarte solo con las etapas cuyo total supere 100.000. ¿Qué cláusula usas?",
+      en: "You want to keep only the stages whose total is over 100,000. Which clause do you use?",
+    },
     options: [
-      { es: "SOQL", en: "SOQL" },
-      { es: "SOSL", en: "SOSL" },
-      { es: "Tres consultas SOQL, una por objeto", en: "Three SOQL queries, one per object" },
+      { es: "HAVING", en: "HAVING" },
+      { es: "WHERE", en: "WHERE" },
+      { es: "LIMIT", en: "LIMIT" },
     ],
-    answer: 1,
-    explain: { es: "SOSL: es la búsqueda global, varios objetos a la vez. SOQL es para cuando sabes el objeto, como cuando eliges el Report Type.", en: "SOSL: it is global search, several objects at once. SOQL is for when you know the object, as when you pick the Report Type." },
+    answer: 0,
+    explain: {
+      es: "HAVING filtra grupos ya sumados; WHERE filtra filas antes de agrupar.",
+      en: "HAVING filters groups that are already summed; WHERE filters rows before grouping.",
+    },
   },
-  title: {
-    es: "Checkpoint del Módulo 3",
-    en: "Module 3 checkpoint",
-  },
+  title: { es: "Checkpoint del Módulo 3", en: "Module 3 checkpoint" },
   summary: {
     es: "Repaso de todo el módulo, un caso que combina relaciones, enlaces y agregados en dos consultas, y tus primeras consultas contra datos reales en la Developer Org.",
     en: "A review of the whole module, a case that combines relationships, binds and aggregates in two queries, and your first queries against real data in the Developer Org.",
   },
-  analogy: {
-    es: "Preparar la revisión de cartera que antes montabas con tres informes",
-    en: "Preparing the portfolio review you used to build from three reports",
-  },
+  analogy: { es: "Preparar la revisión de cartera que antes montabas con tres informes", en: "Preparing the portfolio review you used to build from three reports" },
   objectives: [
-    {
-      es: "Elegir la herramienta de consulta adecuada para cada pregunta de negocio.",
-      en: "Pick the right query tool for each business question.",
-    },
+    { es: "Elegir la herramienta de consulta adecuada para cada pregunta de negocio.", en: "Pick the right query tool for each business question." },
     {
       es: "Combinar subconsultas, variables de enlace y agregados en un mismo caso sin consultas dentro de bucles.",
       en: "Combine subqueries, bind variables and aggregates in one case without queries inside loops.",
     },
-    {
-      es: "Ejecutar consultas SOQL en el Query Editor de una Developer Org.",
-      en: "Run SOQL queries in a Developer Org's Query Editor.",
-    },
+    { es: "Ejecutar consultas SOQL en el Query Editor de una Developer Org.", en: "Run SOQL queries in a Developer Org's Query Editor." },
   ],
-
   theory: [
     {
       type: "lead",
@@ -54,49 +47,65 @@ export const l07Checkpoint: Lesson = {
     },
     {
       type: "h",
-      text: { es: "Lo que has aprendido, sub-lección a sub-lección", en: "What you learned, sub-lesson by sub-lesson" },
+      text: { es: "Lo que has aprendido, pieza a pieza", en: "What you learned, piece by piece" },
     },
     {
-      type: "p",
-      text: {
-        es: "1 · Anatomía. SELECT son las columnas del informe y FROM su Report Type. La consulta va entre corchetes y devuelve una List. Solo puedes leer los campos que pediste, y asignar a un solo registro falla si no hay filas.",
-        en: "1 · Anatomy. SELECT is the report's columns and FROM its Report Type. The query goes in square brackets and returns a List. You can only read the fields you asked for, and assigning to a single record fails if there are no rows.",
-      },
-    },
-    {
-      type: "p",
-      text: {
-        es: "2 · WHERE, ORDER BY, LIMIT. Los filtros, la lógica de filtros y el orden del informe. Texto entre comillas simples, un solo =, LIKE con %, IN para varios valores, literales de fecha como THIS_QUARTER. Las cláusulas van siempre en el mismo orden.",
-        en: "2 · WHERE, ORDER BY, LIMIT. The report's filters, filter logic and sort. Text in single quotes, a single =, LIKE with %, IN for several values, date literals such as THIS_QUARTER. The clauses always go in the same order.",
-      },
-    },
-    {
-      type: "p",
-      text: {
-        es: "3 · Relaciones. Hacia el padre con un punto, como en una fórmula entre objetos (Account.Name, Customer__r.Name). Hacia los hijos con una subconsulta sobre el nombre de relación en plural, como una related list. Filtro cruzado con IN (SELECT ...).",
-        en: "3 · Relationships. Towards the parent with a dot, like a cross-object formula (Account.Name, Customer__r.Name). Towards the children with a subquery on the plural relationship name, like a related list. Cross filter with IN (SELECT ...).",
-      },
-    },
-    {
-      type: "p",
-      text: {
-        es: "4 · Enlaces y dinámico. :variable mete valores de Apex en la consulta sin riesgo. IN :conjunto filtra por muchos Ids de una vez: el patrón Set → IN → Map. Database.query solo cuando la forma de la consulta cambia, y nunca pegando lo que escribe el usuario.",
-        en: "4 · Binds and dynamic. :variable puts Apex values into the query safely. IN :set filters by many Ids at once: the Set → IN → Map pattern. Database.query only when the query's shape changes, and never gluing in what the user types.",
-      },
-    },
-    {
-      type: "p",
-      text: {
-        es: "5 · Agregados. COUNT, SUM, AVG, MIN y MAX con GROUP BY son el informe de resumen. Devuelven AggregateResult, que lees por alias con get() y casting. WHERE filtra filas; HAVING, grupos.",
-        en: "5 · Aggregates. COUNT, SUM, AVG, MIN and MAX with GROUP BY are the summary report. They return AggregateResult, read by alias with get() and a cast. WHERE filters rows; HAVING, groups.",
-      },
-    },
-    {
-      type: "p",
-      text: {
-        es: "6 · SOSL. La búsqueda global en código: FIND, IN, RETURNING. Una lista por objeto, en el orden del RETURNING. Para cuando sabes el texto pero no dónde está.",
-        en: "6 · SOSL. Global search in code: FIND, IN, RETURNING. One list per object, in the RETURNING's order. For when you know the text but not where it is.",
-      },
+      type: "table",
+      head: [
+        { es: "Pieza", en: "Piece" },
+        { es: "Lo esencial", en: "The essentials" },
+        { es: "Lección", en: "Lesson" },
+      ],
+      rows: [
+        [
+          { es: "Anatomía", en: "Anatomy" },
+          {
+            es: "SELECT son las columnas y FROM el Report Type. Devuelve una List, y solo puedes leer los campos que pediste.",
+            en: "SELECT is the columns and FROM the Report Type. It returns a List, and you can only read the fields you asked for.",
+          },
+          { es: "L1", en: "L1" },
+        ],
+        [
+          { es: "Filtros y orden", en: "Filters and order" },
+          {
+            es: "WHERE con un solo =, LIKE con %, fechas relativas como THIS_QUARTER; ORDER BY y LIMIT, siempre en ese orden.",
+            en: "WHERE with a single =, LIKE with %, relative dates like THIS_QUARTER; ORDER BY and LIMIT, always in that order.",
+          },
+          { es: "L1", en: "L1" },
+        ],
+        [
+          { es: "Relaciones", en: "Relationships" },
+          {
+            es: "Al padre con un punto (Account.Name, Customer__r.Name); a los hijos con una subconsulta; IN y NOT IN filtran padres por sus hijos.",
+            en: "To the parent with a dot (Account.Name, Customer__r.Name); to the children with a subquery; IN and NOT IN filter parents by their children.",
+          },
+          { es: "L2", en: "L2" },
+        ],
+        [
+          { es: "Enlace y dinámico", en: "Binding and dynamic" },
+          {
+            es: ":variable mete valores sin riesgo; IN :conjunto filtra por muchos Ids en una consulta. Nunca pegues con + lo que escribe el usuario.",
+            en: ":variable puts values in safely; IN :set filters by many Ids in one query. Never glue in with + what the user types.",
+          },
+          { es: "L3", en: "L3" },
+        ],
+        [
+          { es: "Agregados", en: "Aggregates" },
+          {
+            es: "COUNT, SUM y AVG con GROUP BY son el informe de resumen. WHERE filtra filas; HAVING filtra grupos.",
+            en: "COUNT, SUM and AVG with GROUP BY are the summary report. WHERE filters rows; HAVING filters groups.",
+          },
+          { es: "L3", en: "L3" },
+        ],
+        [
+          { es: "SOSL (opcional)", en: "SOSL (optional)" },
+          {
+            es: "La búsqueda global en código: FIND, IN, RETURNING. Una lista por objeto, en el orden del RETURNING.",
+            en: "Global search in code: FIND, IN, RETURNING. One list per object, in RETURNING order.",
+          },
+          { es: "L5", en: "L5" },
+        ],
+      ],
     },
     {
       type: "diagram",
@@ -185,7 +194,6 @@ export const l07Checkpoint: Lesson = {
       },
     },
   ],
-
   quiz: [
     {
       id: "m03-l07-q1",
@@ -195,33 +203,23 @@ export const l07Checkpoint: Lesson = {
         en: "Business question: “what is the average amount of opportunities won this year?”. Which tool answers it best?",
       },
       options: [
-        {
-          es: "SOQL con AVG(Amount) y WHERE IsWon = true AND CloseDate = THIS_YEAR",
-          en: "SOQL with AVG(Amount) and WHERE IsWon = true AND CloseDate = THIS_YEAR",
-        },
-        {
-          es: "SOSL con FIND 'won'",
-          en: "SOSL with FIND 'won'",
-        },
-        {
-          es: "Traer las oportunidades ganadas y calcular la media en un bucle",
-          en: "Bring the won opportunities and compute the average in a loop",
-        },
+        { es: "SOQL con AVG(Amount) y WHERE IsWon = true AND CloseDate = THIS_YEAR", en: "SOQL with AVG(Amount) and WHERE IsWon = true AND CloseDate = THIS_YEAR" },
+        { es: "SOSL con FIND 'won'", en: "SOSL with FIND 'won'" },
+        { es: "Traer las oportunidades ganadas y calcular la media en un bucle", en: "Bring the won opportunities and compute the average in a loop" },
       ],
       answer: 0,
       explain: {
         es: "Es un número, no una lista: agregado. La base de datos calcula la media y te llega una fila.",
         en: "It is a number, not a list: aggregate. The database computes the average and one row reaches you.",
       },
-      tags: ["interleaving"],
+      tags: [
+        "interleaving",
+      ],
     },
     {
       id: "m03-l07-q2",
       kind: "multi",
-      prompt: {
-        es: "Esta consulta tiene varios errores. Márcalos.",
-        en: "This query has several mistakes. Tick them.",
-      },
+      prompt: { es: "Esta consulta tiene varios errores. Márcalos.", en: "This query has several mistakes. Tick them." },
       code: {
         es: `List<Contact> cs = [
     SELECT LastName, Account.Name
@@ -249,15 +247,15 @@ export const l07Checkpoint: Lesson = {
         es: "Comillas simples y orden fijo de cláusulas. Filtrar y leer campos del padre con un punto es perfectamente válido.",
         en: "Single quotes and a fixed clause order. Filtering on and reading parent fields with a dot is perfectly valid.",
       },
-      tags: ["find-error", "interleaving"],
+      tags: [
+        "find-error",
+        "interleaving",
+      ],
     },
     {
       id: "m03-l07-q3",
       kind: "single",
-      prompt: {
-        es: "¿Cuántas consultas lanza este código si accounts tiene 150 cuentas?",
-        en: "How many queries does this code run if accounts holds 150 accounts?",
-      },
+      prompt: { es: "¿Cuántas consultas lanza este código si accounts tiene 150 cuentas?", en: "How many queries does this code run if accounts holds 150 accounts?" },
       code: {
         es: `for (Account a : accounts) {
     List<Contact> cs = [SELECT Id FROM Contact WHERE AccountId = :a.Id];
@@ -267,10 +265,7 @@ export const l07Checkpoint: Lesson = {
 }`,
       },
       options: [
-        {
-          es: "Ninguna completa: la transacción falla al llegar a la 101.",
-          en: "None to completion: the transaction fails on reaching number 101.",
-        },
+        { es: "Ninguna completa: la transacción falla al llegar a la 101.", en: "None to completion: the transaction fails on reaching number 101." },
         { es: "150, sin problema.", en: "150, no problem." },
         { es: "1, porque Apex las agrupa.", en: "1, because Apex groups them." },
       ],
@@ -279,7 +274,10 @@ export const l07Checkpoint: Lesson = {
         es: "Una consulta por vuelta. Con más de 100 vueltas, System.LimitException, que ni siquiera se puede capturar. La solución: una subconsulta o IN :accountIds, fuera del bucle.",
         en: "One query per iteration. With more than 100 iterations, System.LimitException, which cannot even be caught. The fix: a subquery or IN :accountIds, outside the loop.",
       },
-      tags: ["predict-output", "spaced"],
+      tags: [
+        "predict-output",
+        "spaced",
+      ],
       from: { es: "Repaso · M2 L5", en: "Review · M2 L5" },
     },
     {
@@ -307,7 +305,9 @@ System.debug(r.size());`,
         es: "Una fila por grupo que existe. Low no tiene casos, así que no forma grupo. 8 sería el número de registros, no de grupos.",
         en: "One row per group that exists. Low has no cases, so it forms no group. 8 would be the number of records, not groups.",
       },
-      tags: ["predict-output"],
+      tags: [
+        "predict-output",
+      ],
     },
     {
       id: "m03-l07-q5",
@@ -326,7 +326,9 @@ System.debug(r.size());`,
         es: "Owner.Email sería el propietario de la oportunidad, que puede ser otra persona. Para el de la cuenta, primero subes a Account.",
         en: "Owner.Email would be the opportunity's owner, who may be someone else. For the account's, you climb to Account first.",
       },
-      tags: ["recall"],
+      tags: [
+        "recall",
+      ],
     },
     {
       id: "m03-l07-q6",
@@ -340,50 +342,17 @@ System.debug(r.size());`,
           es: "Database.query, comprobando antes que el campo elegido está en una lista de campos permitidos.",
           en: "Database.query, first checking that the chosen field is in a list of allowed fields.",
         },
-        {
-          es: "Database.query pegando directamente lo que llega del buscador.",
-          en: "Database.query gluing in directly whatever comes from the search screen.",
-        },
-        {
-          es: "ORDER BY :sortField en una consulta estática.",
-          en: "ORDER BY :sortField in a static query.",
-        },
+        { es: "Database.query pegando directamente lo que llega del buscador.", en: "Database.query gluing in directly whatever comes from the search screen." },
+        { es: "ORDER BY :sortField en una consulta estática.", en: "ORDER BY :sortField in a static query." },
       ],
       answer: 0,
       explain: {
         es: "Un nombre de campo cambia la forma de la consulta, así que no puede ir como enlace: la tercera no compila. Hace falta dinámico, pero validando contra una lista blanca.",
         en: "A field name changes the query's shape, so it cannot go as a bind: the third does not compile. Dynamic is needed, but validated against an allow-list.",
       },
-      tags: ["interleaving"],
-    },
-    {
-      id: "m03-l07-q7",
-      kind: "single",
-      prompt: {
-        es: "Tu clase AccountReview tiene un método que devuelve las cuentas de un sector. ¿Cuál es la firma más coherente con lo aprendido?",
-        en: "Your AccountReview class has a method that returns the accounts of an industry. Which signature is most consistent with what you learned?",
-      },
-      options: [
-        {
-          es: "public static List<Account> byIndustry(String industry). Y dentro WHERE Industry = :industry",
-          en: "public static List<Account> byIndustry(String industry) — and inside WHERE Industry = :industry",
-        },
-        {
-          es: "public static void byIndustry(). Y dentro WHERE Industry = 'Retail'",
-          en: "public static void byIndustry() — and inside WHERE Industry = 'Retail'",
-        },
-        {
-          es: "public static String byIndustry(String industry), que devuelve el texto de la consulta",
-          en: "public static String byIndustry(String industry) — which returns the query text",
-        },
+      tags: [
+        "interleaving",
       ],
-      answer: 0,
-      explain: {
-        es: "El parámetro entra en la consulta como enlace y el método devuelve la lista. Es la base de la capa de datos que construirás en el Módulo 7.",
-        en: "The parameter enters the query as a bind and the method returns the list. It is the foundation of the data layer you will build in Module 7.",
-      },
-      tags: ["spaced", "interleaving"],
-      from: { es: "Repaso · M5 L5", en: "Review · M5 L5" },
     },
     {
       id: "m03-l07-q8",
@@ -392,30 +361,27 @@ System.debug(r.size());`,
         es: "En tu Developer Org, ¿qué pestaña de la Developer Console ejecuta una consulta SOQL y la muestra como tabla? (dos palabras)",
         en: "In your Developer Org, which Developer Console tab runs a SOQL query and shows it as a table? (two words)",
       },
-      accept: ["^\\s*query\\s*editor\\s*$"],
+      accept: [
+        "^\\s*query\\s*editor\\s*$",
+      ],
       placeholder: { es: "pestaña", en: "tab" },
-      explain: {
-        es: "Query Editor. Allí la consulta va sin corchetes; en Apex, con ellos.",
-        en: "Query Editor. There the query goes without brackets; in Apex, with them.",
-      },
-      tags: ["recall"],
+      explain: { es: "Query Editor. Allí la consulta va sin corchetes; en Apex, con ellos.", en: "Query Editor. There the query goes without brackets; in Apex, with them." },
+      tags: [
+        "recall",
+      ],
     },
   ],
-
   exercise: {
     prompt: {
-      es: "TAREA 8 DE 8 · La entrega: la revisión trimestral completa de una región, que junta las siete tareas anteriores. Prepara la revisión trimestral de cartera de una región. Para cada cuenta de la región, el equipo quiere: su propietario, cuántas oportunidades abiertas tiene y el importe total de ese pipeline abierto. Antes lo montabas con tres informes; ahora, con dos consultas y ninguna dentro de un bucle.",
-      en: "TASK 8 OF 8 · Delivery: the full quarterly review of a region, bringing the previous seven tasks together. Prepare a region's quarterly portfolio review. For each account in the region, the team wants: its owner, how many open opportunities it has and the total amount of that open pipeline. You used to build it from three reports; now, with two queries and none inside a loop.",
+      es: "TAREA 4 DE 4 · La entrega: la revisión trimestral completa de una región, que junta las tres tareas anteriores. Prepara la revisión trimestral de cartera de una región. Para cada cuenta de la región, el equipo quiere: su propietario, cuántas oportunidades abiertas tiene y el importe total de ese pipeline abierto. Antes lo montabas con tres informes; ahora, con dos consultas y ninguna dentro de un bucle.",
+      en: "TASK 4 OF 4 · Delivery: the full quarterly review of a region, bringing the previous three tasks together. Prepare a region's quarterly portfolio review. For each account in the region, the team wants: its owner, how many open opportunities it has and the total amount of that open pipeline. You used to build it from three reports; now, with two queries and none inside a loop.",
     },
     brief: [
       {
         es: "Consulta 1: las cuentas cuyo BillingState es el valor de la variable region (enlazada), con Id, Name, el nombre del propietario y una subconsulta de sus oportunidades abiertas.",
         en: "Query 1: the accounts whose BillingState is the value of the region variable (bound), with Id, Name, the owner's name and a subquery of their open opportunities.",
       },
-      {
-        es: "Junta los Ids de esas cuentas en un Set<Id> accountIds.",
-        en: "Gather those accounts' Ids into a Set<Id> accountIds.",
-      },
+      { es: "Junta los Ids de esas cuentas en un Set<Id> accountIds.", en: "Gather those accounts' Ids into a Set<Id> accountIds." },
       {
         es: "Consulta 2: un agregado con el SUM(Amount) de alias total de las oportunidades abiertas de esas cuentas, agrupado por AccountId. Guárdalo en un Map<Id, Decimal> pipelineByAccount.",
         en: "Query 2: an aggregate with SUM(Amount) aliased total of those accounts' open opportunities, grouped by AccountId. Store it in a Map<Id, Decimal> pipelineByAccount.",
@@ -427,7 +393,7 @@ System.debug(r.size());`,
     ],
     starter: {
       es: `// CASO: la revisión trimestral de cartera del equipo de cuentas
-// Tarea 8 de 8: la revisión trimestral de la región.
+// Tarea 4 de 4: la revisión trimestral de la región.
 
 String region = 'CA';
 
@@ -443,7 +409,7 @@ String region = 'CA';
 // 4. Informe final
 `,
       en: `// CASE: the account team's quarterly portfolio review
-// Task 8 of 8: the region's quarterly review.
+// Task 4 of 4: the region's quarterly review.
 
 String region = 'CA';
 
@@ -461,8 +427,8 @@ String region = 'CA';
     },
     hints: [
       {
-        es: "Yo lo montaría como tres informes que juntas: lecciones 3, 4 y 5. Una subconsulta para contar hijos, un Set con IN para la segunda consulta y un agregado para sumar.",
-        en: "I would build it like three reports you combine: lessons 3, 4 and 5. A subquery to count children, a Set with IN for the second query and an aggregate to add up.",
+        es: "Yo lo montaría como tres informes que juntas: lecciones 2 y 3. Una subconsulta para contar hijos, un Set con IN para la segunda consulta y un agregado para sumar.",
+        en: "I would build it like three reports you combine: lessons 2 and 3. A subquery to count children, a Set with IN for the second query and an aggregate to add up.",
       },
       {
         es: "Lo que me ayudó: la subconsulta es (SELECT Id FROM Opportunities WHERE IsClosed = false); cuántas hay lo sabes con a.Opportunities.size(), como un roll-up de recuento. El agregado lee el Id con (Id) ar.get('AccountId') y el total con (Decimal) ar.get('total').",
@@ -542,21 +508,21 @@ for (Account a : accounts) {
     checks: [
       {
         id: "m03-l07-c1",
-        label: {
-          es: "Consulta 1: cuentas de la región enlazada, con Owner.Name",
-          en: "Query 1: accounts in the bound region, with Owner.Name",
-        },
+        label: { es: "Consulta 1: cuentas de la región enlazada, con Owner.Name", en: "Query 1: accounts in the bound region, with Owner.Name" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "SELECT[^\\]]*\\bOwner\\.Name\\b[^\\]]*FROM\\s+Account\\b" },
-            { op: "match", pattern: "FROM\\s+Account\\s+WHERE\\s+BillingState\\s*=\\s*:\\s*region\\b" },
+            {
+              op: "match",
+              pattern: "SELECT[^\\]]*\\bOwner\\.Name\\b[^\\]]*FROM\\s+Account\\b",
+            },
+            {
+              op: "match",
+              pattern: "FROM\\s+Account\\s+WHERE\\s+BillingState\\s*=\\s*:\\s*region\\b",
+            },
           ],
         },
-        onFail: {
-          es: "SELECT Id, Name, Owner.Name, ... FROM Account WHERE BillingState = :region",
-          en: "SELECT Id, Name, Owner.Name, ... FROM Account WHERE BillingState = :region",
-        },
+        onFail: { es: "SELECT Id, Name, Owner.Name, ... FROM Account WHERE BillingState = :region", en: "SELECT Id, Name, Owner.Name, ... FROM Account WHERE BillingState = :region" },
         otter: {
           es: "Primera consulta: las cuentas de la región, subiendo al propietario con un punto y con la región enlazada como tu {!variable}: SELECT Id, Name, Owner.Name, ... FROM Account WHERE BillingState = :region",
           en: "First query: the region's accounts, going up to the owner with a dot and with the region bound like your {!variable}: SELECT Id, Name, Owner.Name, ... FROM Account WHERE BillingState = :region",
@@ -564,11 +530,11 @@ for (Account a : accounts) {
       },
       {
         id: "m03-l07-c2",
-        label: {
-          es: "Una subconsulta trae las oportunidades abiertas de cada cuenta",
-          en: "A subquery brings each account's open opportunities",
+        label: { es: "Una subconsulta trae las oportunidades abiertas de cada cuenta", en: "A subquery brings each account's open opportunities" },
+        rule: {
+          op: "match",
+          pattern: "\\(\\s*SELECT[^)]*FROM\\s+Opportunities\\s+WHERE\\s+IsClosed\\s*=\\s*false[^)]*\\)",
         },
-        rule: { op: "match", pattern: "\\(\\s*SELECT[^)]*FROM\\s+Opportunities\\s+WHERE\\s+IsClosed\\s*=\\s*false[^)]*\\)" },
         onFail: {
           es: "Dentro del SELECT de cuentas: (SELECT Id FROM Opportunities WHERE IsClosed = false).",
           en: "Inside the accounts SELECT: (SELECT Id FROM Opportunities WHERE IsClosed = false).",
@@ -580,17 +546,26 @@ for (Account a : accounts) {
       },
       {
         id: "m03-l07-c3",
-        label: {
-          es: "Consulta 2: agregado por AccountId filtrado con IN :accountIds",
-          en: "Query 2: aggregate by AccountId filtered with IN :accountIds",
-        },
+        label: { es: "Consulta 2: agregado por AccountId filtrado con IN :accountIds", en: "Query 2: aggregate by AccountId filtered with IN :accountIds" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "Set\\s*<\\s*Id\\s*>\\s+accountIds\\b" },
-            { op: "match", pattern: "SUM\\(\\s*Amount\\s*\\)\\s+total\\b[^\\]]*FROM\\s+Opportunity\\b" },
-            { op: "match", pattern: "AccountId\\s+IN\\s*:\\s*accountIds\\b" },
-            { op: "match", pattern: "GROUP\\s+BY\\s+AccountId\\b" },
+            {
+              op: "match",
+              pattern: "Set\\s*<\\s*Id\\s*>\\s+accountIds\\b",
+            },
+            {
+              op: "match",
+              pattern: "SUM\\(\\s*Amount\\s*\\)\\s+total\\b[^\\]]*FROM\\s+Opportunity\\b",
+            },
+            {
+              op: "match",
+              pattern: "AccountId\\s+IN\\s*:\\s*accountIds\\b",
+            },
+            {
+              op: "match",
+              pattern: "GROUP\\s+BY\\s+AccountId\\b",
+            },
           ],
         },
         onFail: {
@@ -604,15 +579,18 @@ for (Account a : accounts) {
       },
       {
         id: "m03-l07-c4",
-        label: {
-          es: "El pipeline se guarda en un Map<Id, Decimal> con casting",
-          en: "The pipeline is stored in a Map<Id, Decimal> with casts",
-        },
+        label: { es: "El pipeline se guarda en un Map<Id, Decimal> con casting", en: "The pipeline is stored in a Map<Id, Decimal> with casts" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "Map\\s*<\\s*Id\\s*,\\s*Decimal\\s*>\\s+pipelineByAccount\\b" },
-            { op: "match", pattern: "pipelineByAccount\\.put\\(\\s*\\(\\s*Id\\s*\\)\\s*\\w+\\.get\\(\\s*'AccountId'\\s*\\)\\s*,\\s*\\(\\s*Decimal\\s*\\)\\s*\\w+\\.get\\(\\s*'total'\\s*\\)\\s*\\)" },
+            {
+              op: "match",
+              pattern: "Map\\s*<\\s*Id\\s*,\\s*Decimal\\s*>\\s+pipelineByAccount\\b",
+            },
+            {
+              op: "match",
+              pattern: "pipelineByAccount\\.put\\(\\s*\\(\\s*Id\\s*\\)\\s*\\w+\\.get\\(\\s*'AccountId'\\s*\\)\\s*,\\s*\\(\\s*Decimal\\s*\\)\\s*\\w+\\.get\\(\\s*'total'\\s*\\)\\s*\\)",
+            },
           ],
         },
         onFail: {
@@ -626,16 +604,24 @@ for (Account a : accounts) {
       },
       {
         id: "m03-l07-c5",
-        label: {
-          es: "Dos consultas en total y el informe usa la subconsulta y el mapa",
-          en: "Two queries in total, and the report uses the subquery and the map",
-        },
+        label: { es: "Dos consultas en total y el informe usa la subconsulta y el mapa", en: "Two queries in total, and the report uses the subquery and the map" },
         rule: {
           op: "all",
           of: [
-            { op: "count", pattern: "\\[\\s*SELECT\\b", min: 2, max: 2 },
-            { op: "match", pattern: "\\.Opportunities\\.size\\(\\s*\\)" },
-            { op: "match", pattern: "pipelineByAccount\\.get\\(\\s*\\w+\\.Id\\s*\\)" },
+            {
+              op: "count",
+              pattern: "\\[\\s*SELECT\\b",
+              min: 2,
+              max: 2,
+            },
+            {
+              op: "match",
+              pattern: "\\.Opportunities\\.size\\(\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "pipelineByAccount\\.get\\(\\s*\\w+\\.Id\\s*\\)",
+            },
           ],
         },
         onFail: {
@@ -653,11 +639,11 @@ for (Account a : accounts) {
       },
       {
         id: "m03-l07-c6",
-        label: {
-          es: "Una cuenta sin pipeline no rompe el informe",
-          en: "An account with no pipeline does not break the report",
+        label: { es: "Una cuenta sin pipeline no rompe el informe", en: "An account with no pipeline does not break the report" },
+        rule: {
+          op: "match",
+          pattern: "\\?\\?\\s*0|!=\\s*null|==\\s*null",
         },
-        rule: { op: "match", pattern: "\\?\\?\\s*0|!=\\s*null|==\\s*null" },
         optional: true,
         onFail: {
           es: "Una cuenta sin oportunidades abiertas no aparece en el mapa: get() devuelve null. Usa (pipeline ?? 0).",
@@ -672,8 +658,8 @@ for (Account a : accounts) {
       },
     ],
     outro: {
-      es: "¡Entregaste la revisión trimestral de cartera! Ya le preguntas a la org lo que necesitas con dos consultas bien pensadas donde otros harían doscientas. Si quieres afianzarlo, tienes la práctica opcional con cinco encargos. En el Módulo 4 dejas de solo leer: con DML escribes en la base de datos, sin chocar con los governor limits.",
-      en: "You delivered the quarterly portfolio review! You now ask the org for what you need with two well-thought-out queries where others would run two hundred. If you want to lock it in, there is the optional practice with five requests. In Module 4 you stop just reading: with DML you write to the database, without hitting the governor limits.",
+      es: "¡Entregaste la revisión trimestral de cartera! Ya le preguntas a la org lo que necesitas con dos consultas bien pensadas donde otros harían doscientas. Si quieres afianzarlo, tienes dos lecciones opcionales: SOSL, la búsqueda en varios objetos, y una práctica con cinco encargos. En el Módulo 4 dejas de solo leer: con DML escribes en la base de datos, sin chocar con los governor limits.",
+      en: "You delivered the quarterly portfolio review! You now ask the org for what you need with two well-thought-out queries where others would run two hundred. If you want to lock it in, there are two optional lessons: SOSL, searching across several objects, and a practice with five requests. In Module 4 you stop just reading: with DML you write to the database, without hitting the governor limits.",
     },
     voice: "otter",
   },

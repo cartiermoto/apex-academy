@@ -3,11 +3,11 @@ import type { Lesson } from "@/lib/types";
 export const l03String: Lesson = {
   id: "m01-l03",
   slug: "string",
-  n: 3,
+  n: 2,
   kind: "lesson",
-  minutes: 22,
+  minutes: 30,
   warmup: {
-    title: { es: "¿Te acuerdas? · Repaso de la lección 2", en: "Remember? · Review of lesson 2" },
+    title: { es: "¿Te acuerdas? · Repaso de la lección 1", en: "Remember? · Review of lesson 1" },
     prompt: { es: "Vas a guardar el importe de un contrato. ¿Qué tipo usas?", en: "You are going to store a contract amount. Which type do you use?" },
     options: [
       { es: "Decimal", en: "Decimal" },
@@ -15,36 +15,30 @@ export const l03String: Lesson = {
       { es: "Integer", en: "Integer" },
     ],
     answer: 0,
-    explain: { es: "Decimal, siempre para dinero, como un campo Currency: Double aproxima e Integer se come los céntimos.", en: "Decimal, always for money, like a Currency field: Double approximates and Integer eats the cents." },
+    explain: {
+      es: "Decimal, siempre para dinero, como un campo Currency: Double aproxima e Integer se come los céntimos.",
+      en: "Decimal, always for money, like a Currency field: Double approximates and Integer eats the cents.",
+    },
   },
-  title: { es: "String y qué es un método", en: "String and what a method is" },
+  title: { es: "Texto, métodos y fechas", en: "Text, methods and dates" },
   summary: {
-    es: "El texto es el tipo con el que más vas a pelear. Antes de listar sus herramientas, hay que entender qué es exactamente una «herramienta» en Apex.",
-    en: "Text is the type you will wrestle with most. Before listing its tools, you need to know what a “tool” actually is in Apex.",
+    es: "String y sus métodos (qué es un método, cómo se encadenan y se anidan) y los tres tipos de tiempo: Date, Time y Datetime, con sus cuentas y su zona horaria.",
+    en: "String and its methods (what a method is, how they chain and nest) and the three time types: Date, Time and Datetime, with their arithmetic and their time zone.",
   },
-  analogy: {
-    es: "Las funciones de fórmula: TRIM(), UPPER(), CONTAINS()",
-    en: "Formula functions: TRIM(), UPPER(), CONTAINS()",
-  },
+  analogy: { es: "TRIM(), UPPER() y TODAY() de tus campos fórmula, escritos al derecho", en: "Your formula TRIM(), UPPER() and TODAY(), written the right way round" },
   objectives: [
-    {
-      es: "Explicar qué es un método y qué devuelve, sin recurrir a ejemplos.",
-      en: "Explain what a method is and what it returns, without leaning on examples.",
-    },
-    {
-      es: "Usar los métodos de String más habituales para limpiar y componer texto.",
-      en: "Use the common String methods to clean and compose text.",
-    },
+    { es: "Explicar qué es un método y qué devuelve, sin recurrir a ejemplos.", en: "Explain what a method is and what it returns, without leaning on examples." },
+    { es: "Usar los métodos de String más habituales para limpiar y componer texto.", en: "Use the common String methods to clean and compose text." },
     {
       es: "Encadenar y anidar métodos, y leer cualquier combinación paso a paso como lees una fórmula anidada.",
       en: "Chain and nest methods, and read any combination step by step the way you read a nested formula.",
     },
     {
-      es: "Saber por qué comparar textos con == en Apex sorprende a todo el mundo una vez.",
-      en: "Know why comparing text with == in Apex surprises everyone exactly once.",
+      es: "Elegir entre Date, Time y Datetime según lo que realmente se necesita saber.",
+      en: "Choose between Date, Time and Datetime based on what you actually need to know.",
     },
+    { es: "Crear fechas y operar con ellas sin escribirlas como texto.", en: "Build dates and do arithmetic with them without writing them as text." },
   ],
-
   theory: [
     {
       type: "lead",
@@ -167,7 +161,10 @@ String quoted = 'The client said \\'yes\\' today'; // The client said 'yes' toda
         ],
         [
           { es: "capitalize()", en: "capitalize()" },
-          { es: "String con la primera letra en mayúscula; el resto se queda tal cual estaba.", en: "String with the first letter capitalised; the rest is left exactly as it was." },
+          {
+            es: "String con la primera letra en mayúscula; el resto se queda tal cual estaba.",
+            en: "String with the first letter capitalised; the rest is left exactly as it was.",
+          },
           { es: "Sin equivalente directo", en: "None" },
         ],
       ],
@@ -211,67 +208,14 @@ String quoted = 'The client said \\'yes\\' today'; // The client said 'yes' toda
       voice: "otter",
     },
     {
-      type: "code",
-      code: {
-        es: `String rawCompany = '  northwind trading  ';
-
-// Desarmada: un paso por línea, cada resultado con nombre
-String trimmed = rawCompany.trim();          // 'northwind trading'
-String firstFour = trimmed.substring(0, 4);  // 'nort'
-String code1 = firstFour.toUpperCase();      // 'NORT'
-
-// Encadenada: los mismos tres pasos, en una línea
-String code2 = rawCompany.trim().substring(0, 4).toUpperCase(); // 'NORT'`,
-        en: `String rawCompany = '  northwind trading  ';
-
-// Broken up: one step per line, every result named
-String trimmed = rawCompany.trim();          // 'northwind trading'
-String firstFour = trimmed.substring(0, 4);  // 'nort'
-String code1 = firstFour.toUpperCase();      // 'NORT'
-
-// Chained: the same three steps, on one line
-String code2 = rawCompany.trim().substring(0, 4).toUpperCase(); // 'NORT'`,
-      },
-      caption: {
-        es: "code1 y code2 valen lo mismo. Si una cadena no te sale, desármala: el paso que falla queda a la vista.",
-        en: "code1 and code2 hold the same value. When a chain will not work, break it up: the failing step shows itself.",
-      },
-    },
-    {
-      type: "callout",
-      variant: "tip",
-      title: { es: "Cada eslabón tiene que encajar", en: "Every link has to fit" },
-      text: {
-        es: "Solo puedes pedirle a un eslabón los métodos de su tipo. name.trim().length() funciona, pero name.length().toUpperCase() no compila: length() devuelve un Integer, y un número no sabe ponerse en mayúsculas.",
-        en: "You may only ask a link for the methods of its type. name.trim().length() works, but name.length().toUpperCase() does not compile: length() returns an Integer, and a number does not know how to upper-case itself.",
-      },
-    },
-    {
       type: "h",
-      text: { es: "String es una clase que ya trae Apex", en: "String is a class Apex already ships" },
+      text: { es: "Métodos que se le piden al tipo", en: "Methods you ask the type for" },
     },
     {
       type: "p",
       text: {
-        es: "Una clase es la definición de algo: qué datos guarda y qué sabe hacer. Apex trae muchas ya hechas, y String es una de ellas. En el Módulo 5 escribirás las tuyas.",
-        en: "A class is the definition of something: what data it holds and what it can do. Apex comes with many ready-made, and String is one of them. In Module 5 you will write your own.",
-      },
-    },
-    {
-      type: "callout",
-      variant: "admin",
-      title: { es: "Como un objeto estándar", en: "Like a standard object" },
-      text: {
-        es: "Así lo entendí yo: String es como Account. No lo creas tú, viene con Apex y ya trae sus «botones», que son sus métodos. Cada texto concreto, como 'Ana Torres', es como un registro. Y hay dos tipos de botón: los que se pulsan en un registro (nombre.trim(): «este texto, límpiate») y los que se pulsan en el objeto, como «Nuevo» (String.valueOf(42): «clase String, fabrícame un texto con esto»). Simplificación: un registro se guarda en la base de datos; un texto solo vive mientras corre tu código.",
-        en: "This is how I understood it: String is like Account. You do not create it, it comes with Apex and already has its «buttons», which are its methods. Each specific text, like 'Ana Torres', is like a record. And there are two kinds of button: the ones you press on a record (name.trim(): «this text, clean yourself up») and the ones you press on the object, like «New» (String.valueOf(42): «String class, make me a text out of this»). Simplification: a record is stored in the database; a text only lives while your code runs.",
-      },
-      voice: "otter",
-    },
-    {
-      type: "p",
-      text: {
-        es: "Los métodos de la clase llevan el dato dentro de los paréntesis. Dos te van a acompañar todo el curso: String.isBlank(), que funciona aunque el texto ni siquiera exista, y String.valueOf(), el TEXT() de tus fórmulas, que convierte un número o una fecha en texto.",
-        en: "Class methods take the value inside the brackets. Two will be with you all course long: String.isBlank(), which works even when the text does not exist at all, and String.valueOf(), your formula TEXT(), which turns a number or a date into text.",
+        es: "Hay métodos que no se le piden a un texto concreto sino al propio tipo String, y por eso llevan el dato dentro de los paréntesis. Dos te van a acompañar todo el curso: String.isBlank(), que funciona aunque el texto ni siquiera exista, y String.valueOf(), el TEXT() de tus fórmulas, que convierte un número o una fecha en texto.",
+        en: "Some methods are not asked of a particular piece of text but of the String type itself, which is why they take the value inside the brackets. Two will be with you all course long: String.isBlank(), which works even when the text does not exist at all, and String.valueOf(), your formula TEXT(), which turns a number or a date into text.",
       },
     },
     {
@@ -328,16 +272,6 @@ Boolean found = rawName.contains('TORRES'.toLowerCase());   // contains('torres'
       },
     },
     {
-      type: "callout",
-      variant: "admin",
-      title: { es: "Mi truco para leer cualquier línea", en: "My trick for reading any line" },
-      text: {
-        es: "TEXT(LEN(TRIM(Name))) en una fórmula es exactamente String.valueOf(name.trim().length()). Para leer cualquier línea busco el paréntesis más interno, lo resuelvo en la cabeza y lo sustituyo por su valor. Repito hasta que no queda nada.",
-        en: "TEXT(LEN(TRIM(Name))) in a formula is exactly String.valueOf(name.trim().length()). To read any line I find the innermost bracket, solve it in my head and replace it with its value. I repeat until nothing is left.",
-      },
-      voice: "otter",
-    },
-    {
       type: "h",
       text: { es: "Comparar textos: la sorpresa de Apex", en: "Comparing text: the Apex surprise" },
     },
@@ -360,26 +294,172 @@ Boolean same   = 'EMEA'.equalsIgnoreCase('emea'); // true, and it reads better t
       },
     },
     {
+      type: "h",
+      text: { es: "Fechas: Date, Time y Datetime", en: "Dates: Date, Time and Datetime" },
+    },
+    {
+      type: "p",
+      text: {
+        es: "En el asistente de campos hay tres opciones distintas para el tiempo: Date, Time y Date/Time. Elegiste mal alguna vez y lo pagaste en un informe. Apex tiene exactamente los mismos tres tipos, con los mismos nombres y las mismas consecuencias.",
+        en: "The field wizard offers three separate options for time: Date, Time and Date/Time. You picked the wrong one once and paid for it in a report. Apex has exactly those three types, with the same names and the same consequences.",
+      },
+    },
+    {
+      type: "list",
+      items: [
+        { es: "Date guarda un día: año, mes y día, sin hora.", en: "Date holds a day: year, month and day, with no time." },
+        { es: "Time guarda una hora del día, sin fecha.", en: "Time holds a time of day, with no date." },
+        { es: "Datetime guarda un instante exacto: fecha y hora juntas.", en: "Datetime holds an exact instant: date and time together." },
+      ],
+    },
+    {
+      type: "diagram",
+      id: "m01-datetime",
+      caption: {
+        es: "La pregunta que decide el tipo: ¿necesito el día, el momento del día, o el instante exacto?",
+        en: "The question that decides the type: do I need the day, the moment of the day, or the exact instant?",
+      },
+    },
+    {
+      type: "h",
+      text: { es: "Crear una fecha", en: "Creating a date" },
+    },
+    {
+      type: "p",
+      text: {
+        es: "Las fechas no se escriben entre comillas. Un texto entre comillas es texto, aunque parezca una fecha, y no sabe sumar días. Para crear una fecha se usa newInstance(), indicando año, mes y día por separado; para la de hoy, today().",
+        en: "Dates are not written in quotes. Text in quotes is text, even when it looks like a date, and it cannot add days. To build one you use newInstance(), giving year, month and day separately; for today's date, today().",
+      },
+    },
+    {
+      type: "code",
+      code: {
+        es: `Date closeDate = Date.newInstance(2026, 3, 15);   // año, mes, día
+Date today = Date.today();
+
+Datetime createdAt = Datetime.now();
+Datetime meeting = Datetime.newInstance(2026, 3, 15, 14, 30, 0);
+
+Time reminder = Time.newInstance(9, 0, 0, 0);    // h, min, s, ms`,
+        en: `Date closeDate = Date.newInstance(2026, 3, 15);   // year, month, day
+Date today = Date.today();
+
+Datetime createdAt = Datetime.now();
+Datetime meeting = Datetime.newInstance(2026, 3, 15, 14, 30, 0);
+
+Time reminder = Time.newInstance(9, 0, 0, 0);    // h, min, s, ms`,
+      },
+      caption: {
+        es: "El mes va de 1 a 12, como esperas. Es de las pocas cosas en programación que no empieza en 0.",
+        en: "The month runs 1 to 12, as you would expect. One of the few things in programming that does not start at 0.",
+      },
+    },
+    {
+      type: "h",
+      text: { es: "Hacer cuentas con fechas", en: "Doing arithmetic with dates" },
+    },
+    {
+      type: "table",
+      head: [
+        { es: "Método", en: "Method" },
+        { es: "Qué devuelve", en: "What it returns" },
+        { es: "Ejemplo", en: "Example" },
+      ],
+      rows: [
+        [
+          { es: "addDays(n) / addMonths(n) / addYears(n)", en: "addDays(n) / addMonths(n) / addYears(n)" },
+          { es: "Date: una fecha nueva desplazada.", en: "Date: a new, shifted date." },
+          { es: "closeDate.addMonths(12)", en: "closeDate.addMonths(12)" },
+        ],
+        [
+          { es: "daysBetween(otraFecha)", en: "daysBetween(otherDate)" },
+          { es: "Integer: días de diferencia (negativo si es anterior).", en: "Integer: difference in days (negative if earlier)." },
+          { es: "today.daysBetween(closeDate)", en: "today.daysBetween(closeDate)" },
+        ],
+        [
+          { es: "monthsBetween(otraFecha)", en: "monthsBetween(otherDate)" },
+          {
+            es: "Integer: diferencia de meses, sin mirar los días (del 31 de marzo al 1 de abril da 1).",
+            en: "Integer: difference in months, ignoring the days (March 31 to April 1 gives 1).",
+          },
+          { es: "start.monthsBetween(end)", en: "start.monthsBetween(end)" },
+        ],
+        [
+          { es: "year() / month() / day()", en: "year() / month() / day()" },
+          { es: "Integer: la parte que pides.", en: "Integer: the part you ask for." },
+          { es: "closeDate.year()", en: "closeDate.year()" },
+        ],
+        [
+          { es: "addHours(n) sobre un Datetime", en: "addHours(n) on a Datetime" },
+          { es: "Datetime: un instante nuevo, desplazado.", en: "Datetime: a new instant, shifted." },
+          { es: "createdAt.addHours(2)", en: "createdAt.addHours(2)" },
+        ],
+        [
+          { es: "format()", en: "format()" },
+          { es: "String: la fecha lista para mostrar.", en: "String: the date ready to display." },
+          { es: "createdAt.format()", en: "createdAt.format()" },
+        ],
+      ],
+    },
+    {
+      type: "code",
+      code: {
+        es: `Date signed = Date.newInstance(2026, 1, 31);
+Date renewal = signed.addMonths(1);        // 2026-02-28, no 2026-02-31
+
+Date today = Date.today();
+Integer daysToRenewal = today.daysBetween(renewal);`,
+        en: `Date signed = Date.newInstance(2026, 1, 31);
+Date renewal = signed.addMonths(1);        // 2026-02-28, not 2026-02-31
+
+Date today = Date.today();
+Integer daysToRenewal = today.daysBetween(renewal);`,
+      },
+      caption: {
+        es: "Igual que los String, las fechas son inmutables: addMonths() devuelve una fecha nueva y deja la original intacta.",
+        en: "Like Strings, dates are immutable: addMonths() returns a new date and leaves the original untouched.",
+      },
+    },
+    {
+      type: "h",
+      text: { es: "La zona horaria, de una vez por todas", en: "The time zone, once and for all" },
+    },
+    {
+      type: "p",
+      text: {
+        es: "Un Datetime se guarda siempre en [[gmt]] y se muestra en la zona horaria del usuario que lo mira. Por eso una reunión creada a las 00:30 en Madrid puede aparecer como el día anterior para un compañero en Londres: el instante es el mismo, la etiqueta cambia.",
+        en: "A Datetime is always stored in [[gmt]] and displayed in the time zone of whoever is looking at it. That is why a meeting created at 00:30 in Madrid can show up as the previous day for a colleague in London: the instant is identical, the label changes.",
+      },
+    },
+    {
       type: "callout",
       variant: "admin",
-      title: { es: "Por qué esto te suena", en: "Why this rings a bell" },
+      title: { es: "La exportación que «estaba mal»", en: "The export that was “wrong”" },
       text: {
-        es: "Es lo mismo que un filtro de informe: Industry igual a «technology» también saca los «Technology». Cómodo casi siempre… y yo caí la vez que comparaba códigos donde la mayúscula sí significaba algo.",
-        en: "It is the same as a report filter: Industry equals «technology» also brings the «Technology» ones. Handy almost always… and I fell for it the time I compared codes where the capital did mean something.",
+        es: "¿Te ha pasado con una exportación de Data Loader? Un pedido creado a última hora de la noche salía con fecha del día siguiente. A mí me pasó, y abrí un caso a soporte pensando que era un bug. No estaba mal: la exportación viene en GMT y yo miraba la pantalla en hora local. En Apex esa decisión la tomas tú, y de forma explícita: date() te da el día en la zona del usuario y dateGMT() te lo da en GMT.",
+        en: "Has it happened to you with a Data Loader export? An order created late at night showed the next day's date. It happened to me, and I opened a support case thinking it was a bug. It was not wrong: the export comes in GMT and I was looking at the screen in local time. In Apex you make that decision yourself, explicitly: date() gives you the day in the user's zone and dateGMT() gives it to you in GMT.",
       },
       voice: "otter",
+    },
+    {
+      type: "callout",
+      variant: "warn",
+      title: { es: "Un Date no tiene zona horaria", en: "A Date has no time zone" },
+      text: {
+        es: "Y eso es una ventaja, no una carencia. Una fecha de cierre, un cumpleaños o un vencimiento son el mismo día en todo el mundo. Usar Datetime donde bastaba un Date es la forma más rápida de importar un problema que no tenías.",
+        en: "And that is a feature, not a gap. A close date, a birthday or a due date are the same day everywhere. Using a Datetime where a Date would do is the quickest way to import a problem you did not have.",
+      },
     },
     {
       type: "callout",
       variant: "recall",
       title: { es: "Antes de seguir", en: "Before moving on" },
       text: {
-        es: "Sin mirar arriba: ¿por qué rawName.toUpperCase(); en una línea suelta no sirve para nada? ¿Por qué name.length().toUpperCase() no compila? ¿Qué diferencia hay entre nombre.trim() y String.valueOf(42)? Y en String.valueOf(name.trim().length()), ¿qué se ejecuta primero?",
-        en: "Without looking up: why is rawName.toUpperCase(); on a line of its own useless? Why does name.length().toUpperCase() not compile? What is the difference between name.trim() and String.valueOf(42)? And in String.valueOf(name.trim().length()), what runs first?",
+        es: "Sin mirar arriba: ¿por qué rawName.toUpperCase(); en una línea suelta no sirve para nada? En String.valueOf(name.trim().length()), ¿qué se ejecuta primero? ¿Y qué devuelve daysBetween(), un Date o un Integer?",
+        en: "Without looking up: why is rawName.toUpperCase(); on a line of its own useless? In String.valueOf(name.trim().length()), what runs first? And what does daysBetween() return, a Date or an Integer?",
       },
     },
   ],
-
   quiz: [
     {
       id: "m01-l03-q1",
@@ -404,15 +484,14 @@ System.debug(city.length());`,
         es: "trim() devuelve un texto nuevo, pero nadie lo guardó, así que city sigue siendo '  Madrid  ': 6 letras más 4 espacios, 10 caracteres.",
         en: "trim() returns a new string, but nobody stored it, so city is still '  Madrid  ': 6 letters plus 4 spaces, 10 characters.",
       },
-      tags: ["predict-output"],
+      tags: [
+        "predict-output",
+      ],
     },
     {
       id: "m01-l03-q2",
       kind: "single",
-      prompt: {
-        es: "¿Cuál es el valor de match?",
-        en: "What is the value of match?",
-      },
+      prompt: { es: "¿Cuál es el valor de match?", en: "What is the value of match?" },
       code: {
         es: `String stored = 'Closed Won';
 Boolean match = stored == 'closed won';`,
@@ -430,31 +509,9 @@ Boolean match = stored == 'closed won';`,
         es: "El operador == sobre Strings en Apex ignora mayúsculas y minúsculas. Para una comparación estricta hay que usar equals().",
         en: "The == operator on Strings in Apex ignores case. For a strict comparison you need equals().",
       },
-      tags: ["predict-output"],
-    },
-    {
-      id: "m01-l03-q3",
-      kind: "single",
-      prompt: {
-        es: "¿Qué devuelve este método, es decir, de qué tipo es el valor que sale?",
-        en: "What does this method return — that is, what type is the value that comes out?",
-      },
-      code: {
-        es: `'Acme Corporation'.contains('Corp')`,
-        en: `'Acme Corporation'.contains('Corp')`,
-      },
-      options: [
-        { es: "Boolean", en: "Boolean" },
-        { es: "String", en: "String" },
-        { es: "Integer", en: "Integer" },
-        { es: "No devuelve nada.", en: "It returns nothing." },
+      tags: [
+        "predict-output",
       ],
-      answer: 0,
-      explain: {
-        es: "contains() responde a una pregunta de sí o no, así que devuelve un Boolean. Cada método devuelve un tipo concreto, y saber cuál es lo que te permite encadenarlos o guardarlos.",
-        en: "contains() answers a yes/no question, so it returns a Boolean. Every method returns a specific type, and knowing which one is what lets you chain or store it.",
-      },
-      tags: ["recall"],
     },
     {
       id: "m01-l03-q4",
@@ -474,7 +531,9 @@ Boolean match = stored == 'closed won';`,
         es: "Las posiciones empiezan en 0 y el segundo número marca dónde parar, sin incluirlo. MID(code, 1, 4) es sintaxis de fórmulas, que no existe en Apex.",
         en: "Positions start at 0 and the second number marks where to stop, exclusive. MID(code, 1, 4) is formula syntax, which does not exist in Apex.",
       },
-      tags: ["find-error"],
+      tags: [
+        "find-error",
+      ],
     },
     {
       id: "m01-l03-q5",
@@ -483,88 +542,22 @@ Boolean match = stored == 'closed won';`,
         es: "¿Qué método escribirías para comprobar si un texto está vacío, es solo espacios o ni siquiera existe? Escribe la llamada completa con la variable region dentro.",
         en: "Which method would you write to check whether a piece of text is empty, all spaces, or does not even exist? Write the full call with the variable region inside.",
       },
-      accept: ["string\\.isblank\\(\\s*region\\s*\\)"],
+      accept: [
+        "string\\.isblank\\(\\s*region\\s*\\)",
+      ],
       placeholder: { es: "String…", en: "String…" },
       explain: {
         es: "String.isBlank(region). Se le pide al tipo, no al dato, precisamente porque tiene que funcionar aunque region no exista.",
         en: "String.isBlank(region). You ask the type, not the value, precisely because it has to work even when region does not exist.",
       },
-      tags: ["recall"],
-    },
-    {
-      id: "m01-l03-q6",
-      kind: "single",
-      prompt: {
-        es: "Repaso: ¿qué tipo elegirías para el resultado de dividir dos importes de contrato?",
-        en: "Review: which type would you choose for the result of dividing two contract amounts?",
-      },
-      options: [
-        { es: "Decimal", en: "Decimal" },
-        { es: "Integer", en: "Integer" },
-        { es: "Double", en: "Double" },
-        { es: "String", en: "String" },
+      tags: [
+        "recall",
       ],
-      answer: 0,
-      explain: {
-        es: "Decimal: hay decimales y hay dinero, así que hace falta exactitud. Integer cortaría el resultado y Double lo aproximaría.",
-        en: "Decimal: there are decimals and there is money, so exactness matters. Integer would truncate the result and Double would approximate it.",
-      },
-      tags: ["spaced"],
-      from: { es: "Repaso · M1 L2", en: "Review · M1 L2" },
-    },
-    {
-      id: "m01-l03-q7",
-      kind: "single",
-      prompt: { es: "¿Qué muestra este código?", en: "What does this code print?" },
-      code: {
-        es: `String code = 'apex-academy';
-System.debug(code.substring(0, 4).toUpperCase());`,
-        en: `String code = 'apex-academy';
-System.debug(code.substring(0, 4).toUpperCase());`,
-      },
-      options: [
-        { es: "APEX", en: "APEX" },
-        { es: "apex", en: "apex" },
-        { es: "APEX-ACADEMY", en: "APEX-ACADEMY" },
-        { es: "No compila: dos métodos seguidos no se pueden encadenar.", en: "It does not compile: you cannot chain two methods in a row." },
-      ],
-      answer: 0,
-      explain: {
-        es: "Primero substring(0, 4) actúa sobre code y devuelve 'apex'. Después toUpperCase() actúa sobre ese 'apex', no sobre code: el resultado es 'APEX'.",
-        en: "First substring(0, 4) acts on code and returns 'apex'. Then toUpperCase() acts on that 'apex', not on code: the result is 'APEX'.",
-      },
-      tags: ["predict-output"],
-    },
-    {
-      id: "m01-l03-q8",
-      kind: "single",
-      prompt: { es: "¿Qué muestra este código?", en: "What does this code print?" },
-      code: {
-        es: `String city = '  Lima  ';
-System.debug('Letras: ' + String.valueOf(city.trim().length()));`,
-        en: `String city = '  Lima  ';
-System.debug('Letters: ' + String.valueOf(city.trim().length()));`,
-      },
-      options: [
-        { es: "Letras: 4", en: "Letters: 4" },
-        { es: "Letras: 8", en: "Letters: 8" },
-        { es: "Letras:   Lima  ", en: "Letters:   Lima  " },
-        { es: "No compila: no se puede meter un método dentro de otro.", en: "It does not compile: you cannot put a method inside another." },
-      ],
-      answer: 0,
-      explain: {
-        es: "De dentro hacia fuera: city.trim() da 'Lima', .length() da 4, String.valueOf(4) da '4', y el + lo pega detrás de 'Letras: '. Si saliera 8, sería porque se contó sin trim().",
-        en: "Inside out: city.trim() gives 'Lima', .length() gives 4, String.valueOf(4) gives '4', and + attaches it after 'Letters: '. Getting 8 would mean counting without trim().",
-      },
-      tags: ["predict-output"],
     },
     {
       id: "m01-l03-q9",
       kind: "single",
-      prompt: {
-        es: "Una de estas líneas no compila. ¿Cuál?",
-        en: "One of these lines does not compile. Which?",
-      },
+      prompt: { es: "Una de estas líneas no compila. ¿Cuál?", en: "One of these lines does not compile. Which?" },
       options: [
         { es: "Integer n = name.length().toUpperCase();", en: "Integer n = name.length().toUpperCase();" },
         { es: "Integer n = name.trim().length();", en: "Integer n = name.trim().length();" },
@@ -576,32 +569,88 @@ System.debug('Letters: ' + String.valueOf(city.trim().length()));`,
         es: "length() devuelve un Integer, y un Integer no tiene toUpperCase(). Cada eslabón solo admite los métodos del tipo que le llega, igual que en Flow la salida de un elemento solo encaja donde se espera ese tipo.",
         en: "length() returns an Integer, and an Integer has no toUpperCase(). Each link only accepts the methods of the type it receives, just as in Flow an element's output only fits where that type is expected.",
       },
-      tags: ["find-error"],
+      tags: [
+        "find-error",
+      ],
+    },
+    {
+      id: "m01-l04-q1",
+      kind: "single",
+      prompt: {
+        es: "Necesitas guardar la fecha de cierre prevista de una oportunidad. ¿Qué tipo eliges?",
+        en: "You need to store an opportunity's expected close date. Which type do you pick?",
+      },
+      options: [
+        { es: "Date", en: "Date" },
+        { es: "Datetime", en: "Datetime" },
+        { es: "Time", en: "Time" },
+        { es: "String", en: "String" },
+      ],
+      answer: 0,
+      explain: {
+        es: "Un cierre es un día, no un instante. Usar Datetime añadiría una zona horaria que nadie pidió y que puede mover el día para otro usuario.",
+        en: "A close is a day, not an instant. A Datetime would add a time zone nobody asked for, and one that can shift the day for another user.",
+      },
+    },
+    {
+      id: "m01-l04-q2",
+      kind: "single",
+      prompt: { es: "¿Cuál es el valor de renewal?", en: "What is the value of renewal?" },
+      code: {
+        es: `Date signed = Date.newInstance(2026, 1, 31);
+Date renewal = signed.addMonths(1);`,
+        en: `Date signed = Date.newInstance(2026, 1, 31);
+Date renewal = signed.addMonths(1);`,
+      },
+      options: [
+        { es: "2026-02-28", en: "2026-02-28" },
+        { es: "2026-03-03", en: "2026-03-03" },
+        { es: "2026-02-31", en: "2026-02-31" },
+        { es: "Lanza un error.", en: "It throws an error." },
+      ],
+      answer: 0,
+      explain: {
+        es: "addMonths() ajusta al último día válido del mes destino. Sumar «30 días» a mano habría dado el 2 de marzo, que no es lo que significa «un mes después».",
+        en: "addMonths() clamps to the last valid day of the target month. Adding “30 days” by hand would have given 2 March, which is not what “one month later” means.",
+      },
+      tags: [
+        "predict-output",
+      ],
+    },
+    {
+      id: "m01-l04-q5",
+      kind: "text",
+      prompt: {
+        es: "Escribe la expresión que calcula cuántos días faltan desde hoy hasta la variable renewal.",
+        en: "Write the expression that calculates how many days remain from today until the variable renewal.",
+      },
+      accept: [
+        "date\\.today\\(\\)\\.daysbetween\\(\\s*renewal\\s*\\)",
+        "system\\.today\\(\\)\\.daysbetween\\(\\s*renewal\\s*\\)",
+      ],
+      placeholder: { es: "Date.today()…", en: "Date.today()…" },
+      explain: {
+        es: "Date.today().daysBetween(renewal). El orden importa: la fecha desde la que cuentas va delante, y si renewal ya pasó el resultado es negativo.",
+        en: "Date.today().daysBetween(renewal). Order matters: the date you count from goes first, and if renewal is in the past the result is negative.",
+      },
+      tags: [
+        "recall",
+      ],
     },
   ],
-
   exercise: {
     prompt: {
-      es: "TAREA 3 DE 10 · Ventas pidió que la ficha muestre el nombre «bien escrito». El contacto de Northwind llegó por el formulario web, y llega como lo teclea la gente: mayúsculas donde no tocan y espacios de sobra. Límpialo para poder crear el Contact. Ninguno de estos valores sale de un solo método: piensa primero qué tienes, qué quieres y en qué orden hay que pedir las cosas.",
-      en: "TASK 3 OF 10 · Sales asked for the summary to show the name “properly written”. Northwind's contact came in through the web form, and it arrives the way people type: capitals where they do not belong and spare spaces. Clean it up so the Contact can be created. None of these values comes out of a single method: think first about what you have, what you want, and in which order to ask for things.",
+      es: "TAREA 2 DE 6 · Ventas pidió que la ficha muestre el nombre «bien escrito», y el contacto de Northwind llegó por el formulario web tal como lo teclea la gente: mayúsculas donde no tocan y espacios de sobra. Límpialo con métodos, pensando primero qué tienes, qué quieres y en qué orden hay que pedir las cosas. Después, la parte del calendario de la ficha: cuándo se firmó, cuándo toca renovar y cuántos días quedan, sin escribir ninguna fecha resultado a mano.",
+      en: "TASK 2 OF 6 · Sales asked for the summary to show the name “properly written”, and Northwind's contact came through the web form the way people type: capitals where they do not belong and spare spaces. Clean it up with methods, thinking first about what you have, what you want and in which order to ask for things. Then the calendar part of the summary: when it was signed, when it renews and how many days are left, without typing any resulting date by hand.",
     },
     brief: [
-      {
-        es: "Parte de las dos líneas del código de partida. No cambies sus valores.",
-        en: "Start from the two lines in the starter code. Do not change their values.",
-      },
+      { es: "Parte de las dos líneas del código de partida. No cambies sus valores.", en: "Start from the two lines in the starter code. Do not change their values." },
       {
         es: "displayName: rawName sin espacios en los extremos y escrito como un nombre propio, es decir, solo la primera letra en mayúscula: 'Ana maría torres'.",
         en: "displayName: rawName without the outer spaces and written like a proper name, that is, only the first letter capitalised: 'Ana maría torres'.",
       },
-      {
-        es: "cleanEmail: rawEmail sin espacios en los extremos y todo en minúsculas.",
-        en: "cleanEmail: rawEmail without the outer spaces and all in lower case.",
-      },
-      {
-        es: "isDotCom: Boolean que diga si cleanEmail acaba en '.com'.",
-        en: "isDotCom: a Boolean saying whether cleanEmail ends in '.com'.",
-      },
+      { es: "cleanEmail: rawEmail sin espacios en los extremos y todo en minúsculas.", en: "cleanEmail: rawEmail without the outer spaces and all in lower case." },
+      { es: "isDotCom: Boolean que diga si cleanEmail acaba en '.com'.", en: "isDotCom: a Boolean saying whether cleanEmail ends in '.com'." },
       {
         es: "initial: la primera letra de cleanEmail, en mayúscula ('V'). Tiene que ser un String.",
         en: "initial: the first letter of cleanEmail, capitalised ('V'). It must be a String.",
@@ -610,9 +659,23 @@ System.debug('Letters: ' + String.valueOf(city.trim().length()));`,
         es: "lengthLabel: cuántos caracteres tiene cleanEmail, pero ya convertido a texto para poder mostrarlo.",
         en: "lengthLabel: how many characters cleanEmail has, already converted to text so it can be displayed.",
       },
+      { es: "summary: displayName, un espacio, y cleanEmail entre los signos < y >.", en: "summary: displayName, a space, and cleanEmail between < and >." },
       {
-        es: "summary: displayName, un espacio, y cleanEmail entre los signos < y >.",
-        en: "summary: displayName, a space, and cleanEmail between < and >.",
+        es: "signedDate: el contrato se firmó el 15 de marzo de 2026. Solo importa el día.",
+        en: "signedDate: the contract was signed on 15 March 2026. Only the day matters.",
+      },
+      {
+        es: "renewalDate: exactamente un año después de la firma. Calcúlalo desde signedDate.",
+        en: "renewalDate: exactly one year after signing. Compute it from signedDate.",
+      },
+      {
+        es: "daysUntilRenewal: cuántos días faltan desde hoy hasta la renovación. Elige el tipo correcto para un recuento de días.",
+        en: "daysUntilRenewal: how many days remain from today until the renewal. Choose the right type for a count of days.",
+      },
+      { es: "renewalYear: el año de la renovación, como número.", en: "renewalYear: the renewal year, as a number." },
+      {
+        es: "reminderSentAt: el instante exacto en que se envía el aviso, que es ahora mismo.",
+        en: "reminderSentAt: the exact instant the reminder is sent, which is right now.",
       },
       {
         es: "Todo se calcula con métodos: no escribas a mano ningún resultado, ni 'V', ni el 20, ni el nombre ya arreglado.",
@@ -621,15 +684,18 @@ System.debug('Letters: ' + String.valueOf(city.trim().length()));`,
     ],
     starter: {
       es: `// CASO: campaña de renovaciones · cliente Northwind Trading
-// Tarea 3 de 10: el contacto, tal y como lo mandó el formulario web.
+// Tarea 2 de 6: el contacto, tal y como lo mandó el formulario web, y el calendario.
 String rawName = '  ANA maría TORRES  ';
 String rawEmail = ' Ventas@Northwind.COM ';
 
-// Seis valores. Ninguno sale de un solo método.
+// Parte 1: seis valores de texto. Ninguno sale de un solo método.
+
+
+// Parte 2: el calendario. Cinco valores: elige el tipo de cada uno.
 
 `,
       en: `// CASE: renewals campaign · customer Northwind Trading
-// Task 3 of 10: the contact, exactly as the web form sent it.
+// Task 2 of 6: the contact, exactly as the web form sent it.
 String rawName = '  ANA maría TORRES  ';
 String rawEmail = ' Ventas@Northwind.COM ';
 
@@ -639,16 +705,16 @@ String rawEmail = ' Ventas@Northwind.COM ';
     },
     hints: [
       {
-        es: "Antes de escribir, yo me hago dos preguntas por cada valor, como al diseñar un campo fórmula: ¿de qué dato parto? ¿de qué tipo tiene que ser el resultado? Si el tipo de salida no es texto, el último método de la línea no puede ser uno de String.",
-        en: "Before writing, I ask myself two questions for each value, as when designing a formula field: which data do I start from? What type must the result be? If the output type is not text, the last method on the line cannot be a String one.",
+        es: "Yo empiezo por los checks en rojo y miro a qué parte pertenecen: texto o calendario. En el texto suele fallar el orden de los métodos o un resultado que no se guardó; en las fechas, el tipo (un día es Date, un recuento de días es Integer, un instante es Datetime).",
+        en: "I start with the red checks and see which part they belong to: text or calendar. In the text part it is usually the order of the methods or a result that was not stored; in the dates, the type (a day is a Date, a count of days is an Integer, an instant is a Datetime).",
       },
       {
-        es: "Aquí tropecé yo: en displayName el orden lo decide todo. capitalize() solo toca la primera letra y deja el resto como estaba, así que lo de en medio ya tiene que llegar en minúsculas. Son tres métodos seguidos.",
-        en: "This is where I tripped: in displayName the order decides everything. capitalize() only touches the first letter and leaves the rest as it was, so whatever is in the middle has to arrive in lowercase already. Three methods in a row.",
+        es: "Un String no cambia nunca: cada método devuelve uno nuevo, así que encadénalos de izquierda a derecha y guarda el resultado. Para capitalizar bien, primero baja todo a minúsculas. Y en fechas, no escribas la renovación: pídesela a la firma con addYears(1); los días que faltan salen de Date.today().daysBetween(…).",
+        en: "A String never changes: every method returns a new one, so chain them left to right and store the result. To capitalise properly, lower-case everything first. And for the dates, do not type the renewal: ask the signing date with addYears(1); the days left come from Date.today().daysBetween(…).",
       },
       {
-        es: "Te dejo la clave de lengthLabel: es el único que se anida. Dentro de los paréntesis de String.valueOf() va el recuento, y ese recuento se le pide al correo ya limpio, no a rawEmail.",
-        en: "Here is the key to lengthLabel: it is the only one that nests. The count goes inside the brackets of String.valueOf(), and that count is asked of the email that is already clean, not of rawEmail.",
+        es: "Te dejo dos moldes: String displayName = rawName.trim().toLowerCase().capitalize(); y Date renewalDate = signedDate.addYears(1); El resto sigue el mismo patrón: el dato de partida, un punto, el método, y el resultado guardado en una variable del tipo correcto.",
+        en: "Here are two templates: String displayName = rawName.trim().toLowerCase().capitalize(); and Date renewalDate = signedDate.addYears(1); The rest follows the same pattern: the starting value, a dot, the method, and the result stored in a variable of the right type.",
       },
     ],
     solution: {
@@ -660,7 +726,13 @@ String cleanEmail = rawEmail.trim().toLowerCase();
 Boolean isDotCom = cleanEmail.endsWith('.com');
 String initial = cleanEmail.substring(0, 1).toUpperCase();
 String lengthLabel = String.valueOf(cleanEmail.length());
-String summary = displayName + ' <' + cleanEmail + '>';`,
+String summary = displayName + ' <' + cleanEmail + '>';
+
+Date signedDate = Date.newInstance(2026, 3, 15);
+Date renewalDate = signedDate.addYears(1);
+Integer daysUntilRenewal = Date.today().daysBetween(renewalDate);
+Integer renewalYear = renewalDate.year();
+Datetime reminderSentAt = Datetime.now();`,
       en: `String rawName = '  ANA maría TORRES  ';
 String rawEmail = ' Ventas@Northwind.COM ';
 
@@ -669,22 +741,37 @@ String cleanEmail = rawEmail.trim().toLowerCase();
 Boolean isDotCom = cleanEmail.endsWith('.com');
 String initial = cleanEmail.substring(0, 1).toUpperCase();
 String lengthLabel = String.valueOf(cleanEmail.length());
-String summary = displayName + ' <' + cleanEmail + '>';`,
+String summary = displayName + ' <' + cleanEmail + '>';
+
+Date signedDate = Date.newInstance(2026, 3, 15);
+Date renewalDate = signedDate.addYears(1);
+Integer daysUntilRenewal = Date.today().daysBetween(renewalDate);
+Integer renewalYear = renewalDate.year();
+Datetime reminderSentAt = Datetime.now();`,
     },
     checks: [
       {
         id: "l03-c1",
-        label: {
-          es: "displayName limpia, baja a minúsculas y capitaliza, en ese orden",
-          en: "displayName trims, lower-cases and capitalises, in that order",
-        },
+        label: { es: "displayName limpia, baja a minúsculas y capitaliza, en ese orden", en: "displayName trims, lower-cases and capitalises, in that order" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "rawName\\s*\\.\\s*trim\\s*\\(\\s*\\)" },
-            { op: "match", pattern: "rawName\\s*\\.[^;]*toLowerCase\\s*\\(\\s*\\)" },
-            { op: "match", pattern: "String\\s+displayName\\s*=[^;]*capitalize\\s*\\(\\s*\\)" },
-            { op: "absent", pattern: "capitalize\\s*\\(\\s*\\)\\s*\\.\\s*toLowerCase\\s*\\(\\s*\\)" },
+            {
+              op: "match",
+              pattern: "rawName\\s*\\.\\s*trim\\s*\\(\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "rawName\\s*\\.[^;]*toLowerCase\\s*\\(\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "String\\s+displayName\\s*=[^;]*capitalize\\s*\\(\\s*\\)",
+            },
+            {
+              op: "absent",
+              pattern: "capitalize\\s*\\(\\s*\\)\\s*\\.\\s*toLowerCase\\s*\\(\\s*\\)",
+            },
           ],
         },
         onFail: {
@@ -702,16 +789,22 @@ String summary = displayName + ' <' + cleanEmail + '>';`,
       },
       {
         id: "l03-c2",
-        label: {
-          es: "cleanEmail sale de rawEmail, sin espacios y en minúsculas",
-          en: "cleanEmail comes from rawEmail, trimmed and lower-cased",
-        },
+        label: { es: "cleanEmail sale de rawEmail, sin espacios y en minúsculas", en: "cleanEmail comes from rawEmail, trimmed and lower-cased" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "String\\s+cleanEmail\\s*=\\s*rawEmail\\s*\\." },
-            { op: "match", pattern: "cleanEmail\\s*=[^;]*trim\\s*\\(\\s*\\)" },
-            { op: "match", pattern: "cleanEmail\\s*=[^;]*toLowerCase\\s*\\(\\s*\\)" },
+            {
+              op: "match",
+              pattern: "String\\s+cleanEmail\\s*=\\s*rawEmail\\s*\\.",
+            },
+            {
+              op: "match",
+              pattern: "cleanEmail\\s*=[^;]*trim\\s*\\(\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "cleanEmail\\s*=[^;]*toLowerCase\\s*\\(\\s*\\)",
+            },
           ],
         },
         onFail: {
@@ -725,15 +818,19 @@ String summary = displayName + ' <' + cleanEmail + '>';`,
       },
       {
         id: "l03-c3",
-        label: {
-          es: "isDotCom es Boolean y pregunta por el final del texto",
-          en: "isDotCom is a Boolean and asks about the end of the text",
-        },
+        label: { es: "isDotCom es Boolean y pregunta por el final del texto", en: "isDotCom is a Boolean and asks about the end of the text" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "Boolean\\s+isDotCom\\s*=" },
-            { op: "match", pattern: "isDotCom\\s*=[^;]*cleanEmail\\s*\\.\\s*endsWith\\s*\\(\\s*'\\.com'\\s*\\)", flags: "" },
+            {
+              op: "match",
+              pattern: "Boolean\\s+isDotCom\\s*=",
+            },
+            {
+              op: "match",
+              pattern: "isDotCom\\s*=[^;]*cleanEmail\\s*\\.\\s*endsWith\\s*\\(\\s*'\\.com'\\s*\\)",
+              flags: "",
+            },
           ],
         },
         onFail: {
@@ -747,17 +844,26 @@ String summary = displayName + ' <' + cleanEmail + '>';`,
       },
       {
         id: "l03-c4",
-        label: {
-          es: "initial recorta un carácter y lo pone en mayúscula",
-          en: "initial slices one character and upper-cases it",
-        },
+        label: { es: "initial recorta un carácter y lo pone en mayúscula", en: "initial slices one character and upper-cases it" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "String\\s+initial\\s*=" },
-            { op: "match", pattern: "initial\\s*=[^;]*substring\\s*\\(\\s*0\\s*,\\s*1\\s*\\)" },
-            { op: "match", pattern: "initial\\s*=[^;]*toUpperCase\\s*\\(\\s*\\)" },
-            { op: "absent", pattern: "initial\\s*=\\s*'[Vv]'" },
+            {
+              op: "match",
+              pattern: "String\\s+initial\\s*=",
+            },
+            {
+              op: "match",
+              pattern: "initial\\s*=[^;]*substring\\s*\\(\\s*0\\s*,\\s*1\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "initial\\s*=[^;]*toUpperCase\\s*\\(\\s*\\)",
+            },
+            {
+              op: "absent",
+              pattern: "initial\\s*=\\s*'[Vv]'",
+            },
           ],
         },
         onFail: {
@@ -771,16 +877,22 @@ String summary = displayName + ' <' + cleanEmail + '>';`,
       },
       {
         id: "l03-c5",
-        label: {
-          es: "lengthLabel anida el recuento dentro de String.valueOf()",
-          en: "lengthLabel nests the count inside String.valueOf()",
-        },
+        label: { es: "lengthLabel anida el recuento dentro de String.valueOf()", en: "lengthLabel nests the count inside String.valueOf()" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "String\\s+lengthLabel\\s*=[^;]*String\\s*\\.\\s*valueOf\\s*\\(" },
-            { op: "match", pattern: "lengthLabel\\s*=[^;]*cleanEmail\\s*\\.\\s*length\\s*\\(\\s*\\)" },
-            { op: "absent", pattern: "lengthLabel\\s*=\\s*'\\d" },
+            {
+              op: "match",
+              pattern: "String\\s+lengthLabel\\s*=[^;]*String\\s*\\.\\s*valueOf\\s*\\(",
+            },
+            {
+              op: "match",
+              pattern: "lengthLabel\\s*=[^;]*cleanEmail\\s*\\.\\s*length\\s*\\(\\s*\\)",
+            },
+            {
+              op: "absent",
+              pattern: "lengthLabel\\s*=\\s*'\\d",
+            },
           ],
         },
         onFail: {
@@ -798,16 +910,22 @@ String summary = displayName + ' <' + cleanEmail + '>';`,
       },
       {
         id: "l03-c6",
-        label: {
-          es: "summary se compone con las variables, no con el texto escrito a mano",
-          en: "summary is composed from the variables, not from hand-typed text",
-        },
+        label: { es: "summary se compone con las variables, no con el texto escrito a mano", en: "summary is composed from the variables, not from hand-typed text" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "String\\s+summary\\s*=[^;]*displayName" },
-            { op: "match", pattern: "summary\\s*=[^;]*cleanEmail" },
-            { op: "match", pattern: "summary\\s*=[^;]*'[^']*<" },
+            {
+              op: "match",
+              pattern: "String\\s+summary\\s*=[^;]*displayName",
+            },
+            {
+              op: "match",
+              pattern: "summary\\s*=[^;]*cleanEmail",
+            },
+            {
+              op: "match",
+              pattern: "summary\\s*=[^;]*'[^']*<",
+            },
           ],
         },
         onFail: {
@@ -821,10 +939,7 @@ String summary = displayName + ' <' + cleanEmail + '>';`,
       },
       {
         id: "l03-c7",
-        label: {
-          es: "No se descarta ninguna llamada a método",
-          en: "No method call is thrown away",
-        },
+        label: { es: "No se descarta ninguna llamada a método", en: "No method call is thrown away" },
         rule: {
           op: "absent",
           pattern: "^\\s*\\w+\\s*\\.\\s*(trim|toUpperCase|toLowerCase|capitalize|substring)\\s*\\([^)]*\\)\\s*;\\s*$",
@@ -836,6 +951,126 @@ String summary = displayName + ' <' + cleanEmail + '>';`,
         },
         optional: true,
       },
+      {
+        id: "l04-c1",
+        label: { es: "signedDate es un Date construido, no un texto", en: "signedDate is a built Date, not text" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "Date\\s+signedDate\\s*=\\s*Date\\s*\\.\\s*newInstance\\s*\\(\\s*2026\\s*,\\s*3\\s*,\\s*15\\s*\\)",
+            },
+            {
+              op: "absent",
+              pattern: "signedDate\\s*=\\s*'",
+            },
+          ],
+        },
+        onFail: {
+          es: "Una fecha entre comillas es texto: no sabe sumar años. Constrúyela con Date.newInstance(2026, 3, 15).",
+          en: "A date in quotes is text: it cannot add years. Build it with Date.newInstance(2026, 3, 15).",
+        },
+        otter: {
+          es: "Mira signedDate. Si la escribiste entre comillas, es como guardar una fecha en un campo de texto: se ve igual, pero no puedes sumarle días ni filtrar por rango en un informe. Constrúyela como una fecha de verdad: Date.newInstance(2026, 3, 15).",
+          en: "Look at signedDate. If you wrote it in quotes, it is like storing a date in a text field: it looks the same, but you cannot add days to it or filter it by range in a report. Build it as a real date: Date.newInstance(2026, 3, 15).",
+        },
+      },
+      {
+        id: "l04-c2",
+        label: { es: "renewalDate se calcula desde signedDate", en: "renewalDate is computed from signedDate" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "Date\\s+renewalDate\\s*=\\s*signedDate\\s*\\.\\s*add(Years|Months)\\s*\\(",
+            },
+          ],
+        },
+        onFail: {
+          es: "«Un año después» se calcula, no se escribe: signedDate.addYears(1). Si mañana cambia la fecha de firma, la renovación debe seguirla sola.",
+          en: "“One year later” is computed, not typed: signedDate.addYears(1). If the signing date changes tomorrow, the renewal has to follow on its own.",
+        },
+        otter: {
+          es: "renewalDate tiene que comportarse como un campo fórmula que depende de la firma: si cambia signedDate, la renovación se mueve sola. Si la escribes a mano, es como un campo que alguien tiene que acordarse de actualizar. Sácala de signedDate con addYears(1).",
+          en: "renewalDate has to behave like a formula field based on the signing date: if signedDate changes, the renewal moves on its own. Typing it by hand is like a field someone has to remember to update. Derive it from signedDate with addYears(1).",
+        },
+        onPass: {
+          es: "Derivar la fecha en vez de escribirla es lo que hace que el código siga siendo correcto el año que viene.",
+          en: "Deriving the date instead of typing it is what keeps the code correct next year.",
+        },
+      },
+      {
+        id: "l04-c3",
+        label: { es: "daysUntilRenewal es Integer y usa daysBetween()", en: "daysUntilRenewal is an Integer using daysBetween()" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "Integer\\s+daysUntilRenewal\\s*=",
+            },
+            {
+              op: "match",
+              pattern: "daysBetween\\s*\\(\\s*renewalDate\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "(Date|System)\\s*\\.\\s*today\\s*\\(\\s*\\)",
+            },
+          ],
+        },
+        onFail: {
+          es: "Un recuento de días es un número entero, no una fecha. Y tiene que contarse desde hoy: Date.today().daysBetween(renewalDate).",
+          en: "A count of days is a whole number, not a date. And it must count from today: Date.today().daysBetween(renewalDate).",
+        },
+        otter: {
+          es: "daysUntilRenewal es un recuento, igual que el resultado de Renewal_Date__c - TODAY() en una fórmula: un Number, no un Date. Decláralo Integer y cuenta desde hoy, con hoy delante del punto: Date.today().daysBetween(renewalDate).",
+          en: "daysUntilRenewal is a count, just like the result of Renewal_Date__c - TODAY() in a formula: a Number, not a Date. Declare it as an Integer and count from today, with today before the dot: Date.today().daysBetween(renewalDate).",
+        },
+      },
+      {
+        id: "l04-c4",
+        label: { es: "renewalYear sale de la propia fecha", en: "renewalYear comes from the date itself" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "Integer\\s+renewalYear\\s*=",
+            },
+            {
+              op: "match",
+              pattern: "renewalYear\\s*=\\s*renewalDate\\s*\\.\\s*year\\s*\\(\\s*\\)",
+            },
+          ],
+        },
+        onFail: {
+          es: "Escribir 2027 a mano funciona hasta el primer contrato firmado en otra fecha. year() te lo da a partir de renewalDate.",
+          en: "Typing 2027 by hand works until the first contract signed on another date. year() derives it from renewalDate.",
+        },
+        otter: {
+          es: "Con renewalYear, piensa en YEAR(Renewal_Date__c) en una fórmula: nunca pondrías 2027 fijo, porque el siguiente contrato sería de otro año. Pídeselo a la propia fecha: renewalDate.year().",
+          en: "For renewalYear, think of YEAR(Renewal_Date__c) in a formula: you would never hard-code 2027, because the next contract would be another year. Ask the date itself: renewalDate.year().",
+        },
+      },
+      {
+        id: "l04-c5",
+        label: { es: "reminderSentAt es un Datetime del instante actual", en: "reminderSentAt is a Datetime of the current instant" },
+        rule: {
+          op: "match",
+          pattern: "Datetime\\s+reminderSentAt\\s*=\\s*Datetime\\s*\\.\\s*now\\s*\\(\\s*\\)",
+        },
+        onFail: {
+          es: "«El instante exacto» es lo único de este ejercicio que sí necesita hora y zona horaria: Datetime.now(). Date.today() perdería la hora.",
+          en: "“The exact instant” is the only thing here that genuinely needs a time and a zone: Datetime.now(). Date.today() would drop the time.",
+        },
+        otter: {
+          es: "reminderSentAt es el único dato que necesita la hora exacta: es la diferencia entre un campo Date y uno Date/Time. Datetime.now() guarda el instante con su hora; Date.today() la perdería.",
+          en: "reminderSentAt is the only piece that needs the exact time: it is the difference between a Date field and a Date/Time one. Datetime.now() keeps the instant with its time; Date.today() would lose it.",
+        },
+      },
     ],
     rubric: [
       {
@@ -844,8 +1079,8 @@ String summary = displayName + ' <' + cleanEmail + '>';`,
       },
     ],
     outro: {
-      es: "Ya limpias texto con métodos, y sabes encadenarlos y anidarlos. En la tarea 4 toca la parte del calendario de la ficha: cuándo se firmó, cuándo se renueva y cuántos días quedan.",
-      en: "You can now clean text with methods, and you know how to chain and nest them. Task 4 brings the calendar part of the sheet: when it was signed, when it renews and how many days are left.",
+      es: "Ya limpias texto con métodos encadenados y anidados, y haces cuentas con fechas sin escribirlas a mano. En la tarea 3, todo lo que llevabas en variables sueltas entra donde de verdad vive: dentro de un registro. Y llega un Lead a medias.",
+      en: "You now clean text with chained and nested methods, and do date arithmetic without typing dates by hand. In task 3, everything you carried in loose variables moves where it really lives: inside a record. And a half-filled Lead arrives.",
     },
     voice: "otter",
   },
