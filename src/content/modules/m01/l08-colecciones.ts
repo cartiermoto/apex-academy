@@ -3,44 +3,37 @@ import type { Lesson } from "@/lib/types";
 export const l08Colecciones: Lesson = {
   id: "m01-l08",
   slug: "colecciones",
-  n: 8,
+  n: 5,
   kind: "lesson",
-  minutes: 28,
+  minutes: 22,
   warmup: {
-    title: { es: "¿Te acuerdas? · Repaso de la lección 7", en: "Remember? · Review of lesson 7" },
-    prompt: { es: "Si region vale '   ' (solo espacios), ¿qué devuelve String.isBlank(region) ? 'Sin región' : region?", en: "If region is '   ' (just spaces), what does String.isBlank(region) ? 'No region' : region return?" },
+    title: { es: "¿Te acuerdas? · Repaso de la lección 4", en: "Remember? · Review of lesson 4" },
+    prompt: {
+      es: "Si region vale '   ' (solo espacios), ¿qué devuelve String.isBlank(region) ? 'Sin región' : region?",
+      en: "If region is '   ' (just spaces), what does String.isBlank(region) ? 'No region' : region return?",
+    },
     options: [
       { es: "'   '", en: "'   '" },
       { es: "'Sin región'", en: "'No region'" },
       { es: "null", en: "null" },
     ],
     answer: 1,
-    explain: { es: "isBlank() cuenta los espacios como vacío, así que gana el valor por defecto. Es tu IF(ISBLANK(…)) de fórmulas.", en: "isBlank() treats spaces as empty, so the default wins. It is your formula IF(ISBLANK(…))." },
+    explain: {
+      es: "isBlank() cuenta los espacios como vacío, así que gana el valor por defecto. Es tu IF(ISBLANK(…)) de fórmulas.",
+      en: "isBlank() treats spaces as empty, so the default wins. It is your formula IF(ISBLANK(…)).",
+    },
   },
   title: { es: "Colecciones: List, Set y Map", en: "Collections: List, Set and Map" },
   summary: {
     es: "Una variable guarda un dato. Estas tres guardan muchos, y elegir mal entre ellas es lo que separa el código que aguanta 200 registros del que no.",
     en: "A variable holds one value. These three hold many, and choosing wrongly between them is what separates code that survives 200 records from code that does not.",
   },
-  analogy: {
-    es: "Lista relacionada, agrupación de informe y cruce por Id",
-    en: "Related list, report grouping and matching by Id",
-  },
+  analogy: { es: "Lista relacionada, agrupación de informe y cruce por Id", en: "Related list, report grouping and matching by Id" },
   objectives: [
-    {
-      es: "Elegir entre List, Set y Map según la pregunta que tengas que responder.",
-      en: "Choose between List, Set and Map based on the question you need to answer.",
-    },
-    {
-      es: "Crear colecciones y añadir, leer y consultar sus elementos.",
-      en: "Create collections and add, read and query their elements.",
-    },
-    {
-      es: "Anticipar qué devuelve un Map cuando la clave no existe.",
-      en: "Anticipate what a Map returns when the key is missing.",
-    },
+    { es: "Elegir entre List, Set y Map según la pregunta que tengas que responder.", en: "Choose between List, Set and Map based on the question you need to answer." },
+    { es: "Crear colecciones y añadir, leer y consultar sus elementos.", en: "Create collections and add, read and query their elements." },
+    { es: "Anticipar qué devuelve un Map cuando la clave no existe.", en: "Anticipate what a Map returns when the key is missing." },
   ],
-
   theory: [
     {
       type: "lead",
@@ -82,8 +75,8 @@ Map<Id, Account> accountsById = new Map<Id, Account>();`,
       variant: "warn",
       title: { es: "Vacía no es null", en: "Empty is not null" },
       text: {
-        es: "new List<String>() crea una lista que existe y no tiene nada dentro: puedes añadirle elementos sin problema. Una List declarada y no asignada vale null, y añadirle algo lanza un NullPointerException. Es el mismo blanco de la sub-lección 6, con otro disfraz.",
-        en: "new List<String>() creates a list that exists and holds nothing: you can add to it happily. A List declared and never assigned is null, and adding to it throws a NullPointerException. Same blank from sub-lesson 6, wearing a different costume.",
+        es: "new List<String>() crea una lista que existe y no tiene nada dentro: puedes añadirle elementos sin problema. Una List declarada y no asignada vale null, y añadirle algo lanza un NullPointerException. Es el mismo blanco de la lección 3, con otro disfraz.",
+        en: "new List<String>() creates a list that exists and holds nothing: you can add to it happily. A List declared and never assigned is null, and adding to it throws a NullPointerException. Same blank from lesson 3, wearing a different costume.",
       },
     },
     {
@@ -309,7 +302,6 @@ Decimal safeQuota = quotaByRegion.containsKey('APAC')
       },
     },
   ],
-
   quiz: [
     {
       id: "m01-l08-q1",
@@ -338,7 +330,9 @@ System.debug(regions.size());`,
         es: "El Set descarta el duplicado sin protestar. No falla, simplemente no lo guarda dos veces.",
         en: "The Set drops the duplicate without complaining. It does not fail, it simply does not store it twice.",
       },
-      tags: ["predict-output"],
+      tags: [
+        "predict-output",
+      ],
     },
     {
       id: "m01-l08-q2",
@@ -363,7 +357,10 @@ Decimal quota = quotaByRegion.get('APAC');`,
         es: "Una clave que no existe devuelve null en silencio. El error llegará después, cuando alguien intente sumar o multiplicar esa variable.",
         en: "A missing key returns null silently. The error arrives later, when somebody tries to add or multiply that variable.",
       },
-      tags: ["predict-output", "interleaving"],
+      tags: [
+        "predict-output",
+        "interleaving",
+      ],
     },
     {
       id: "m01-l08-q3",
@@ -383,7 +380,9 @@ Decimal quota = quotaByRegion.get('APAC');`,
         es: "Sin repetidos y sin importar el orden: eso es exactamente un Set. Con una List acabarías pidiendo la misma cuenta veinte veces.",
         en: "No duplicates and order irrelevant: that is exactly a Set. With a List you would end up asking for the same account twenty times.",
       },
-      tags: ["interleaving"],
+      tags: [
+        "interleaving",
+      ],
     },
     {
       id: "m01-l08-q4",
@@ -400,14 +399,8 @@ regions.add('EMEA');`,
           es: "La lista nunca se creó: vale null, y add() sobre null lanza NullPointerException.",
           en: "The list was never created: it is null, and add() on null throws a NullPointerException.",
         },
-        {
-          es: "Falta declarar el tipo de la lista.",
-          en: "The list type is missing.",
-        },
-        {
-          es: "add() no existe en List.",
-          en: "add() does not exist on List.",
-        },
+        { es: "Falta declarar el tipo de la lista.", en: "The list type is missing." },
+        { es: "add() no existe en List.", en: "add() does not exist on List." },
         { es: "Nada, es correcto.", en: "Nothing, it is correct." },
       ],
       answer: 0,
@@ -415,16 +408,16 @@ regions.add('EMEA');`,
         es: "Declarar no crea. Hacía falta new List<String>(); una lista vacía y una lista inexistente se parecen en el código y no se parecen en nada en ejecución.",
         en: "Declaring does not create. It needed new List<String>(); an empty list and a non-existent list look alike in the code and behave nothing alike at runtime.",
       },
-      tags: ["find-error", "spaced"],
-      from: { es: "Repaso · M1 L6", en: "Review · M1 L6" },
+      tags: [
+        "find-error",
+        "spaced",
+      ],
+      from: { es: "Repaso · M1 L3", en: "Review · M1 L3" },
     },
     {
       id: "m01-l08-q5",
       kind: "multi",
-      prompt: {
-        es: "¿Cuáles de estas operaciones existen en un Set?",
-        en: "Which of these operations exist on a Set?",
-      },
+      prompt: { es: "¿Cuáles de estas operaciones existen en un Set?", en: "Which of these operations exist on a Set?" },
       options: [
         { es: "contains(valor)", en: "contains(value)" },
         { es: "size()", en: "size()" },
@@ -452,14 +445,15 @@ regions.add('EMEA');`,
         es: "Map<Id, Account> accountsById = new Map<Id, Account>(); el tipo se escribe dos veces: en la declaración y al crear el mapa.",
         en: "Map<Id, Account> accountsById = new Map<Id, Account>(); — the type appears twice: in the declaration and when creating the map.",
       },
-      tags: ["recall"],
+      tags: [
+        "recall",
+      ],
     },
   ],
-
   exercise: {
     prompt: {
-      es: "TAREA 8 DE 10 · La ficha ha dejado de ser de una sola oportunidad: la campaña tiene varias, y Ventas pidió además «qué cuota tiene esa región». Un dato suelto por variable ya no sirve. Te dan tres necesidades distintas y cada una pide una colección diferente: elige tú cuál en cada caso y llena las tres.",
-      en: "TASK 8 OF 10 · The summary is no longer about a single opportunity: the campaign has several, and Sales also asked for “what quota that region carries”. One loose variable per value no longer cuts it. You are given three different needs and each calls for a different collection: you choose which, and fill all three.",
+      es: "TAREA 5 DE 6 · La ficha ha dejado de ser de una sola oportunidad: la campaña tiene varias, y Ventas pidió además «qué cuota tiene esa región». Un dato suelto por variable ya no sirve. Te dan tres necesidades distintas y cada una pide una colección diferente: elige tú cuál en cada caso y llena las tres.",
+      en: "TASK 5 OF 6 · The summary is no longer about a single opportunity: the campaign has several, and Sales also asked for “what quota that region carries”. One loose variable per value no longer cuts it. You are given three different needs and each calls for a different collection: you choose which, and fill all three.",
     },
     brief: [
       {
@@ -485,12 +479,12 @@ regions.add('EMEA');`,
     ],
     starter: {
       es: `// CASO: campaña de renovaciones · cliente Northwind Trading
-// Tarea 8 de 10: ya no es una oportunidad, son varias.
+// Tarea 5 de 6: ya no es una oportunidad, son varias.
 // Tres necesidades, tres colecciones distintas. Elige cada una.
 
 `,
       en: `// CASE: renewals campaign · customer Northwind Trading
-// Task 8 of 10: it is no longer one opportunity, it is several.
+// Task 5 of 6: it is no longer one opportunity, it is several.
 // Three needs, three different collections. You pick each one.
 
 `,
@@ -554,10 +548,7 @@ Decimal apacQuota = quotaByRegion.containsKey('APAC')
     checks: [
       {
         id: "l08-c1",
-        label: {
-          es: "stageHistory es una List creada y con tres elementos",
-          en: "stageHistory is a created List with three elements",
-        },
+        label: { es: "stageHistory es una List creada y con tres elementos", en: "stageHistory is a created List with three elements" },
         rule: {
           op: "all",
           of: [
@@ -565,7 +556,11 @@ Decimal apacQuota = quotaByRegion.containsKey('APAC')
               op: "match",
               pattern: "List\\s*<\\s*String\\s*>\\s+stageHistory\\s*=\\s*new\\s+List\\s*<\\s*String\\s*>",
             },
-            { op: "count", pattern: "stageHistory\\s*\\.\\s*add\\s*\\(", min: 3 },
+            {
+              op: "count",
+              pattern: "stageHistory\\s*\\.\\s*add\\s*\\(",
+              min: 3,
+            },
           ],
         },
         onFail: {
@@ -579,10 +574,7 @@ Decimal apacQuota = quotaByRegion.containsKey('APAC')
       },
       {
         id: "l08-c2",
-        label: {
-          es: "activeRegions es un Set",
-          en: "activeRegions is a Set",
-        },
+        label: { es: "activeRegions es un Set", en: "activeRegions is a Set" },
         rule: {
           op: "all",
           of: [
@@ -590,7 +582,11 @@ Decimal apacQuota = quotaByRegion.containsKey('APAC')
               op: "match",
               pattern: "Set\\s*<\\s*String\\s*>\\s+activeRegions\\s*=\\s*new\\s+Set\\s*<\\s*String\\s*>",
             },
-            { op: "count", pattern: "activeRegions\\s*\\.\\s*add\\s*\\(", min: 3 },
+            {
+              op: "count",
+              pattern: "activeRegions\\s*\\.\\s*add\\s*\\(",
+              min: 3,
+            },
           ],
         },
         onFail: {
@@ -608,10 +604,7 @@ Decimal apacQuota = quotaByRegion.containsKey('APAC')
       },
       {
         id: "l08-c3",
-        label: {
-          es: "quotaByRegion es un Map con las dos cuotas",
-          en: "quotaByRegion is a Map holding both quotas",
-        },
+        label: { es: "quotaByRegion es un Map con las dos cuotas", en: "quotaByRegion is a Map holding both quotas" },
         rule: {
           op: "all",
           of: [
@@ -619,7 +612,11 @@ Decimal apacQuota = quotaByRegion.containsKey('APAC')
               op: "match",
               pattern: "Map\\s*<\\s*String\\s*,\\s*Decimal\\s*>\\s+quotaByRegion\\s*=\\s*new\\s+Map\\s*<",
             },
-            { op: "count", pattern: "quotaByRegion\\s*\\.\\s*put\\s*\\(", min: 2 },
+            {
+              op: "count",
+              pattern: "quotaByRegion\\s*\\.\\s*put\\s*\\(",
+              min: 2,
+            },
           ],
         },
         onFail: {
@@ -633,14 +630,14 @@ Decimal apacQuota = quotaByRegion.containsKey('APAC')
       },
       {
         id: "l08-c4",
-        label: {
-          es: "Los recuentos salen de size()",
-          en: "The counts come from size()",
-        },
+        label: { es: "Los recuentos salen de size()", en: "The counts come from size()" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "Integer\\s+stageCount\\s*=\\s*stageHistory\\s*\\.\\s*size\\s*\\(\\s*\\)" },
+            {
+              op: "match",
+              pattern: "Integer\\s+stageCount\\s*=\\s*stageHistory\\s*\\.\\s*size\\s*\\(\\s*\\)",
+            },
             {
               op: "match",
               pattern: "Integer\\s+distinctRegions\\s*=\\s*activeRegions\\s*\\.\\s*size\\s*\\(\\s*\\)",
@@ -658,22 +655,31 @@ Decimal apacQuota = quotaByRegion.containsKey('APAC')
       },
       {
         id: "l08-c5",
-        label: {
-          es: "apacQuota nunca queda en null",
-          en: "apacQuota never ends up null",
-        },
+        label: { es: "apacQuota nunca queda en null", en: "apacQuota never ends up null" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "Decimal\\s+apacQuota\\s*=" },
+            {
+              op: "match",
+              pattern: "Decimal\\s+apacQuota\\s*=",
+            },
             {
               op: "any",
               of: [
-                { op: "match", pattern: "containsKey\\s*\\(\\s*'APAC'\\s*\\)" },
-                { op: "match", pattern: "get\\s*\\(\\s*'APAC'\\s*\\)\\s*==\\s*null" },
+                {
+                  op: "match",
+                  pattern: "containsKey\\s*\\(\\s*'APAC'\\s*\\)",
+                },
+                {
+                  op: "match",
+                  pattern: "get\\s*\\(\\s*'APAC'\\s*\\)\\s*==\\s*null",
+                },
               ],
             },
-            { op: "match", pattern: "\\?[\\s\\S]{0,120}:" },
+            {
+              op: "match",
+              pattern: "\\?[\\s\\S]{0,120}:",
+            },
           ],
         },
         onFail: {
@@ -697,8 +703,8 @@ Decimal apacQuota = quotaByRegion.containsKey('APAC')
       },
     ],
     outro: {
-      es: "Ya eliges entre List, Set y Map según lo que te piden, y sabes que un get() puede devolver null sin avisar. En la tarea 9, la integración de pedidos lo manda todo como texto, y toca convertirlo.",
-      en: "You can now pick List, Set or Map for what is asked, and you know get() can return null without warning. In task 9 the orders integration sends everything as text, and it is time to convert it.",
+      es: "Ya eliges entre List, Set y Map según lo que te piden, y sabes que un get() puede devolver null sin avisar. La tarea 6 es la entrega: la ficha completa que pidió Ventas en la primera reunión, de una vez.",
+      en: "You now choose between List, Set and Map according to what is asked, and you know a get() can return null without warning. Task 6 is delivery day: the full summary Sales asked for in the first meeting, all at once.",
     },
     voice: "otter",
   },

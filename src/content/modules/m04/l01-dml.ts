@@ -5,29 +5,32 @@ export const l01Dml: Lesson = {
   slug: "insert-update-delete-upsert",
   n: 1,
   kind: "lesson",
-  minutes: 30,
+  minutes: 35,
   warmup: {
     title: { es: "¿Te acuerdas? · Repaso del Módulo 3", en: "Remember? · Review of Module 3" },
-    prompt: { es: "Tienes los Ids de 200 cuentas en un Set. ¿Cómo las traes de la base de datos?", en: "You have the Ids of 200 accounts in a Set. How do you fetch them from the database?" },
+    prompt: {
+      es: "Tienes los Ids de 200 cuentas en un Set. ¿Cómo las traes de la base de datos?",
+      en: "You have the Ids of 200 accounts in a Set. How do you fetch them from the database?",
+    },
     options: [
       { es: "Una consulta con WHERE Id IN :accountIds", en: "One query with WHERE Id IN :accountIds" },
       { es: "Una consulta por Id dentro de un bucle", en: "One query per Id inside a loop" },
       { es: "Con una búsqueda SOSL", en: "With a SOSL search" },
     ],
     answer: 0,
-    explain: { es: "Una consulta con IN: un solo viaje. Hoy empiezas a escribir datos, y la regla es la misma: nada de viajes a la base de datos dentro de un bucle.", en: "One query with IN: a single trip. Today you start writing data, and the rule is the same: no trips to the database inside a loop." },
+    explain: {
+      es: "Una consulta con IN: un solo viaje. Hoy empiezas a escribir datos, y la regla es la misma: nada de viajes a la base de datos dentro de un bucle.",
+      en: "One query with IN: a single trip. Today you start writing data, and the rule is the same: no trips to the database inside a loop.",
+    },
   },
-  title: {
-    es: "insert, update, delete, upsert",
-    en: "insert, update, delete, upsert",
-  },
+  title: { es: "DML: escribir en la base de datos", en: "DML: writing to the database" },
   summary: {
-    es: "Las cuatro operaciones de Data Loader, escritas en una línea de Apex. Qué necesita cada una, qué pasa por dentro al guardar y por qué siempre trabajan mejor con listas.",
-    en: "Data Loader's four operations, written as one line of Apex. What each one needs, what happens inside when saving, and why they always work better with lists.",
+    es: "insert, update, delete y upsert son las operaciones de Data Loader escritas en código. Y la decisión de negocio que hay detrás de cada carga: todo o nada, o guardar lo que se pueda y leer cada error.",
+    en: "insert, update, delete and upsert are Data Loader's operations written as code. And the business decision behind every load: all or nothing, or save what you can and read every error.",
   },
   analogy: {
-    es: "Las operaciones de Data Loader y los elementos Create/Update/Delete Records de Flow",
-    en: "Data Loader's operations and Flow's Create/Update/Delete Records elements",
+    es: "Data Loader: Insert, Update, Upsert, Delete, y su success.csv y error.csv",
+    en: "Data Loader: Insert, Update, Upsert, Delete, and its success.csv and error.csv",
   },
   objectives: [
     {
@@ -38,12 +41,10 @@ export const l01Dml: Lesson = {
       es: "Usar upsert con un campo de Id externo para crear o actualizar según exista.",
       en: "Use upsert with an external Id field to create or update depending on whether it exists.",
     },
-    {
-      es: "Explicar qué dispara un DML: reglas de validación, flows y triggers.",
-      en: "Explain what a DML sets off: validation rules, flows and triggers.",
-    },
+    { es: "Explicar qué dispara un DML: reglas de validación, flows y triggers.", en: "Explain what a DML sets off: validation rules, flows and triggers." },
+    { es: "Explicar qué hace insert cuando falla un solo registro de la lista.", en: "Explain what insert does when a single record in the list fails." },
+    { es: "Usar Database.insert(lista, false) y leer cada SaveResult.", en: "Use Database.insert(list, false) and read each SaveResult." },
   ],
-
   theory: [
     {
       type: "lead",
@@ -245,16 +246,6 @@ upsert fromErp Account.Fields.ERP_Id__c;`,
     },
     {
       type: "callout",
-      variant: "admin",
-      title: { es: "¿Y por qué no un Flow? Para dar de alta un cliente, sí", en: "Why not a Flow? For onboarding a customer, yes" },
-      text: {
-        es: "Con franqueza: el alta de esta tarea es un Screen Flow de manual, con dos Create Records. Aprendes DML en Apex porque dentro de un trigger (Módulo 6) no hay Create Records: hay insert. Y porque varias piezas de la operación piden lo que Flow no da, como la lista de qué leads fallaron y por qué, o saber cuánto presupuesto llevas gastado a mitad de proceso. En esas lecciones te digo dónde está el hueco.",
-        en: "Frankly: this task's onboarding is a textbook Screen Flow, with two Create Records. You learn DML in Apex because inside a trigger (Module 6) there is no Create Records: there is insert. And because several pieces of the operation ask for what Flow does not give, such as the list of which leads failed and why, or knowing how much budget you have used halfway through. In those lessons I show you where the gap is.",
-      },
-      voice: "otter",
-    },
-    {
-      type: "callout",
       variant: "tip",
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
@@ -263,24 +254,175 @@ upsert fromErp Account.Fields.ERP_Id__c;`,
       },
     },
     {
+      type: "h",
+      text: { es: "Todo o nada, o lo que se pueda", en: "All or nothing, or whatever you can" },
+    },
+    {
+      type: "p",
+      text: {
+        es: "Insertas 200 leads y uno tiene un correo mal formado, que el campo Email rechaza por sí solo. ¿Qué debería pasar con los otros 199? Depende del negocio, y Apex te deja elegir. La instrucción insert que acabas de ver elige por ti; los métodos de la clase Database te dejan decidir.",
+        en: "You insert 200 leads and one has a malformed email, which the Email field rejects on its own. What should happen to the other 199? It depends on the business, and Apex lets you choose. The insert statement you have just seen chooses for you; the Database class methods let you decide.",
+      },
+    },
+    {
+      type: "callout",
+      variant: "admin",
+      title: { es: "El paralelo de Admin", en: "The Admin parallel" },
+      text: {
+        es: "Cuando yo cargaba 1.000 filas con Data Loader y 3 fallaban, al terminar tenía dos archivos: success.csv con las 997 guardadas (y sus Ids nuevos) y error.csv con las 3 rechazadas y el motivo de cada una. Data Loader guarda lo que puede y te cuenta el resto. Eso es exactamente Database.insert(lista, false).",
+        en: "When I loaded 1,000 rows with Data Loader and 3 failed, at the end I had two files: success.csv with the 997 saved (and their new Ids) and error.csv with the 3 rejected and the reason for each. Data Loader saves what it can and tells you about the rest. That is exactly Database.insert(list, false).",
+      },
+      voice: "otter",
+    },
+    {
+      type: "diagram",
+      id: "m04-all-or-none",
+      caption: { es: "Misma lista, mismo registro malo, dos resultados distintos.", en: "Same list, same bad record, two different outcomes." },
+    },
+    {
+      type: "h",
+      text: { es: "insert: todo o nada", en: "insert: all or nothing" },
+    },
+    {
+      type: "p",
+      text: {
+        es: "Con la instrucción insert (y update, delete, upsert), si un solo registro de la lista falla, no se guarda ninguno y se lanza una DmlException que detiene tu código. Es lo que quieres cuando los registros solo tienen sentido juntos: un pedido y sus líneas, una cuenta y su contacto principal.",
+        en: "With the insert statement (and update, delete, upsert), if a single record in the list fails, none is saved and a DmlException is thrown that stops your code. It is what you want when the records only make sense together: an order and its lines, an account and its main contact.",
+      },
+    },
+    {
+      type: "h",
+      text: { es: "Database.insert(lista, false): lo que se pueda", en: "Database.insert(list, false): whatever it can" },
+    },
+    {
+      type: "code",
+      code: {
+        es: `List<Lead> leads = new List<Lead>{
+    new Lead(LastName = 'Ruiz', Company = 'Acme', Email = 'ruiz@acme.com'),
+    new Lead(LastName = 'Kim',  Company = 'Globex', Email = 'no-es-un-email'),
+    new Lead(LastName = 'Silva', Company = 'Initech', Email = 'silva@initech.com')
+};
+
+List<Database.SaveResult> results = Database.insert(leads, false);
+
+for (Integer i = 0; i < results.size(); i++) {
+    Database.SaveResult sr = results[i];
+    if (sr.isSuccess()) {
+        System.debug('Guardado: ' + sr.getId());
+    } else {
+        for (Database.Error err : sr.getErrors()) {
+            System.debug(leads[i].LastName + ' falló: ' + err.getMessage());
+        }
+    }
+}`,
+        en: `List<Lead> leads = new List<Lead>{
+    new Lead(LastName = 'Ruiz', Company = 'Acme', Email = 'ruiz@acme.com'),
+    new Lead(LastName = 'Kim',  Company = 'Globex', Email = 'not-an-email'),
+    new Lead(LastName = 'Silva', Company = 'Initech', Email = 'silva@initech.com')
+};
+
+List<Database.SaveResult> results = Database.insert(leads, false);
+
+for (Integer i = 0; i < results.size(); i++) {
+    Database.SaveResult sr = results[i];
+    if (sr.isSuccess()) {
+        System.debug('Saved: ' + sr.getId());
+    } else {
+        for (Database.Error err : sr.getErrors()) {
+            System.debug(leads[i].LastName + ' failed: ' + err.getMessage());
+        }
+    }
+}`,
+      },
+      caption: {
+        es: "Ruiz y Silva se guardan; Kim no. El código no se detiene: tú decides qué hacer con el error.",
+        en: "Ruiz and Silva are saved; Kim is not. The code does not stop: you decide what to do with the error.",
+      },
+    },
+    {
+      type: "list",
+      items: [
+        {
+          es: "El segundo parámetro se llama allOrNone. true (o no ponerlo) se comporta como insert; false permite resultados parciales.",
+          en: "The second parameter is called allOrNone. true (or leaving it out) behaves like insert; false allows partial results.",
+        },
+        {
+          es: "Devuelve una lista de Database.SaveResult en el mismo orden que la lista de entrada. results[1] es el resultado de leads[1]: por eso el for con índice, del Módulo 2, y no el for-each.",
+          en: "It returns a list of Database.SaveResult in the same order as the input list. results[1] is leads[1]'s result: hence the indexed for from Module 2, not the for-each.",
+        },
+        {
+          es: "isSuccess() dice si se guardó; getId(), el Id nuevo; getErrors(), una lista de Database.Error con getMessage(), getStatusCode() y getFields(). Es tu error.csv, fila a fila.",
+          en: "isSuccess() says whether it saved; getId(), the new Id; getErrors(), a list of Database.Error with getMessage(), getStatusCode() and getFields(). It is your error.csv, row by row.",
+        },
+        {
+          es: "Existen igual Database.update, Database.upsert (con UpsertResult e isCreated()) y Database.delete (con DeleteResult).",
+          en: "Database.update, Database.upsert (with UpsertResult and isCreated()) and Database.delete (with DeleteResult) work the same way.",
+        },
+      ],
+    },
+    {
+      type: "h",
+      text: { es: "¿Cuál uso?", en: "Which one do I use?" },
+    },
+    {
+      type: "table",
+      head: [
+        { es: "Situación", en: "Situation" },
+        { es: "Elige", en: "Choose" },
+      ],
+      rows: [
+        [
+          { es: "Una cuenta y su contacto principal: sin uno, el otro sobra", en: "An account and its main contact: without one, the other is pointless" },
+          { es: "insert (todo o nada)", en: "insert (all or nothing)" },
+        ],
+        [
+          { es: "Carga nocturna de leads de un formulario web", en: "Nightly load of leads from a web form" },
+          { es: "Database.insert(lista, false) y registrar los fallos", en: "Database.insert(list, false) and log the failures" },
+        ],
+        [
+          { es: "Actualizar la valoración de 500 cuentas independientes", en: "Updating the rating of 500 independent accounts" },
+          { es: "Database.update(lista, false)", en: "Database.update(list, false)" },
+        ],
+        [
+          { es: "Una factura y sus líneas", en: "An invoice and its lines" },
+          { es: "Todo o nada (y en la lección 3, savepoints)", en: "All or nothing (and in lesson 3, savepoints)" },
+        ],
+      ],
+    },
+    {
+      type: "callout",
+      variant: "warn",
+      title: { es: "Parcial no significa ignorar", en: "Partial does not mean ignore" },
+      text: {
+        es: "El peor uso de Database.insert(lista, false) es no mirar los resultados: los fallos desaparecen en silencio y nadie se entera hasta que Ventas pregunta por qué faltan leads. Si eliges resultados parciales, recorre los SaveResult y haz algo con los errores: guardarlos en un registro de log, avisar por correo, devolverlos a quien llamó.",
+        en: "The worst use of Database.insert(list, false) is not looking at the results: the failures vanish silently and nobody finds out until Sales asks why leads are missing. If you choose partial results, walk the SaveResults and do something with the errors: store them in a log record, send an email, return them to the caller.",
+      },
+    },
+    {
+      type: "callout",
+      variant: "admin",
+      title: { es: "¿Y por qué no un Flow? Porque Marketing quiere la lista", en: "Why not a Flow? Because Marketing wants the list" },
+      text: {
+        es: "Desde Winter '25, Create Records puede guardar parcialmente: los leads buenos entran aunque haya uno malo. Pero el flow no recibe qué registros fallaron ni por qué, y Marketing quiere exactamente esa lista para corregirlos por la mañana. Con Database.insert(leads, false), cada SaveResult te dice cuál falló y su motivo, como el error.csv de Data Loader.",
+        en: "Since Winter '25, Create Records can save partially: the good leads get in even if one is bad. But the flow does not receive which records failed or why, and Marketing wants exactly that list to fix them in the morning. With Database.insert(leads, false), each SaveResult tells you which one failed and its reason, like Data Loader's error.csv.",
+      },
+      voice: "otter",
+    },
+    {
       type: "callout",
       variant: "recall",
       title: { es: "Antes de seguir", en: "Before moving on" },
       text: {
-        es: "Sin mirar: ¿qué tiene la variable acc después del insert que no tenía antes? ¿Qué necesita update que insert no necesita? ¿Qué dos cosas decide upsert por ti?",
-        en: "Without looking: what does the acc variable have after the insert that it did not have before? What does update need that insert does not? Which two things does upsert decide for you?",
+        es: "Sin mirar arriba: ¿qué tiene la variable acc después del insert que no tenía antes? ¿Qué necesita update que insert no necesita? Si insertas 50 registros con insert y el último falla, ¿cuántos se guardan? ¿Y con Database.insert(lista, false)?",
+        en: "Without looking up: what does the acc variable have after the insert that it did not have before? What does update need that insert does not? If you insert 50 records with insert and the last one fails, how many are saved? And with Database.insert(list, false)?",
       },
     },
   ],
-
   quiz: [
     {
       id: "m04-l01-q1",
       kind: "single",
-      prompt: {
-        es: "¿Qué muestra la última línea?",
-        en: "What does the last line print?",
-      },
+      prompt: { es: "¿Qué muestra la última línea?", en: "What does the last line print?" },
       code: {
         es: `Contact c = new Contact(LastName = 'Ortega');
 insert c;
@@ -299,7 +441,9 @@ System.debug(c.Id == null);`,
         es: "El insert rellena el Id en la misma variable. Antes era null; después, un Id de 18 caracteres.",
         en: "The insert fills the Id into the same variable. Before it was null; afterwards, an 18-character Id.",
       },
-      tags: ["predict-output"],
+      tags: [
+        "predict-output",
+      ],
     },
     {
       id: "m04-l01-q2",
@@ -318,7 +462,9 @@ System.debug(c.Id == null);`,
         es: "Sin Id no hay forma de saber qué registro cambiar. Un update de un registro sin Id falla.",
         en: "Without the Id there is no way to know which record to change. An update of a record with no Id fails.",
       },
-      tags: ["recall"],
+      tags: [
+        "recall",
+      ],
     },
     {
       id: "m04-l01-q3",
@@ -328,25 +474,21 @@ System.debug(c.Id == null);`,
         en: "Every night customers arrive from the ERP, some new and some existing, with their ERP customer code. Which is the BEST option?",
       },
       options: [
-        {
-          es: "Un campo External ID con el código del ERP y upsert sobre ese campo.",
-          en: "An External ID field holding the ERP code and upsert on that field.",
-        },
+        { es: "Un campo External ID con el código del ERP y upsert sobre ese campo.", en: "An External ID field holding the ERP code and upsert on that field." },
         {
           es: "Consultar uno a uno si existe y decidir entre insert y update en cada vuelta.",
           en: "Query one by one whether each exists and choose insert or update on each iteration.",
         },
-        {
-          es: "Borrar todas las cuentas y volver a insertarlas.",
-          en: "Delete every account and insert them again.",
-        },
+        { es: "Borrar todas las cuentas y volver a insertarlas.", en: "Delete every account and insert them again." },
       ],
       answer: 0,
       explain: {
         es: "Upsert con Id externo decide por ti crear o actualizar, en una sola instrucción. La segunda gasta una consulta por cliente; la tercera destruye historial, actividades y relaciones.",
         en: "Upsert with an external Id decides create or update for you, in a single statement. The second spends one query per customer; the third destroys history, activities and relationships.",
       },
-      tags: ["interleaving"],
+      tags: [
+        "interleaving",
+      ],
     },
     {
       id: "m04-l01-q4",
@@ -355,76 +497,112 @@ System.debug(c.Id == null);`,
         es: "Tu org tiene una regla de validación que exige el teléfono en las cuentas de tipo Customer. ¿Qué pasa con este código?",
         en: "Your org has a validation rule requiring a phone on Customer accounts. What happens with this code?",
       },
-      code: {
-        es: `insert new Account(Name = 'Aurora Foods', Type = 'Customer');`,
-        en: `insert new Account(Name = 'Aurora Foods', Type = 'Customer');`,
-      },
+      code: { es: "insert new Account(Name = 'Aurora Foods', Type = 'Customer');", en: "insert new Account(Name = 'Aurora Foods', Type = 'Customer');" },
       options: [
-        {
-          es: "Falla con el mensaje de la regla de validación.",
-          en: "It fails with the validation rule's message.",
-        },
-        {
-          es: "Se guarda: Apex se salta las reglas de validación.",
-          en: "It saves: Apex skips validation rules.",
-        },
-        {
-          es: "Se guarda sin teléfono y la regla se ignora hasta el siguiente cambio.",
-          en: "It saves without a phone and the rule is ignored until the next change.",
-        },
+        { es: "Falla con el mensaje de la regla de validación.", en: "It fails with the validation rule's message." },
+        { es: "Se guarda: Apex se salta las reglas de validación.", en: "It saves: Apex skips validation rules." },
+        { es: "Se guarda sin teléfono y la regla se ignora hasta el siguiente cambio.", en: "It saves without a phone and the rule is ignored until the next change." },
       ],
       answer: 0,
       explain: {
         es: "Apex no es una puerta trasera: valida igual que la pantalla o Data Loader. En el Módulo 8 aprenderás a capturar ese error.",
         en: "Apex is not a back door: it validates the same as the screen or Data Loader. In Module 8 you will learn to catch that error.",
       },
-      tags: ["predict-output"],
+      tags: [
+        "predict-output",
+      ],
     },
     {
-      id: "m04-l01-q5",
-      kind: "multi",
+      id: "m04-l02-q1",
+      kind: "single",
       prompt: {
-        es: "¿Qué es cierto sobre este código?",
-        en: "What is true about this code?",
-      },
-      code: {
-        es: `update new Opportunity(Id = oppId, StageName = 'Closed Won');`,
-        en: `update new Opportunity(Id = oppId, StageName = 'Closed Won');`,
+        es: "Insertas 100 contactos con insert contacts; y el número 73 incumple una regla de validación. ¿Cuántos se guardan?",
+        en: "You insert 100 contacts with insert contacts; and number 73 breaks a validation rule. How many are saved?",
       },
       options: [
-        { es: "Cambia solo StageName; el resto de campos no se tocan.", en: "It only changes StageName; other fields are left alone." },
-        { es: "No necesita consultar antes la oportunidad.", en: "It does not need to query the opportunity first." },
-        { es: "Pone a null todos los campos que no se indican.", en: "It sets every field not mentioned to null." },
-        { es: "Dispara los flows y triggers de Opportunity.", en: "It fires Opportunity's flows and triggers." },
+        { es: "0", en: "0" },
+        { es: "72", en: "72" },
+        { es: "99", en: "99" },
       ],
-      answers: [0, 1, 3],
+      answer: 0,
       explain: {
-        es: "Como un CSV de Data Loader con dos columnas: solo se escriben los campos presentes. Y como todo guardado, dispara la automatización.",
-        en: "Like a two-column Data Loader CSV: only the fields present are written. And like every save, it fires the automation.",
+        es: "La instrucción insert es todo o nada: un fallo deshace la operación entera y lanza DmlException.",
+        en: "The insert statement is all or nothing: one failure undoes the whole operation and throws DmlException.",
       },
-      tags: ["interleaving"],
+      tags: [
+        "predict-output",
+      ],
     },
     {
-      id: "m04-l01-q6",
-      kind: "text",
-      prompt: {
-        es: "¿Qué palabra añades a una consulta para que también devuelva registros que están en la Papelera?",
-        en: "Which words do you add to a query so it also returns records in the Recycle Bin?",
-      },
-      accept: ["^\\s*ALL\\s+ROWS\\s*$"],
-      placeholder: { es: "dos palabras", en: "two words" },
+      id: "m04-l02-q2",
+      kind: "single",
+      prompt: { es: "¿Y con Database.insert(contacts, false)?", en: "And with Database.insert(contacts, false)?" },
+      options: [
+        { es: "99, y el resultado 72 (el del contacto 73) trae el error", en: "99, and result 72 (contact 73's) carries the error" },
+        { es: "0", en: "0" },
+        { es: "72, y se detiene en el fallo", en: "72, and it stops at the failure" },
+      ],
+      answer: 0,
       explain: {
-        es: "ALL ROWS, al final de la consulta. Junto con IsDeleted = true te da solo lo borrado, listo para undelete.",
-        en: "ALL ROWS, at the end of the query. Together with IsDeleted = true it gives you only the deleted ones, ready for undelete.",
+        es: "Se guarda todo lo válido. Los índices empiezan en 0: el contacto número 73 es contacts[72], y su resultado es results[72].",
+        en: "Everything valid is saved. Indexes start at 0: contact number 73 is contacts[72], and its result is results[72].",
       },
-      tags: ["recall"],
+      tags: [
+        "predict-output",
+        "spaced",
+      ],
+      from: { es: "Repaso · M1 L8", en: "Review · M1 L8" },
+    },
+    {
+      id: "m04-l02-q3",
+      kind: "single",
+      prompt: {
+        es: "Tu código crea un pedido y después sus líneas. Si alguna línea falla, el pedido no debe quedar. ¿Cuál es la MEJOR opción para las líneas?",
+        en: "Your code creates an order and then its lines. If any line fails, the order must not remain. Which is the BEST option for the lines?",
+      },
+      options: [
+        { es: "Todo o nada, para que un fallo detenga la transacción entera.", en: "All or nothing, so a failure stops the whole transaction." },
+        { es: "Database.insert(lines, false) y seguir adelante.", en: "Database.insert(lines, false) and carry on." },
+        { es: "Insertar cada línea por separado dentro de un bucle.", en: "Insert each line separately inside a loop." },
+      ],
+      answer: 0,
+      explain: {
+        es: "Pedido y líneas solo tienen sentido juntos. Con resultados parciales quedaría un pedido a medias; en un bucle, además, gastas una instrucción DML por línea.",
+        en: "Order and lines only make sense together. With partial results you would be left with a half order; in a loop, you also spend one DML statement per line.",
+      },
+      tags: [
+        "interleaving",
+      ],
+    },
+    {
+      id: "m04-l02-q5",
+      kind: "single",
+      prompt: { es: "¿Qué tiene de malo este código?", en: "What is wrong with this code?" },
+      code: {
+        es: `Database.insert(leadsFromWebForm, false);
+System.debug('Carga terminada');`,
+        en: `Database.insert(leadsFromWebForm, false);
+System.debug('Load finished');`,
+      },
+      options: [
+        { es: "Ignora los resultados: los leads que fallen se pierden sin que nadie lo sepa.", en: "It ignores the results: failed leads are lost without anyone knowing." },
+        { es: "No compila sin guardar el resultado.", en: "It does not compile without storing the result." },
+        { es: "Nada, es la forma correcta.", en: "Nothing, it is the right way." },
+      ],
+      answer: 0,
+      explain: {
+        es: "Compila, pero es el error.csv tirado a la basura sin abrir. Guarda los SaveResult y trata los fallos.",
+        en: "It compiles, but it is the error.csv thrown away unopened. Store the SaveResults and handle the failures.",
+      },
+      tags: [
+        "find-error",
+      ],
     },
   ],
-
   exercise: {
     prompt: {
-      es: "TAREA 1 DE 6 · La primera pieza de la operación diaria: el alta de un cliente que acaba de firmar, que hasta hoy se hacía a mano. Alta de un cliente nuevo que acaba de firmar: el equipo de Onboarding quiere crear la cuenta, sus dos contactos principales ya vinculados y marcar la cuenta como Hot, todo desde un script.",
-      en: "TASK 1 OF 6 · The first piece of the daily operation: onboarding a customer who has just signed, done by hand until today. Onboarding a customer who has just signed: the Onboarding team wants to create the account, its two main contacts already linked, and mark the account as Hot, all from one script.",
+      es: "TAREA 1 DE 4 · Las dos primeras piezas de la operación diaria, que hoy se hacen a mano o con Data Loader. Parte 1: el alta de un cliente que acaba de firmar: Onboarding quiere la cuenta, sus dos contactos vinculados y la cuenta marcada como Hot. Parte 2: la carga nocturna de leads del formulario web: Marketing no quiere perder los buenos por culpa de uno malo, pero sí quiere saber cuántos entraron y por qué falló cada uno de los otros.",
+      en: "TASK 1 OF 4 · The first two pieces of the daily operation, which today are done by hand or with Data Loader. Part 1: onboarding a customer who has just signed: Onboarding wants the account, its two linked contacts and the account marked as Hot. Part 2: the nightly load of web-form leads: Marketing does not want to lose the good ones because of a bad one, but does want to know how many got in and why each of the others failed.",
     },
     brief: [
       {
@@ -435,14 +613,26 @@ System.debug(c.Id == null);`,
         es: "Crea una List<Contact> contacts con dos contactos (Ortega y Lindqvist) vinculados a la cuenta mediante AccountId, e insértala con una sola instrucción.",
         en: "Create a List<Contact> contacts with two contacts (Ortega and Lindqvist) linked to the account through AccountId, and insert it with a single statement.",
       },
+      { es: "Cambia el Rating de la cuenta a 'Hot' y guárdalo.", en: "Change the account's Rating to 'Hot' and save it." },
       {
-        es: "Cambia el Rating de la cuenta a 'Hot' y guárdalo.",
-        en: "Change the account's Rating to 'Hot' and save it.",
+        es: "Inserta la lista leads con resultados parciales y guarda los resultados en results.",
+        en: "Insert the leads list with partial results and store the results in results.",
       },
+      {
+        es: "Recorre los resultados con un for con índice. Cuenta cuántos se guardaron en una variable saved.",
+        en: "Walk the results with an indexed for. Count how many were saved in a saved variable.",
+      },
+      {
+        es: "Para cada fallo, añade a una List<String> errors un texto con el apellido del lead y el mensaje de error.",
+        en: "For each failure, add to a List<String> errors a text with the lead's last name and the error message.",
+      },
+      { es: "Al final, muestra saved y errors.", en: "At the end, show saved and errors." },
     ],
     starter: {
       es: `// CASO: la operación diaria de Northwind, en código
-// Tarea 1 de 6: el alta de un cliente nuevo.
+// Tarea 1 de 4: el alta de un cliente y la carga nocturna de leads.
+
+// Parte 1 · El alta de un cliente nuevo.
 
 // 1. La cuenta
 
@@ -451,9 +641,23 @@ System.debug(c.Id == null);`,
 
 
 // 3. Marcar la cuenta como Hot
+
+
+// Parte 2 · La carga nocturna de leads, guardando lo que se pueda.
+
+List<Lead> leads = new List<Lead>{
+    new Lead(LastName = 'Ruiz',  Company = 'Acme',    Email = 'ruiz@acme.com'),
+    new Lead(LastName = 'Kim',   Company = 'Globex',  Email = 'no-es-un-email'),
+    new Lead(LastName = 'Silva', Company = 'Initech', Email = 'silva@initech.com')
+};
+
+insert leads;
+
 `,
       en: `// CASE: Northwind's daily operation, in code
-// Task 1 of 6: onboarding a new customer.
+// Task 1 of 4: onboarding a customer and the nightly lead load.
+
+// Part 1 · Onboarding a new customer.
 
 // 1. The account
 
@@ -462,20 +666,32 @@ System.debug(c.Id == null);`,
 
 
 // 3. Mark the account as Hot
+
+
+// Part 2 · The nightly lead load, saving whatever can be saved.
+
+List<Lead> leads = new List<Lead>{
+    new Lead(LastName = 'Ruiz',  Company = 'Acme',    Email = 'ruiz@acme.com'),
+    new Lead(LastName = 'Kim',   Company = 'Globex',  Email = 'not-an-email'),
+    new Lead(LastName = 'Silva', Company = 'Initech', Email = 'silva@initech.com')
+};
+
+insert leads;
+
 `,
     },
     hints: [
       {
-        es: "Yo lo haría como en Data Loader, donde primero cargas las cuentas y luego los contactos con el Id de su cuenta: el orden importa. Sin insertar la cuenta primero, no tendrás su Id para vincular los contactos.",
-        en: "I would do it as in Data Loader, where you load the accounts first and then the contacts with their account's Id: order matters. Without inserting the account first, you will not have its Id to link the contacts.",
+        es: "Mira de qué parte es el check en rojo. En la 1 suele ser el orden: los contactos necesitan el Id de la cuenta, y la cuenta solo lo tiene después de su insert. En la 2, guardar con insert (todo o nada) o no mirar los resultados.",
+        en: "Check which part the red check belongs to. In part 1 it is usually the order: the contacts need the account's Id, and the account only has it after its insert. In part 2, saving with insert (all or nothing) or not looking at the results.",
       },
       {
-        es: "Lo que me ayudó: AccountId = acc.Id en cada contacto, el campo de búsqueda que los cuelga de la cuenta. Un solo insert contacts; y para la cuenta, cambias el campo y haces update acc.",
-        en: "What helped me: AccountId = acc.Id on each contact, the lookup field that hangs them off the account. A single insert contacts; and for the account, you change the field and run update acc.",
+        es: "Parte 1: insert de la cuenta, después la lista de contactos con AccountId = acc.Id y un solo insert, y al final cambias Rating y haces update. Parte 2: Database.insert(leads, false) devuelve un SaveResult por lead, en el mismo orden; isSuccess() te dice si entró y getErrors() por qué no.",
+        en: "Part 1: insert the account, then the list of contacts with AccountId = acc.Id and a single insert, and finally change Rating and update. Part 2: Database.insert(leads, false) returns one SaveResult per lead, in the same order; isSuccess() tells you whether it got in and getErrors() why not.",
       },
       {
-        es: "Te dejo el esquema: Account acc = new Account(...); insert acc; List<Contact> contacts = new List<Contact>{ new Contact(LastName = 'Ortega', AccountId = acc.Id), ... }; insert contacts; acc.Rating = 'Hot'; update acc;",
-        en: "Here is the outline: Account acc = new Account(...); insert acc; List<Contact> contacts = new List<Contact>{ new Contact(LastName = 'Ortega', AccountId = acc.Id), ... }; insert contacts; acc.Rating = 'Hot'; update acc;",
+        es: "Te dejo los moldes: insert acc; … new Contact(LastName = 'Ortega', AccountId = acc.Id) … insert contacts; acc.Rating = 'Hot'; update acc; y List<Database.SaveResult> results = Database.insert(leads, false); for (Integer i = 0; i < results.size(); i++) { if (results[i].isSuccess()) { … } }",
+        en: "Here are the templates: insert acc; … new Contact(LastName = 'Ortega', AccountId = acc.Id) … insert contacts; acc.Rating = 'Hot'; update acc; and List<Database.SaveResult> results = Database.insert(leads, false); for (Integer i = 0; i < results.size(); i++) { if (results[i].isSuccess()) { … } }",
       },
     ],
     solution: {
@@ -492,7 +708,31 @@ insert contacts;
 
 // 3. Marcar la cuenta como Hot
 acc.Rating = 'Hot';
-update acc;`,
+update acc;
+
+List<Lead> leads = new List<Lead>{
+    new Lead(LastName = 'Ruiz',  Company = 'Acme',    Email = 'ruiz@acme.com'),
+    new Lead(LastName = 'Kim',   Company = 'Globex',  Email = 'no-es-un-email'),
+    new Lead(LastName = 'Silva', Company = 'Initech', Email = 'silva@initech.com')
+};
+
+List<Database.SaveResult> results = Database.insert(leads, false);
+
+Integer saved = 0;
+List<String> errors = new List<String>();
+
+for (Integer i = 0; i < results.size(); i++) {
+    if (results[i].isSuccess()) {
+        saved++;
+    } else {
+        for (Database.Error err : results[i].getErrors()) {
+            errors.add(leads[i].LastName + ': ' + err.getMessage());
+        }
+    }
+}
+
+System.debug('Guardados: ' + saved);
+System.debug('Errores: ' + errors);`,
       en: `// 1. The account
 Account acc = new Account(Name = 'Nimbus Logistics', Industry = 'Transportation');
 insert acc;
@@ -506,21 +746,51 @@ insert contacts;
 
 // 3. Mark the account as Hot
 acc.Rating = 'Hot';
-update acc;`,
+update acc;
+
+List<Lead> leads = new List<Lead>{
+    new Lead(LastName = 'Ruiz',  Company = 'Acme',    Email = 'ruiz@acme.com'),
+    new Lead(LastName = 'Kim',   Company = 'Globex',  Email = 'not-an-email'),
+    new Lead(LastName = 'Silva', Company = 'Initech', Email = 'silva@initech.com')
+};
+
+List<Database.SaveResult> results = Database.insert(leads, false);
+
+Integer saved = 0;
+List<String> errors = new List<String>();
+
+for (Integer i = 0; i < results.size(); i++) {
+    if (results[i].isSuccess()) {
+        saved++;
+    } else {
+        for (Database.Error err : results[i].getErrors()) {
+            errors.add(leads[i].LastName + ': ' + err.getMessage());
+        }
+    }
+}
+
+System.debug('Saved: ' + saved);
+System.debug('Errors: ' + errors);`,
     },
     checks: [
       {
         id: "m04-l01-c1",
-        label: {
-          es: "Se crea e inserta la cuenta Nimbus Logistics",
-          en: "The Nimbus Logistics account is created and inserted",
-        },
+        label: { es: "Se crea e inserta la cuenta Nimbus Logistics", en: "The Nimbus Logistics account is created and inserted" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "Account\\s+acc\\s*=\\s*new\\s+Account\\([^;]*Name\\s*=\\s*'Nimbus Logistics'" },
-            { op: "match", pattern: "Industry\\s*=\\s*'Transportation'" },
-            { op: "match", pattern: "\\binsert\\s+acc\\s*;" },
+            {
+              op: "match",
+              pattern: "Account\\s+acc\\s*=\\s*new\\s+Account\\([^;]*Name\\s*=\\s*'Nimbus Logistics'",
+            },
+            {
+              op: "match",
+              pattern: "Industry\\s*=\\s*'Transportation'",
+            },
+            {
+              op: "match",
+              pattern: "\\binsert\\s+acc\\s*;",
+            },
           ],
         },
         onFail: {
@@ -534,16 +804,23 @@ update acc;`,
       },
       {
         id: "m04-l01-c2",
-        label: {
-          es: "Los dos contactos se vinculan con AccountId = acc.Id",
-          en: "Both contacts are linked with AccountId = acc.Id",
-        },
+        label: { es: "Los dos contactos se vinculan con AccountId = acc.Id", en: "Both contacts are linked with AccountId = acc.Id" },
         rule: {
           op: "all",
           of: [
-            { op: "count", pattern: "AccountId\\s*=\\s*acc\\.Id", min: 2 },
-            { op: "match", pattern: "LastName\\s*=\\s*'Ortega'" },
-            { op: "match", pattern: "LastName\\s*=\\s*'Lindqvist'" },
+            {
+              op: "count",
+              pattern: "AccountId\\s*=\\s*acc\\.Id",
+              min: 2,
+            },
+            {
+              op: "match",
+              pattern: "LastName\\s*=\\s*'Ortega'",
+            },
+            {
+              op: "match",
+              pattern: "LastName\\s*=\\s*'Lindqvist'",
+            },
           ],
         },
         onFail: {
@@ -557,22 +834,26 @@ update acc;`,
       },
       {
         id: "m04-l01-c3",
-        label: {
-          es: "Los contactos se insertan con una sola instrucción sobre la lista",
-          en: "The contacts are inserted with a single statement on the list",
-        },
+        label: { es: "Los contactos se insertan con una sola instrucción sobre la lista", en: "The contacts are inserted with a single statement on the list" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "List\\s*<\\s*Contact\\s*>\\s+contacts\\b" },
-            { op: "match", pattern: "\\binsert\\s+contacts\\s*;" },
-            { op: "count", pattern: "\\binsert\\b", max: 2 },
+            {
+              op: "match",
+              pattern: "List\\s*<\\s*Contact\\s*>\\s+contacts\\b",
+            },
+            {
+              op: "match",
+              pattern: "\\binsert\\s+contacts\\s*;",
+            },
+            {
+              op: "count",
+              pattern: "(?<!\\.)\\binsert\\b",
+              max: 2,
+            },
           ],
         },
-        onFail: {
-          es: "Mete los dos contactos en la lista contacts y haz un único insert contacts;",
-          en: "Put both contacts in the contacts list and do a single insert contacts;",
-        },
+        onFail: { es: "Mete los dos contactos en la lista contacts y haz un único insert contacts;", en: "Put both contacts in the contacts list and do a single insert contacts;" },
         otter: {
           es: "Los dos contactos van en una sola carga, no en dos: mételos en la lista contacts y haz un único insert contacts;",
           en: "Both contacts go in a single load, not two: put them in the contacts list and run one insert contacts;",
@@ -580,15 +861,18 @@ update acc;`,
       },
       {
         id: "m04-l01-c4",
-        label: {
-          es: "La cuenta se actualiza a Hot después de insertarla",
-          en: "The account is updated to Hot after inserting it",
-        },
+        label: { es: "La cuenta se actualiza a Hot después de insertarla", en: "The account is updated to Hot after inserting it" },
         rule: {
           op: "any",
           of: [
-            { op: "match", pattern: "insert\\s+acc\\s*;[\\s\\S]*acc\\.Rating\\s*=\\s*'Hot'\\s*;[\\s\\S]*\\bupdate\\s+acc\\s*;" },
-            { op: "match", pattern: "insert\\s+acc\\s*;[\\s\\S]*update\\s+new\\s+Account\\(\\s*Id\\s*=\\s*acc\\.Id\\s*,\\s*Rating\\s*=\\s*'Hot'\\s*\\)\\s*;" },
+            {
+              op: "match",
+              pattern: "insert\\s+acc\\s*;[\\s\\S]*acc\\.Rating\\s*=\\s*'Hot'\\s*;[\\s\\S]*\\bupdate\\s+acc\\s*;",
+            },
+            {
+              op: "match",
+              pattern: "insert\\s+acc\\s*;[\\s\\S]*update\\s+new\\s+Account\\(\\s*Id\\s*=\\s*acc\\.Id\\s*,\\s*Rating\\s*=\\s*'Hot'\\s*\\)\\s*;",
+            },
           ],
         },
         onFail: {
@@ -604,16 +888,143 @@ update acc;`,
           en: "Three DML statements in total, whether it were two contacts or two hundred.",
         },
       },
+      {
+        id: "m04-l02-c1",
+        label: { es: "Database.insert con allOrNone en false, guardado en results", en: "Database.insert with allOrNone false, stored in results" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "List\\s*<\\s*Database\\.SaveResult\\s*>\\s+results\\s*=\\s*Database\\.insert\\(\\s*leads\\s*,\\s*false\\s*\\)\\s*;",
+            },
+            {
+              op: "absent",
+              pattern: "^\\s*insert\\s+leads\\s*;",
+              flags: "im",
+            },
+          ],
+        },
+        onFail: {
+          es: "Sustituye insert leads; por List<Database.SaveResult> results = Database.insert(leads, false);",
+          en: "Replace insert leads; with List<Database.SaveResult> results = Database.insert(leads, false);",
+        },
+        otter: {
+          es: "Para guardar lo que se pueda, como Data Loader, sustituye insert leads; por List<Database.SaveResult> results = Database.insert(leads, false);",
+          en: "To save whatever can be saved, like Data Loader, replace insert leads; with List<Database.SaveResult> results = Database.insert(leads, false);",
+        },
+      },
+      {
+        id: "m04-l02-c2",
+        label: { es: "Un for con índice recorre los resultados", en: "An indexed for walks the results" },
+        rule: {
+          op: "match",
+          pattern: "for\\s*\\(\\s*Integer\\s+(\\w+)\\s*=\\s*0\\s*;\\s*\\1\\s*<\\s*results\\.size\\(\\s*\\)\\s*;",
+        },
+        onFail: {
+          es: "for (Integer i = 0; i < results.size(); i++). El índice enlaza results[i] con leads[i].",
+          en: "for (Integer i = 0; i < results.size(); i++) — the index links results[i] to leads[i].",
+        },
+        otter: {
+          es: "results viene en el mismo orden que leads, igual que el error.csv respeta el orden de tu archivo: for (Integer i = 0; i < results.size(); i++) enlaza results[i] con leads[i].",
+          en: "results comes in the same order as leads, just as error.csv keeps your file's order: for (Integer i = 0; i < results.size(); i++) links results[i] with leads[i].",
+        },
+      },
+      {
+        id: "m04-l02-c3",
+        label: { es: "Cuenta los guardados con isSuccess()", en: "Counts the saved ones with isSuccess()" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "Integer\\s+saved\\s*=\\s*0\\s*;",
+            },
+            {
+              op: "match",
+              pattern: "\\.isSuccess\\(\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "saved\\s*\\+\\+|saved\\s*\\+=\\s*1|saved\\s*=\\s*saved\\s*\\+\\s*1",
+            },
+          ],
+        },
+        onFail: { es: "Integer saved = 0; y dentro del if (results[i].isSuccess()) { saved++; }", en: "Integer saved = 0; and inside if (results[i].isSuccess()) { saved++; }" },
+        otter: {
+          es: "Contar los guardados es tu success.csv: Integer saved = 0; y dentro del if (results[i].isSuccess()) { saved++; }",
+          en: "Counting the saved ones is your success.csv: Integer saved = 0; and inside the if (results[i].isSuccess()) { saved++; }",
+        },
+      },
+      {
+        id: "m04-l02-c4",
+        label: { es: "Cada fallo añade apellido y mensaje a errors", en: "Each failure adds last name and message to errors" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "List\\s*<\\s*String\\s*>\\s+errors\\s*=\\s*new\\s+List\\s*<\\s*String\\s*>\\s*\\(\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "\\.getErrors\\(\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "errors\\.add\\([^;]*leads\\s*\\[\\s*\\w+\\s*\\]\\.LastName[^;]*getMessage\\(\\s*\\)[^;]*\\)\\s*;",
+            },
+          ],
+        },
+        onFail: {
+          es: "for (Database.Error err : results[i].getErrors()) { errors.add(leads[i].LastName + ': ' + err.getMessage()); }",
+          en: "for (Database.Error err : results[i].getErrors()) { errors.add(leads[i].LastName + ': ' + err.getMessage()); }",
+        },
+        otter: {
+          es: "Cada fallo es una fila de tu error.csv: for (Database.Error err : results[i].getErrors()) { errors.add(leads[i].LastName + ': ' + err.getMessage()); }",
+          en: "Each failure is a row of your error.csv: for (Database.Error err : results[i].getErrors()) { errors.add(leads[i].LastName + ': ' + err.getMessage()); }",
+        },
+      },
+      {
+        id: "m04-l02-c5",
+        label: { es: "Muestra saved y errors", en: "Shows saved and errors" },
+        rule: {
+          op: "all",
+          of: [
+            {
+              op: "match",
+              pattern: "System\\.debug\\([^;]*\\bsaved\\b[^;]*\\)",
+            },
+            {
+              op: "match",
+              pattern: "System\\.debug\\([^;]*\\berrors\\b[^;]*\\)",
+            },
+          ],
+        },
+        onFail: { es: "Termina con un System.debug de saved y otro de errors.", en: "Finish with one System.debug of saved and another of errors." },
+        otter: {
+          es: "Al final, el resumen para Marketing: un System.debug de saved y otro de errors.",
+          en: "At the end, the summary for Marketing: one System.debug of saved and another of errors.",
+        },
+        onPass: {
+          es: "Ruiz y Silva guardados, y el motivo del fallo de Kim listo para Marketing: tu propio error.csv.",
+          en: "Ruiz and Silva saved, and the reason for Kim's failure ready for Marketing: your own error.csv.",
+        },
+      },
     ],
     rubric: [
       {
         es: "¿Podrías haber puesto Rating = 'Hot' ya en el new Account y ahorrarte el update? ¿Cuándo tendría sentido hacerlo en dos pasos?",
         en: "Could you have set Rating = 'Hot' in the new Account and saved the update? When would two steps make sense?",
       },
+      {
+        es: "En lugar de un System.debug que nadie verá de noche, ¿dónde guardarías esos errores para que Marketing los encuentre por la mañana?",
+        en: "Instead of a System.debug nobody will see at night, where would you store those errors so Marketing finds them in the morning?",
+      },
     ],
     outro: {
-      es: "Ya escribes en la base de datos con insert, update, delete y upsert, y en el orden correcto. En la tarea 2, Marketing necesita cargar cada noche los leads del formulario sin perder los buenos por culpa de uno malo.",
-      en: "You can now write to the database with insert, update, delete and upsert, in the right order. In task 2, Marketing needs to load the form's leads every night without losing the good ones because of a bad one.",
+      es: "Ya escribes en la base de datos con insert, update, delete y upsert, y eliges entre todo o nada y guardar lo que se pueda, leyendo cada SaveResult como un error.csv. En la tarea 2 llega el cierre de trimestre: 180 oportunidades ganadas de golpe, y un código que no aguanta.",
+      en: "You now write to the database with insert, update, delete and upsert, and choose between all or nothing and saving what you can, reading each SaveResult like an error.csv. In task 2 the quarter close arrives: 180 won opportunities at once, and code that cannot take it.",
     },
     voice: "otter",
   },

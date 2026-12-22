@@ -3,30 +3,33 @@ import type { Lesson } from "@/lib/types";
 export const l09Practica: Lesson = {
   id: "m03-l09",
   slug: "practica-opcional",
-  n: 9,
+  n: 6,
   kind: "lesson",
   optional: true,
   minutes: 40,
   warmup: {
-    title: { es: "Antes de practicar, una rápida", en: "Before you practise, a quick one" },
-    prompt: { es: "En el checkpoint, ¿por qué el importe de cada cuenta salía de un agregado y no de una consulta por cuenta dentro del bucle?", en: "In the checkpoint, why did each account's amount come from an aggregate and not from one query per account inside the loop?" },
+    title: { es: "¿Te acuerdas? · Repaso de la lección 5", en: "Remember? · Review of lesson 5" },
+    prompt: {
+      es: "Un agente busca «Acme» y no sabe si es una cuenta, un contacto o una oportunidad. ¿Qué usas?",
+      en: "An agent searches for «Acme» and does not know whether it is an account, a contact or an opportunity. What do you use?",
+    },
     options: [
-      { es: "Por el límite de consultas de la transacción", en: "Because of the transaction's query limit" },
-      { es: "Porque los agregados son más exactos", en: "Because aggregates are more accurate" },
-      { es: "Porque SOQL no deja sumar de otra forma", en: "Because SOQL cannot add up any other way" },
+      { es: "SOQL", en: "SOQL" },
+      { es: "SOSL", en: "SOSL" },
+      { es: "Tres consultas SOQL, una por objeto", en: "Three SOQL queries, one per object" },
     ],
-    answer: 0,
-    explain: { es: "Una consulta por cuenta dentro del bucle es el Get Records dentro de un Loop: con 200 cuentas choca con el límite de 100 consultas.", en: "One query per account inside the loop is the Get Records inside a Loop: with 200 accounts it hits the 100-query limit." },
+    answer: 1,
+    explain: {
+      es: "SOSL: es la búsqueda global, varios objetos a la vez. SOQL es para cuando sabes el objeto, como cuando eliges el Report Type.",
+      en: "SOSL: it is global search, several objects at once. SOQL is for when you know the object, as when you pick the Report Type.",
+    },
   },
   title: { es: "Práctica: cinco encargos de Ventas", en: "Practice: five requests from Sales" },
   summary: {
     es: "Opcional. Cinco peticiones reales de un equipo de Sales Cloud, cada una resuelta con una herramienta distinta del módulo. No hay teoría nueva: solo decidir qué consulta responde a qué pregunta.",
     en: "Optional. Five real requests from a Sales Cloud team, each solved with a different tool from the module. No new theory: just deciding which query answers which question.",
   },
-  analogy: {
-    es: "La semana de un Admin: cinco informes que te piden por Slack",
-    en: "An Admin's week: five reports people ask you for on Slack",
-  },
+  analogy: { es: "La semana de un Admin: cinco informes que te piden por Slack", en: "An Admin's week: five reports people ask you for on Slack" },
   objectives: [
     {
       es: "Elegir entre SOQL simple, relación, subconsulta, agregado y SOSL a partir de una frase de negocio.",
@@ -37,7 +40,6 @@ export const l09Practica: Lesson = {
       en: "Apply what you learned to fields and values the module's examples never used.",
     },
   ],
-
   theory: [
     {
       type: "lead",
@@ -79,17 +81,26 @@ export const l09Practica: Lesson = {
       rows: [
         [
           { es: "1 · Jefa de SDRs", en: "1 · SDR lead" },
-          { es: "«Los Leads Hot de esta última semana que nadie ha contactado todavía, los más nuevos arriba».", en: "“This last week's Hot Leads nobody has contacted yet, newest on top.”" },
+          {
+            es: "«Los Leads Hot de esta última semana que nadie ha contactado todavía, los más nuevos arriba».",
+            en: "“This last week's Hot Leads nobody has contacted yet, newest on top.”",
+          },
           { es: "SOQL con fecha relativa", en: "SOQL with a relative date" },
         ],
         [
           { es: "2 · Director comercial", en: "2 · Sales director" },
-          { es: "«Lo que se cierra en los próximos 30 días, con la cuenta y el comercial de cada una, lo más urgente primero».", en: "“What closes in the next 30 days, with each one's account and rep, most urgent first.”" },
+          {
+            es: "«Lo que se cierra en los próximos 30 días, con la cuenta y el comercial de cada una, lo más urgente primero».",
+            en: "“What closes in the next 30 days, with each one's account and rep, most urgent first.”",
+          },
           { es: "Subir al padre con el punto", en: "Up to the parent with the dot" },
         ],
         [
           { es: "3 · Responsable de soporte", en: "3 · Support lead" },
-          { es: "«Las cuentas con algún caso abierto de prioridad alta, y de cada una SOLO esos casos».", en: "“Accounts with some open high-priority case, and for each ONLY those cases.”" },
+          {
+            es: "«Las cuentas con algún caso abierto de prioridad alta, y de cada una SOLO esos casos».",
+            en: "“Accounts with some open high-priority case, and for each ONLY those cases.”",
+          },
           { es: "Subconsulta + IN", en: "Subquery + IN" },
         ],
         [
@@ -99,7 +110,10 @@ export const l09Practica: Lesson = {
         ],
         [
           { es: "5 · Una agente al teléfono", en: "5 · An agent on the phone" },
-          { es: "«Me llama alguien de Northwind: búscame cuentas, contactos y casos abiertos que lo mencionen, donde sea».", en: "“Someone from Northwind is calling: find me accounts, contacts and open cases mentioning it, anywhere.”" },
+          {
+            es: "«Me llama alguien de Northwind: búscame cuentas, contactos y casos abiertos que lo mencionen, donde sea».",
+            en: "“Someone from Northwind is calling: find me accounts, contacts and open cases mentioning it, anywhere.”",
+          },
           { es: "SOSL", en: "SOSL" },
         ],
       ],
@@ -124,7 +138,6 @@ export const l09Practica: Lesson = {
       },
     },
   ],
-
   quiz: [
     {
       id: "m03-l09-q1",
@@ -144,39 +157,28 @@ export const l09Practica: Lesson = {
         es: "«Cuántos por cada…» es un informe resumido: COUNT con GROUP BY. Contarlas en un Map funciona, pero trae todas las filas para acabar con un número por comercial; el agregado hace ese trabajo en la base de datos.",
         en: "“How many per each…” is a summary report: COUNT with GROUP BY. Counting in a Map works, but brings every row just to end with one number per rep; the aggregate does that work in the database.",
       },
-      tags: ["interleaving"],
+      tags: [
+        "interleaving",
+      ],
     },
     {
       id: "m03-l09-q2",
       kind: "single",
-      prompt: {
-        es: "¿Qué oportunidades cumplen CloseDate = NEXT_N_DAYS:30?",
-        en: "Which opportunities meet CloseDate = NEXT_N_DAYS:30?",
-      },
+      prompt: { es: "¿Qué oportunidades cumplen CloseDate = NEXT_N_DAYS:30?", en: "Which opportunities meet CloseDate = NEXT_N_DAYS:30?" },
       options: [
-        {
-          es: "Las que se cierran en los próximos 30 días: un rango entero hacia delante.",
-          en: "Those closing in the next 30 days: a whole range going forward.",
-        },
-        {
-          es: "Las que se cerraron en los últimos 30 días.",
-          en: "Those that closed in the last 30 days.",
-        },
-        {
-          es: "Solo las que se cierran exactamente el día 30 a partir de hoy.",
-          en: "Only those closing exactly on day 30 from today.",
-        },
-        {
-          es: "Las que se cierran este mes natural.",
-          en: "Those closing this calendar month.",
-        },
+        { es: "Las que se cierran en los próximos 30 días: un rango entero hacia delante.", en: "Those closing in the next 30 days: a whole range going forward." },
+        { es: "Las que se cerraron en los últimos 30 días.", en: "Those that closed in the last 30 days." },
+        { es: "Solo las que se cierran exactamente el día 30 a partir de hoy.", en: "Only those closing exactly on day 30 from today." },
+        { es: "Las que se cierran este mes natural.", en: "Those closing this calendar month." },
       ],
       answer: 0,
       explain: {
         es: "NEXT_N_DAYS:n es un rango que cubre los n días siguientes, como el filtro «próximos 30 días» de un informe; LAST_N_DAYS:n es el mismo rango hacia atrás. Ojo con el borde: si el día de HOY entra o no en el rango depende del literal. Cuando ese día importe (un cierre que vence hoy), no lo supongas: compruébalo en el Query Editor con un registro que cierre hoy.",
         en: "NEXT_N_DAYS:n is a range covering the next n days, like a report's “next 30 days” filter; LAST_N_DAYS:n is the same range going backwards. Mind the edge: whether TODAY falls inside the range depends on the literal. When that day matters — a close due today — do not assume: check it in the Query Editor with a record closing today.",
       },
-      tags: ["recall"],
+      tags: [
+        "recall",
+      ],
     },
     {
       id: "m03-l09-q3",
@@ -196,7 +198,9 @@ export const l09Practica: Lesson = {
         es: "Cuando no sabes en qué objeto ni en qué campo está, es la búsqueda global: SOSL. Tres SOQL funcionarían pero gastan tres consultas y solo miran los campos que nombres; la subconsulta solo encontraría hijos de cuentas que ya coinciden.",
         en: "When you do not know which object or which field it is in, that is the global search: SOSL. Three SOQL queries would work but burn three queries and only look at the fields you name; the subquery would only find children of accounts that already match.",
       },
-      tags: ["interleaving"],
+      tags: [
+        "interleaving",
+      ],
     },
     {
       id: "m03-l09-q4",
@@ -206,33 +210,22 @@ export const l09Practica: Lesson = {
         en: "For request 3, someone writes only the cases subquery with Priority = 'High' and IsClosed = false, with no IN. What does support receive?",
       },
       options: [
-        {
-          es: "Todas las cuentas, y la mayoría con la lista de casos vacía.",
-          en: "Every account, most with an empty cases list.",
-        },
-        {
-          es: "Solo las cuentas con casos urgentes: la subconsulta ya filtra.",
-          en: "Only accounts with urgent cases: the subquery already filters.",
-        },
-        {
-          es: "Un error: sin IN la subconsulta no compila.",
-          en: "An error: without IN the subquery does not compile.",
-        },
-        {
-          es: "Solo los casos, sin las cuentas.",
-          en: "Only the cases, without the accounts.",
-        },
+        { es: "Todas las cuentas, y la mayoría con la lista de casos vacía.", en: "Every account, most with an empty cases list." },
+        { es: "Solo las cuentas con casos urgentes: la subconsulta ya filtra.", en: "Only accounts with urgent cases: the subquery already filters." },
+        { es: "Un error: sin IN la subconsulta no compila.", en: "An error: without IN the subquery does not compile." },
+        { es: "Solo los casos, sin las cuentas.", en: "Only the cases, without the accounts." },
       ],
       answer: 0,
       explain: {
         es: "El WHERE de dentro elige qué casos viajan, nunca qué cuentas entran. Sin el IN en el WHERE de fuera, soporte recibe la org entera con listas vacías.",
         en: "The inner WHERE picks which cases travel, never which accounts get in. Without the IN in the outer WHERE, support gets the whole org with empty lists.",
       },
-      tags: ["spaced"],
+      tags: [
+        "spaced",
+      ],
       from: { es: "Repaso · M3 Subconsultas", en: "Review · M3 Subqueries" },
     },
   ],
-
   exercise: {
     prompt: {
       es: "Los cinco encargos de la tabla, en un solo archivo. Cada uno es una consulta, y cada uno se corrige por separado: puedes ir resolviéndolos de uno en uno y pulsar Validar para ver cuáles llevas.",
@@ -259,10 +252,7 @@ export const l09Practica: Lesson = {
         es: "found (List<List<SObject>>): SOSL que busca northwind en todos los campos y devuelve Account, Contact y los Case abiertos. Después, openCases: la lista de casos sacada de found.",
         en: "found (List<List<SObject>>): SOSL searching northwind in all fields, returning Account, Contact and open Case records. Then openCases: the list of cases taken out of found.",
       },
-      {
-        es: "Cinco consultas en total, ni una más.",
-        en: "Five queries in total, not one more.",
-      },
+      { es: "Cinco consultas en total, ni una más.", en: "Five queries in total, not one more." },
     ],
     starter: {
       es: `// Práctica opcional · cinco encargos de Ventas
@@ -415,11 +405,26 @@ List<Case> openCases = (List<Case>) found[2];`,
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "List\\s*<\\s*Lead\\s*>\\s+hotLeads\\s*=\\s*\\[[^\\]]*FROM\\s+Lead\\b" },
-            { op: "match", pattern: "Rating\\s*=\\s*'Hot'" },
-            { op: "match", pattern: "Status\\s*=\\s*'Open - Not Contacted'" },
-            { op: "match", pattern: "CreatedDate\\s*=\\s*LAST_N_DAYS\\s*:\\s*7\\b" },
-            { op: "match", pattern: "ORDER\\s+BY\\s+CreatedDate\\s+DESC" },
+            {
+              op: "match",
+              pattern: "List\\s*<\\s*Lead\\s*>\\s+hotLeads\\s*=\\s*\\[[^\\]]*FROM\\s+Lead\\b",
+            },
+            {
+              op: "match",
+              pattern: "Rating\\s*=\\s*'Hot'",
+            },
+            {
+              op: "match",
+              pattern: "Status\\s*=\\s*'Open - Not Contacted'",
+            },
+            {
+              op: "match",
+              pattern: "CreatedDate\\s*=\\s*LAST_N_DAYS\\s*:\\s*7\\b",
+            },
+            {
+              op: "match",
+              pattern: "ORDER\\s+BY\\s+CreatedDate\\s+DESC",
+            },
           ],
         },
         onFail: {
@@ -437,11 +442,26 @@ List<Case> openCases = (List<Case>) found[2];`,
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "List\\s*<\\s*Opportunity\\s*>\\s+closingSoon\\s*=\\s*\\[" },
-            { op: "match", pattern: "Account\\s*\\.\\s*Name" },
-            { op: "match", pattern: "Owner\\s*\\.\\s*Name" },
-            { op: "match", pattern: "CloseDate\\s*=\\s*NEXT_N_DAYS\\s*:\\s*30\\b" },
-            { op: "match", pattern: "ORDER\\s+BY\\s+CloseDate(\\s+ASC)?\\s*\\]" },
+            {
+              op: "match",
+              pattern: "List\\s*<\\s*Opportunity\\s*>\\s+closingSoon\\s*=\\s*\\[",
+            },
+            {
+              op: "match",
+              pattern: "Account\\s*\\.\\s*Name",
+            },
+            {
+              op: "match",
+              pattern: "Owner\\s*\\.\\s*Name",
+            },
+            {
+              op: "match",
+              pattern: "CloseDate\\s*=\\s*NEXT_N_DAYS\\s*:\\s*30\\b",
+            },
+            {
+              op: "match",
+              pattern: "ORDER\\s+BY\\s+CloseDate(\\s+ASC)?\\s*\\]",
+            },
           ],
         },
         onFail: {
@@ -459,16 +479,17 @@ List<Case> openCases = (List<Case>) found[2];`,
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "List\\s*<\\s*Account\\s*>\\s+urgentSupport\\s*=\\s*\\[" },
             {
               op: "match",
-              pattern:
-                "\\(\\s*SELECT[^()]*FROM\\s+Cases\\b[^()]*(IsClosed\\s*=\\s*false[^()]*Priority\\s*=\\s*'High'|Priority\\s*=\\s*'High'[^()]*IsClosed\\s*=\\s*false)[^()]*\\)",
+              pattern: "List\\s*<\\s*Account\\s*>\\s+urgentSupport\\s*=\\s*\\[",
             },
             {
               op: "match",
-              pattern:
-                "\\bId\\s+IN\\s*\\(\\s*SELECT\\s+AccountId\\s+FROM\\s+Case\\s+WHERE[^()]*(IsClosed\\s*=\\s*false[^()]*Priority\\s*=\\s*'High'|Priority\\s*=\\s*'High'[^()]*IsClosed\\s*=\\s*false)[^()]*\\)",
+              pattern: "\\(\\s*SELECT[^()]*FROM\\s+Cases\\b[^()]*(IsClosed\\s*=\\s*false[^()]*Priority\\s*=\\s*'High'|Priority\\s*=\\s*'High'[^()]*IsClosed\\s*=\\s*false)[^()]*\\)",
+            },
+            {
+              op: "match",
+              pattern: "\\bId\\s+IN\\s*\\(\\s*SELECT\\s+AccountId\\s+FROM\\s+Case\\s+WHERE[^()]*(IsClosed\\s*=\\s*false[^()]*Priority\\s*=\\s*'High'|Priority\\s*=\\s*'High'[^()]*IsClosed\\s*=\\s*false)[^()]*\\)",
             },
           ],
         },
@@ -487,11 +508,26 @@ List<Case> openCases = (List<Case>) found[2];`,
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "List\\s*<\\s*AggregateResult\\s*>\\s+wonBySource\\s*=\\s*\\[" },
-            { op: "match", pattern: "SUM\\s*\\(\\s*Amount\\s*\\)" },
-            { op: "match", pattern: "StageName\\s*=\\s*'Closed Won'" },
-            { op: "match", pattern: "GROUP\\s+BY\\s+LeadSource\\b" },
-            { op: "match", pattern: "ORDER\\s+BY\\s+SUM\\s*\\(\\s*Amount\\s*\\)\\s+DESC" },
+            {
+              op: "match",
+              pattern: "List\\s*<\\s*AggregateResult\\s*>\\s+wonBySource\\s*=\\s*\\[",
+            },
+            {
+              op: "match",
+              pattern: "SUM\\s*\\(\\s*Amount\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "StageName\\s*=\\s*'Closed Won'",
+            },
+            {
+              op: "match",
+              pattern: "GROUP\\s+BY\\s+LeadSource\\b",
+            },
+            {
+              op: "match",
+              pattern: "ORDER\\s+BY\\s+SUM\\s*\\(\\s*Amount\\s*\\)\\s+DESC",
+            },
           ],
         },
         onFail: {
@@ -509,10 +545,22 @@ List<Case> openCases = (List<Case>) found[2];`,
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "List\\s*<\\s*List\\s*<\\s*SObject\\s*>\\s*>\\s+found\\s*=\\s*\\[\\s*FIND\\b" },
-            { op: "match", pattern: "FIND\\s*'northwind\\*?'" },
-            { op: "match", pattern: "RETURNING[^\\]]*\\bCase\\s*\\([^)]*WHERE\\s+IsClosed\\s*=\\s*false" },
-            { op: "match", pattern: "List\\s*<\\s*Case\\s*>\\s+openCases\\s*=\\s*\\(\\s*List\\s*<\\s*Case\\s*>\\s*\\)\\s*found\\s*\\[\\s*2\\s*\\]" },
+            {
+              op: "match",
+              pattern: "List\\s*<\\s*List\\s*<\\s*SObject\\s*>\\s*>\\s+found\\s*=\\s*\\[\\s*FIND\\b",
+            },
+            {
+              op: "match",
+              pattern: "FIND\\s*'northwind\\*?'",
+            },
+            {
+              op: "match",
+              pattern: "RETURNING[^\\]]*\\bCase\\s*\\([^)]*WHERE\\s+IsClosed\\s*=\\s*false",
+            },
+            {
+              op: "match",
+              pattern: "List\\s*<\\s*Case\\s*>\\s+openCases\\s*=\\s*\\(\\s*List\\s*<\\s*Case\\s*>\\s*\\)\\s*found\\s*\\[\\s*2\\s*\\]",
+            },
           ],
         },
         onFail: {
@@ -527,7 +575,12 @@ List<Case> openCases = (List<Case>) found[2];`,
       {
         id: "l09-c6",
         label: { es: "Cinco consultas en total", en: "Five queries in total" },
-        rule: { op: "count", pattern: "\\[\\s*(SELECT|FIND)\\b", min: 5, max: 5 },
+        rule: {
+          op: "count",
+          pattern: "\\[\\s*(SELECT|FIND)\\b",
+          min: 5,
+          max: 5,
+        },
         onFail: {
           es: "Un encargo, una consulta. Si hay más de cinco, alguna sobra (o está repetida, o hay una dentro de un bucle); si hay menos, falta un encargo.",
           en: "One request, one query. More than five means one is spare — repeated, or inside a loop; fewer means a request is missing.",

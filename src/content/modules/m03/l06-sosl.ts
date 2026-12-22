@@ -3,53 +3,53 @@ import type { Lesson } from "@/lib/types";
 export const l06Sosl: Lesson = {
   id: "m03-l06",
   slug: "sosl",
-  n: 7,
+  n: 5,
   kind: "lesson",
+  optional: true,
   minutes: 20,
   warmup: {
-    title: { es: "¿Te acuerdas? · Repaso de la lección 6", en: "Remember? · Review of lesson 6" },
-    prompt: { es: "Quieres quedarte solo con las etapas cuyo total supere 100.000. ¿Qué cláusula usas?", en: "You want to keep only the stages whose total is over 100,000. Which clause do you use?" },
+    title: { es: "Antes de practicar, una rápida", en: "Before you practise, a quick one" },
+    prompt: {
+      es: "En el checkpoint, ¿por qué el importe de cada cuenta salía de un agregado y no de una consulta por cuenta dentro del bucle?",
+      en: "In the checkpoint, why did each account's amount come from an aggregate and not from one query per account inside the loop?",
+    },
     options: [
-      { es: "HAVING", en: "HAVING" },
-      { es: "WHERE", en: "WHERE" },
-      { es: "LIMIT", en: "LIMIT" },
+      { es: "Por el límite de consultas de la transacción", en: "Because of the transaction's query limit" },
+      { es: "Porque los agregados son más exactos", en: "Because aggregates are more accurate" },
+      { es: "Porque SOQL no deja sumar de otra forma", en: "Because SOQL cannot add up any other way" },
     ],
     answer: 0,
-    explain: { es: "HAVING filtra grupos ya sumados; WHERE filtra filas antes de agrupar.", en: "HAVING filters groups that are already summed; WHERE filters rows before grouping." },
+    explain: {
+      es: "Una consulta por cuenta dentro del bucle es el Get Records dentro de un Loop: con 200 cuentas choca con el límite de 100 consultas.",
+      en: "One query per account inside the loop is the Get Records inside a Loop: with 200 accounts it hits the 100-query limit.",
+    },
   },
-  title: {
-    es: "SOSL: búsqueda en varios objetos",
-    en: "SOSL: searching across objects",
-  },
+  title: { es: "SOSL: búsqueda en varios objetos", en: "SOSL: searching across objects" },
   summary: {
     es: "Cuando sabes qué texto buscas pero no en qué objeto ni en qué campo está: una búsqueda, varios objetos, una lista por cada uno.",
     en: "When you know what text you are looking for but not which object or field holds it: one search, several objects, one list for each.",
   },
-  analogy: {
-    es: "La barra de búsqueda global de la parte de arriba de Salesforce",
-    en: "The global search bar at the top of Salesforce",
-  },
+  analogy: { es: "La barra de búsqueda global de la parte de arriba de Salesforce", en: "The global search bar at the top of Salesforce" },
   objectives: [
-    {
-      es: "Escribir una búsqueda SOSL con FIND, IN y RETURNING.",
-      en: "Write a SOSL search with FIND, IN and RETURNING.",
-    },
-    {
-      es: "Leer el resultado List<List<SObject>> y convertir cada lista a su tipo.",
-      en: "Read the List<List<SObject>> result and convert each list to its type.",
-    },
-    {
-      es: "Elegir entre SOQL y SOSL según la pregunta de negocio.",
-      en: "Choose between SOQL and SOSL based on the business question.",
-    },
+    { es: "Escribir una búsqueda SOSL con FIND, IN y RETURNING.", en: "Write a SOSL search with FIND, IN and RETURNING." },
+    { es: "Leer el resultado List<List<SObject>> y convertir cada lista a su tipo.", en: "Read the List<List<SObject>> result and convert each list to its type." },
+    { es: "Elegir entre SOQL y SOSL según la pregunta de negocio.", en: "Choose between SOQL and SOSL based on the business question." },
   ],
-
   theory: [
     {
       type: "lead",
       text: {
         es: "Un agente de soporte recibe una llamada: «Soy de Acme, os escribí la semana pasada». ¿Acme es una cuenta, un contacto con ese correo, una oportunidad con ese nombre? SOQL necesita que le digas el objeto y el campo. SOSL no: le das el texto y te dice dónde aparece.",
         en: "A support agent takes a call: “I am from Acme, I wrote to you last week”. Is Acme an account, a contact with that email, an opportunity with that name? SOQL needs you to tell it the object and the field. SOSL does not: you give it the text and it tells you where it appears.",
+      },
+    },
+    {
+      type: "callout",
+      variant: "tip",
+      title: { es: "Lección opcional, pero entra en el examen", en: "Optional lesson, but it is on the exam" },
+      text: {
+        es: "No cuenta para completar el módulo: el checkpoint ya lo has entregado. Pero SOSL forma parte del temario de Platform Developer I, así que si vas a por la certificación, no te la saltes.",
+        en: "It does not count towards completing the module: you have already delivered the checkpoint. But SOSL is part of the Platform Developer I syllabus, so if you are going for the certification, do not skip it.",
       },
     },
     {
@@ -111,8 +111,8 @@ List<Opportunity> opps     = (List<Opportunity>) results[2];`,
           en: "RETURNING: the objects you care about and, in brackets, the fields of each. Each object takes its own WHERE, ORDER BY and LIMIT, as in SOQL.",
         },
         {
-          es: "El texto también puede venir de una variable: FIND :term. Enlazado con dos puntos, igual que en la lección 4.",
-          en: "The text can also come from a variable: FIND :term. Bound with a colon, just like in lesson 4.",
+          es: "El texto también puede venir de una variable: FIND :term. Enlazado con dos puntos, igual que en la lección 3.",
+          en: "The text can also come from a variable: FIND :term. Bound with a colon, just like in lesson 3.",
         },
       ],
     },
@@ -123,8 +123,8 @@ List<Opportunity> opps     = (List<Opportunity>) results[2];`,
     {
       type: "p",
       text: {
-        es: "SOSL devuelve List<List<SObject>>: una lista exterior con una lista interior por cada objeto del RETURNING, en el mismo orden en que los escribiste. La primera, results[0], son las cuentas; results[1], los contactos. Cada lista interior llega como SObject genérico, así que haces un casting a su tipo real para poder leer sus campos cómodamente. Es la misma idea que el AggregateResult de la lección anterior: el resultado llega con un tipo general y tú le dices qué es.",
-        en: "SOSL returns List<List<SObject>>: an outer list with one inner list per RETURNING object, in the same order you wrote them. The first, results[0], is the accounts; results[1], the contacts. Each inner list arrives as a generic SObject, so you cast it to its real type to read its fields comfortably. It is the same idea as the previous lesson's AggregateResult: the result arrives with a general type and you tell it what it is.",
+        es: "SOSL devuelve List<List<SObject>>: una lista exterior con una lista interior por cada objeto del RETURNING, en el mismo orden en que los escribiste. La primera, results[0], son las cuentas; results[1], los contactos. Cada lista interior llega como SObject genérico, así que haces un casting a su tipo real para poder leer sus campos cómodamente. Es la misma idea que el AggregateResult de la lección 3: el resultado llega con un tipo general y tú le dices qué es.",
+        en: "SOSL returns List<List<SObject>>: an outer list with one inner list per RETURNING object, in the same order you wrote them. The first, results[0], is the accounts; results[1], the contacts. Each inner list arrives as a generic SObject, so you cast it to its real type to read its fields comfortably. It is the same idea as lesson 3's AggregateResult: the result arrives with a general type and you tell it what it is.",
       },
     },
     {
@@ -202,15 +202,11 @@ List<Opportunity> opps     = (List<Opportunity>) results[2];`,
       },
     },
   ],
-
   quiz: [
     {
       id: "m03-l06-q1",
       kind: "single",
-      prompt: {
-        es: "¿Qué tipo devuelve una búsqueda SOSL?",
-        en: "What type does a SOSL search return?",
-      },
+      prompt: { es: "¿Qué tipo devuelve una búsqueda SOSL?", en: "What type does a SOSL search return?" },
       options: [
         { es: "List<List<SObject>>", en: "List<List<SObject>>" },
         { es: "List<SObject>", en: "List<SObject>" },
@@ -218,19 +214,15 @@ List<Opportunity> opps     = (List<Opportunity>) results[2];`,
         { es: "List<AggregateResult>", en: "List<AggregateResult>" },
       ],
       answer: 0,
-      explain: {
-        es: "Una lista por cada objeto del RETURNING, todas dentro de una lista exterior.",
-        en: "One list per RETURNING object, all inside an outer list.",
-      },
-      tags: ["recall"],
+      explain: { es: "Una lista por cada objeto del RETURNING, todas dentro de una lista exterior.", en: "One list per RETURNING object, all inside an outer list." },
+      tags: [
+        "recall",
+      ],
     },
     {
       id: "m03-l06-q2",
       kind: "single",
-      prompt: {
-        es: "Con este RETURNING, ¿cómo obtienes la lista de leads?",
-        en: "With this RETURNING, how do you get the list of leads?",
-      },
+      prompt: { es: "Con este RETURNING, ¿cómo obtienes la lista de leads?", en: "With this RETURNING, how do you get the list of leads?" },
       code: {
         es: `List<List<SObject>> r = [FIND 'Kim' IN NAME FIELDS
                          RETURNING Contact(Id, Name), Lead(Id, Name)];`,
@@ -247,7 +239,10 @@ List<Opportunity> opps     = (List<Opportunity>) results[2];`,
         es: "El orden es el del RETURNING y los índices empiezan en 0: Contact es r[0], Lead es r[1].",
         en: "The order is the RETURNING's and indexes start at 0: Contact is r[0], Lead is r[1].",
       },
-      tags: ["predict-output", "spaced"],
+      tags: [
+        "predict-output",
+        "spaced",
+      ],
       from: { es: "Repaso · M1 L8", en: "Review · M1 L8" },
     },
     {
@@ -258,14 +253,8 @@ List<Opportunity> opps     = (List<Opportunity>) results[2];`,
         en: "A customer calls and only gives their email address. You do not know if they are a contact or a lead. Which is the BEST option?",
       },
       options: [
-        {
-          es: "FIND :email IN EMAIL FIELDS RETURNING Contact(Id, Name), Lead(Id, Name)",
-          en: "FIND :email IN EMAIL FIELDS RETURNING Contact(Id, Name), Lead(Id, Name)",
-        },
-        {
-          es: "Dos consultas SOQL, una a Contact y otra a Lead, filtrando por Email",
-          en: "Two SOQL queries, one on Contact and one on Lead, filtering by Email",
-        },
+        { es: "FIND :email IN EMAIL FIELDS RETURNING Contact(Id, Name), Lead(Id, Name)", en: "FIND :email IN EMAIL FIELDS RETURNING Contact(Id, Name), Lead(Id, Name)" },
+        { es: "Dos consultas SOQL, una a Contact y otra a Lead, filtrando por Email", en: "Two SOQL queries, one on Contact and one on Lead, filtering by Email" },
         {
           es: "FIND :email IN ALL FIELDS RETURNING Account, Contact, Lead, Opportunity, Case",
           en: "FIND :email IN ALL FIELDS RETURNING Account, Contact, Lead, Opportunity, Case",
@@ -276,22 +265,18 @@ List<Opportunity> opps     = (List<Opportunity>) results[2];`,
         es: "Una sola búsqueda, limitada a campos de email y a los dos objetos donde puede estar. La segunda también funciona, pero gasta dos consultas. La tercera busca de más y trae ruido.",
         en: "A single search, limited to email fields and to the two objects where it can be. The second works too, but spends two queries. The third searches too broadly and brings noise.",
       },
-      tags: ["interleaving"],
+      tags: [
+        "interleaving",
+      ],
     },
     {
       id: "m03-l06-q4",
       kind: "multi",
-      prompt: {
-        es: "¿Para qué preguntas es SOQL la herramienta adecuada, y no SOSL?",
-        en: "For which questions is SOQL the right tool, not SOSL?",
-      },
+      prompt: { es: "¿Para qué preguntas es SOQL la herramienta adecuada, y no SOSL?", en: "For which questions is SOQL the right tool, not SOSL?" },
       options: [
         { es: "El importe total por etapa.", en: "The total amount per stage." },
         { es: "Los contactos de una cuenta concreta.", en: "The contacts of a specific account." },
-        {
-          es: "Cualquier registro que mencione «Globex» en cualquier campo.",
-          en: "Any record mentioning “Globex” in any field.",
-        },
+        { es: "Cualquier registro que mencione «Globex» en cualquier campo.", en: "Any record mentioning “Globex” in any field." },
         { es: "Las cuentas sin ningún caso.", en: "The accounts without any case." },
       ],
       answers: [0, 1, 3],
@@ -299,7 +284,9 @@ List<Opportunity> opps     = (List<Opportunity>) results[2];`,
         es: "Agregados, relaciones y filtros cruzados son terreno de SOQL. SOSL brilla cuando sabes el texto pero no dónde está.",
         en: "Aggregates, relationships and cross filters are SOQL territory. SOSL shines when you know the text but not where it is.",
       },
-      tags: ["interleaving"],
+      tags: [
+        "interleaving",
+      ],
     },
     {
       id: "m03-l06-q5",
@@ -309,10 +296,7 @@ List<Opportunity> opps     = (List<Opportunity>) results[2];`,
         en: "You create a contact “Zoe Nakamura” and, on the next line, search for it with SOSL. It does not show up. Why is that possible?",
       },
       options: [
-        {
-          es: "SOSL busca en el índice de búsqueda, que puede ir unos momentos por detrás.",
-          en: "SOSL searches the search index, which can run a moment behind.",
-        },
+        { es: "SOSL busca en el índice de búsqueda, que puede ir unos momentos por detrás.", en: "SOSL searches the search index, which can run a moment behind." },
         { es: "SOSL no encuentra contactos.", en: "SOSL does not find contacts." },
         { es: "Hay que buscar en mayúsculas.", en: "You have to search in capitals." },
       ],
@@ -321,29 +305,31 @@ List<Opportunity> opps     = (List<Opportunity>) results[2];`,
         es: "Por eso, si acabas de crear o cambiar el dato y sabes dónde está, SOQL es más fiable.",
         en: "That is why, if you just created or changed the data and you know where it is, SOQL is more reliable.",
       },
-      tags: ["predict-output"],
+      tags: [
+        "predict-output",
+      ],
     },
     {
       id: "m03-l06-q6",
       kind: "text",
-      prompt: {
-        es: "¿Qué palabra de SOSL indica los objetos y campos que quieres de vuelta?",
-        en: "Which SOSL keyword lists the objects and fields you want back?",
-      },
-      accept: ["^\\s*RETURNING\\s*$"],
+      prompt: { es: "¿Qué palabra de SOSL indica los objetos y campos que quieres de vuelta?", en: "Which SOSL keyword lists the objects and fields you want back?" },
+      accept: [
+        "^\\s*RETURNING\\s*$",
+      ],
       placeholder: { es: "palabra clave", en: "keyword" },
       explain: {
         es: "RETURNING. FIND dice qué buscar; IN, dónde mirar; RETURNING, qué traer.",
         en: "RETURNING. FIND says what to look for; IN, where to look; RETURNING, what to bring back.",
       },
-      tags: ["recall"],
+      tags: [
+        "recall",
+      ],
     },
   ],
-
   exercise: {
     prompt: {
-      es: "TAREA 7 DE 8 · Mientras dura la revisión siguen llamando clientes, y el agente no sabe en qué objeto buscar. El equipo de Servicio quiere un buscador rápido para la consola: el agente escribe un término y ve de golpe las cuentas, los contactos y las oportunidades abiertas que lo contienen.",
-      en: "TASK 7 OF 8 · While the review goes on customers keep calling, and the agent does not know which object to search. The Service team wants a quick search for the console: the agent types a term and sees at once the accounts, contacts and open opportunities that contain it.",
+      es: "TAREA EXTRA · Mientras dura la revisión siguen llamando clientes, y el agente no sabe en qué objeto buscar. El equipo de Servicio quiere un buscador rápido para la consola: el agente escribe un término y ve de golpe las cuentas, los contactos y las oportunidades abiertas que lo contienen.",
+      en: "EXTRA TASK · While the review goes on customers keep calling, and the agent does not know which object to search. The Service team wants a quick search for the console: the agent types a term and sees at once the accounts, contacts and open opportunities that contain it.",
     },
     brief: [
       {
@@ -358,20 +344,17 @@ List<Opportunity> opps     = (List<Opportunity>) results[2];`,
         es: "Guarda el resultado en results y pasa cada lista a su tipo: accounts, contacts y opps.",
         en: "Store the result in results and turn each list into its type: accounts, contacts and opps.",
       },
-      {
-        es: "Muestra cuántos resultados hay de cada objeto.",
-        en: "Show how many results there are for each object.",
-      },
+      { es: "Muestra cuántos resultados hay de cada objeto.", en: "Show how many results there are for each object." },
     ],
     starter: {
       es: `// CASO: la revisión trimestral de cartera del equipo de cuentas
-// Tarea 7 de 8: un buscador en varios objetos a la vez.
+// Tarea extra: un buscador en varios objetos a la vez.
 
 String term = 'Acme*';   // lo escribe el agente
 
 `,
       en: `// CASE: the account team's quarterly portfolio review
-// Task 7 of 8: one search across several objects at once.
+// Extra task: one search across several objects at once.
 
 String term = 'Acme*';   // typed by the agent
 
@@ -438,10 +421,7 @@ System.debug('Open opportunities: ' + opps.size());`,
           op: "match",
           pattern: "List\\s*<\\s*List\\s*<\\s*SObject\\s*>\\s*>\\s+results\\s*=\\s*\\[\\s*FIND\\s*:\\s*term\\s+IN\\s+ALL\\s+FIELDS\\b",
         },
-        onFail: {
-          es: "List<List<SObject>> results = [FIND :term IN ALL FIELDS RETURNING ...];",
-          en: "List<List<SObject>> results = [FIND :term IN ALL FIELDS RETURNING ...];",
-        },
+        onFail: { es: "List<List<SObject>> results = [FIND :term IN ALL FIELDS RETURNING ...];", en: "List<List<SObject>> results = [FIND :term IN ALL FIELDS RETURNING ...];" },
         otter: {
           es: "Es tu barra de búsqueda global en código: List<List<SObject>> results = [FIND :term IN ALL FIELDS RETURNING ...];, con una lista por cada objeto.",
           en: "It is your global search bar in code: List<List<SObject>> results = [FIND :term IN ALL FIELDS RETURNING ...];, with one list per object.",
@@ -449,10 +429,7 @@ System.debug('Open opportunities: ' + opps.size());`,
       },
       {
         id: "m03-l06-c2",
-        label: {
-          es: "RETURNING en el orden Account, Contact, Opportunity con sus campos",
-          en: "RETURNING in the order Account, Contact, Opportunity with their fields",
-        },
+        label: { es: "RETURNING en el orden Account, Contact, Opportunity con sus campos", en: "RETURNING in the order Account, Contact, Opportunity with their fields" },
         rule: {
           op: "match",
           pattern: "RETURNING\\s+Account\\s*\\([^)]*\\bName\\b[^)]*\\)\\s*,\\s*Contact\\s*\\([^)]*\\bEmail\\b[^)]*\\)\\s*,\\s*Opportunity\\s*\\([^)]*\\bStageName\\b",
@@ -468,11 +445,11 @@ System.debug('Open opportunities: ' + opps.size());`,
       },
       {
         id: "m03-l06-c3",
-        label: {
-          es: "De Opportunity solo trae las abiertas",
-          en: "Only open opportunities are returned",
+        label: { es: "De Opportunity solo trae las abiertas", en: "Only open opportunities are returned" },
+        rule: {
+          op: "match",
+          pattern: "Opportunity\\s*\\([^)]*WHERE\\s+IsClosed\\s*=\\s*false[^)]*\\)",
         },
-        rule: { op: "match", pattern: "Opportunity\\s*\\([^)]*WHERE\\s+IsClosed\\s*=\\s*false[^)]*\\)" },
         onFail: {
           es: "El filtro va dentro de los paréntesis de Opportunity: Opportunity(Id, Name, StageName WHERE IsClosed = false).",
           en: "The filter goes inside Opportunity's brackets: Opportunity(Id, Name, StageName WHERE IsClosed = false).",
@@ -484,16 +461,22 @@ System.debug('Open opportunities: ' + opps.size());`,
       },
       {
         id: "m03-l06-c4",
-        label: {
-          es: "Cada lista se convierte a su tipo con el índice correcto",
-          en: "Each list is cast to its type with the right index",
-        },
+        label: { es: "Cada lista se convierte a su tipo con el índice correcto", en: "Each list is cast to its type with the right index" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "\\(\\s*List\\s*<\\s*Account\\s*>\\s*\\)\\s*results\\s*\\[\\s*0\\s*\\]" },
-            { op: "match", pattern: "\\(\\s*List\\s*<\\s*Contact\\s*>\\s*\\)\\s*results\\s*\\[\\s*1\\s*\\]" },
-            { op: "match", pattern: "\\(\\s*List\\s*<\\s*Opportunity\\s*>\\s*\\)\\s*results\\s*\\[\\s*2\\s*\\]" },
+            {
+              op: "match",
+              pattern: "\\(\\s*List\\s*<\\s*Account\\s*>\\s*\\)\\s*results\\s*\\[\\s*0\\s*\\]",
+            },
+            {
+              op: "match",
+              pattern: "\\(\\s*List\\s*<\\s*Contact\\s*>\\s*\\)\\s*results\\s*\\[\\s*1\\s*\\]",
+            },
+            {
+              op: "match",
+              pattern: "\\(\\s*List\\s*<\\s*Opportunity\\s*>\\s*\\)\\s*results\\s*\\[\\s*2\\s*\\]",
+            },
           ],
         },
         onFail: {
@@ -511,15 +494,21 @@ System.debug('Open opportunities: ' + opps.size());`,
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "accounts\\.size\\(\\s*\\)" },
-            { op: "match", pattern: "contacts\\.size\\(\\s*\\)" },
-            { op: "match", pattern: "opps\\.size\\(\\s*\\)" },
+            {
+              op: "match",
+              pattern: "accounts\\.size\\(\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "contacts\\.size\\(\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "opps\\.size\\(\\s*\\)",
+            },
           ],
         },
-        onFail: {
-          es: "Un System.debug por lista con .size().",
-          en: "One System.debug per list with .size().",
-        },
+        onFail: { es: "Un System.debug por lista con .size().", en: "One System.debug per list with .size()." },
         otter: {
           es: "Como el número que ves junto a cada grupo en la búsqueda global: un System.debug por lista con .size().",
           en: "Like the number you see next to each group in global search: one System.debug per list with .size().",
@@ -537,8 +526,8 @@ System.debug('Open opportunities: ' + opps.size());`,
       },
     ],
     outro: {
-      es: "Ya buscas en varios objetos a la vez con SOSL, como en la búsqueda global. La tarea 8 es la entrega: la revisión trimestral de una región entera, con todo lo anterior y sin una consulta dentro de un bucle.",
-      en: "You can now search several objects at once with SOSL, as in global search. Task 8 is the delivery: the quarterly review of a whole region, with everything so far and no query inside a loop.",
+      es: "Ya buscas en varios objetos a la vez con SOSL, como en la búsqueda global. Si quieres afianzar todo el módulo, la siguiente lección opcional tiene cinco encargos de Ventas.",
+      en: "You now search several objects at once with SOSL, like global search. If you want to lock in the whole module, the next optional lesson has five Sales requests.",
     },
     voice: "otter",
   },

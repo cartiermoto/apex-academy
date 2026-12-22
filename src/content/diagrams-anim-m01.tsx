@@ -122,8 +122,8 @@ export function VariableAnatomyPlay({ lang }: P) {
     ),
     pick(
       lang,
-      "La asignación: «guarda esto ahí». Un solo igual guarda; dos iguales comparan. Ese carácter de diferencia es el error más repetido de la sub-lección 7.",
-      "The assignment: “store this there”. One equals stores; two equals compare. That one-character difference is the most repeated mistake in sub-lesson 7.",
+      "La asignación: «guarda esto ahí». Un solo igual guarda; dos iguales comparan. Ese carácter de diferencia es el error más repetido de la lección 4.",
+      "The assignment: “store this there”. One equals stores; two equals compare. That one-character difference is the most repeated mistake in lesson 4.",
     ),
     pick(
       lang,
@@ -260,8 +260,8 @@ export function NumberTypesPlay({ lang }: P) {
           out: ["Integer", "Long", "Decimal", "Double", "Id", "Blob"],
           note: pick(
             lang,
-            "Con un matiz que no tiene el checkbox del formato de página: un Boolean de Apex puede valer true, false… o null, si nadie lo ha rellenado todavía. Eso es la sub-lección 6.",
-            "With one wrinkle the page-layout checkbox does not have: an Apex Boolean can be true, false… or null, if nobody has filled it in yet. That is sub-lesson 6.",
+            "Con un matiz que no tiene el checkbox del formato de página: un Boolean de Apex puede valer true, false… o null, si nadie lo ha rellenado todavía. Eso es la lección 3.",
+            "With one wrinkle the page-layout checkbox does not have: an Apex Boolean can be true, false… or null, if nobody has filled it in yet. That is lesson 3.",
           ),
         },
       ],
@@ -975,7 +975,7 @@ export function CheckpointFlowPlay({ lang }: P) {
   const steps: Array<{ t: string; from: string; code: string; note: string }> = [
     {
       t: pick(lang, "Declarar las variables del caso", "Declare the case variables"),
-      from: pick(lang, "L1 · L2", "L1 · L2"),
+      from: "L1",
       code: "final Decimal TAX_RATE = 0.21;",
       note: pick(
         lang,
@@ -985,7 +985,7 @@ export function CheckpointFlowPlay({ lang }: P) {
     },
     {
       t: pick(lang, "Limpiar y normalizar el texto", "Clean and normalise the text"),
-      from: "L3",
+      from: "L2",
       code: "String cleanName = opp.Name.trim();",
       note: pick(
         lang,
@@ -995,7 +995,7 @@ export function CheckpointFlowPlay({ lang }: P) {
     },
     {
       t: pick(lang, "Comprobar si falta el dato", "Check whether the value is missing"),
-      from: pick(lang, "L6 · L7", "L6 · L7"),
+      from: pick(lang, "L3 · L4", "L3 · L4"),
       code: "Decimal safeAmount = opp.Amount == null ? 0 : opp.Amount;",
       note: pick(
         lang,
@@ -1005,7 +1005,7 @@ export function CheckpointFlowPlay({ lang }: P) {
     },
     {
       t: pick(lang, "Leer campos del registro", "Read fields from the record"),
-      from: "L5",
+      from: "L3",
       code: "String displayRegion = String.isBlank(customer.Region__c) ? 'Sin región' : customer.Region__c;",
       note: pick(
         lang,
@@ -1015,7 +1015,7 @@ export function CheckpointFlowPlay({ lang }: P) {
     },
     {
       t: pick(lang, "Buscar en una colección", "Look it up in a collection"),
-      from: "L8",
+      from: "L5",
       code: "Decimal regionQuota = quotaByRegion.containsKey(displayRegion) ? quotaByRegion.get(displayRegion) : 0;",
       note: pick(
         lang,
@@ -1025,7 +1025,7 @@ export function CheckpointFlowPlay({ lang }: P) {
     },
     {
       t: pick(lang, "Convertir para mostrar y fechar", "Convert to display and date it"),
-      from: pick(lang, "L9 · L4", "L9 · L4"),
+      from: pick(lang, "L4 · L2", "L4 · L2"),
       code: "summaryLines.add(String.valueOf(amountWithTax.setScale(2)));",
       note: pick(
         lang,
@@ -1211,15 +1211,15 @@ export function ModuleOneDepsPlay({ lang }: P) {
       items: [pick(lang, "1 · Variables", "1 · Variables")],
       note: pick(
         lang,
-        "Todo arranca aquí: sin declarar una variable no hay dónde meter nada. Es el «elige el tipo» del asistente de campo, y ninguna de las otras ocho sub-lecciones se sostiene sin esto.",
-        "Everything starts here: without declaring a variable there is nowhere to put anything. It is the wizard's “choose the type”, and none of the other eight sub-lessons stands without it.",
+        "Todo arranca aquí: sin declarar una variable no hay dónde meter nada. Es el «elige el tipo» del asistente de campo, y ninguna de las otras piezas del módulo se sostiene sin esto.",
+        "Everything starts here: without declaring a variable there is nowhere to put anything. It is the wizard's “choose the type”, and none of the module's other pieces stands without it.",
       ),
     },
     {
       items: [
-        pick(lang, "2 · Números y Boolean", "2 · Numbers & Boolean"),
-        pick(lang, "3 · String y métodos", "3 · String & métodos"),
-        pick(lang, "4 · Fechas", "4 · Dates"),
+        pick(lang, "1 · Números y Boolean", "1 · Numbers & Boolean"),
+        pick(lang, "2 · String y métodos", "2 · String & methods"),
+        pick(lang, "2 · Fechas", "2 · Dates"),
       ],
       note: pick(
         lang,
@@ -1228,7 +1228,7 @@ export function ModuleOneDepsPlay({ lang }: P) {
       ),
     },
     {
-      items: [pick(lang, "5 · sObjects", "5 · sObjects")],
+      items: [pick(lang, "3 · sObjects", "3 · sObjects")],
       note: pick(
         lang,
         "Aquí se juntan: un registro es una caja llena de esos tipos. account.Name es un String, account.AnnualRevenue es un Decimal y account.CloseDate es una Date. Por eso sObjects va después y no antes.",
@@ -1236,7 +1236,7 @@ export function ModuleOneDepsPlay({ lang }: P) {
       ),
     },
     {
-      items: [pick(lang, "6 · Null", "6 · Null")],
+      items: [pick(lang, "3 · Null", "3 · Null")],
       note: pick(
         lang,
         "Y en cuanto lees campos de un registro aparece el campo vacío. Null tiene que ir justo aquí: antes no tendría sentido y después llegaría tarde, porque todo lo que viene a continuación necesita protegerse de él.",
@@ -1245,9 +1245,9 @@ export function ModuleOneDepsPlay({ lang }: P) {
     },
     {
       items: [
-        pick(lang, "7 · Operadores", "7 · Operators"),
-        pick(lang, "8 · Colecciones", "8 · Collections"),
-        pick(lang, "9 · Casting", "9 · Casting"),
+        pick(lang, "4 · Operadores", "4 · Operators"),
+        pick(lang, "5 · Colecciones", "5 · Collections"),
+        pick(lang, "4 · Casting", "4 · Casting"),
       ],
       note: pick(
         lang,

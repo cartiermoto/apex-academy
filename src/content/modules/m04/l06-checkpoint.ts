@@ -3,32 +3,32 @@ import type { Lesson } from "@/lib/types";
 export const l06Checkpoint: Lesson = {
   id: "m04-l06",
   slug: "checkpoint",
-  n: 6,
+  n: 4,
   kind: "checkpoint",
-  minutes: 45,
+  minutes: 35,
   warmup: {
-    title: { es: "¿Te acuerdas? · Repaso de la lección 5", en: "Remember? · Review of lesson 5" },
-    prompt: { es: "Pones Savepoint sp = Database.setSavepoint(); DESPUÉS de insert acc;, un contacto falla y haces Database.rollback(sp). ¿Qué pasa con la cuenta?", en: "You put Savepoint sp = Database.setSavepoint(); AFTER insert acc;, a contact fails and you call Database.rollback(sp). What happens to the account?" },
+    title: { es: "¿Te acuerdas? · Repaso de la lección 3", en: "Remember? · Review of lesson 3" },
+    prompt: {
+      es: "Pones Savepoint sp = Database.setSavepoint(); DESPUÉS de insert acc;, un contacto falla y haces Database.rollback(sp). ¿Qué pasa con la cuenta?",
+      en: "You put Savepoint sp = Database.setSavepoint(); AFTER insert acc;, a contact fails and you call Database.rollback(sp). What happens to the account?",
+    },
     options: [
       { es: "Se deshace también", en: "It is undone too" },
       { es: "Se queda, sin contactos", en: "It stays, with no contacts" },
       { es: "Va a la Papelera", en: "It goes to the Recycle Bin" },
     ],
     answer: 1,
-    explain: { es: "El rollback solo deshace lo que vino después de la marca: la cuenta queda huérfana. La marca va antes de todo lo que quieres proteger.", en: "The rollback only undoes what came after the mark: the account is left orphaned. The mark goes before everything you want to protect." },
+    explain: {
+      es: "El rollback solo deshace lo que vino después de la marca: la cuenta queda huérfana. La marca va antes de todo lo que quieres proteger.",
+      en: "The rollback only undoes what came after the mark: the account is left orphaned. The mark goes before everything you want to protect.",
+    },
   },
-  title: {
-    es: "Checkpoint del Módulo 4",
-    en: "Module 4 checkpoint",
-  },
+  title: { es: "Checkpoint del Módulo 4", en: "Module 4 checkpoint" },
   summary: {
     es: "Repaso del módulo, un caso real de escalado de casos escrito para aguantar 200 registros, y tu primer choque controlado con un governor limit en la Developer Org.",
     en: "A module review, a real case-escalation job written to withstand 200 records, and your first controlled collision with a governor limit in the Developer Org.",
   },
-  analogy: {
-    es: "Revisar un Flow antes de activarlo pensando en la carga masiva del lunes",
-    en: "Reviewing a Flow before activating it with Monday's mass load in mind",
-  },
+  analogy: { es: "Revisar un Flow antes de activarlo pensando en la carga masiva del lunes", en: "Reviewing a Flow before activating it with Monday's mass load in mind" },
   objectives: [
     {
       es: "Aplicar la receta completa de DML seguro: juntar, consultar una vez, decidir en memoria, guardar una vez y revisar resultados.",
@@ -38,12 +38,8 @@ export const l06Checkpoint: Lesson = {
       es: "Elegir entre todo o nada, resultados parciales y savepoints según el negocio.",
       en: "Choose between all-or-nothing, partial results and savepoints based on the business.",
     },
-    {
-      es: "Provocar y leer un LimitException en una Developer Org.",
-      en: "Trigger and read a LimitException in a Developer Org.",
-    },
+    { es: "Provocar y leer un LimitException en una Developer Org.", en: "Trigger and read a LimitException in a Developer Org." },
   ],
-
   theory: [
     {
       type: "lead",
@@ -54,42 +50,57 @@ export const l06Checkpoint: Lesson = {
     },
     {
       type: "h",
-      text: { es: "Lo que has aprendido, sub-lección a sub-lección", en: "What you learned, sub-lesson by sub-lesson" },
+      text: { es: "Lo que has aprendido, pieza a pieza", en: "What you learned, piece by piece" },
     },
     {
-      type: "p",
-      text: {
-        es: "1 · DML. insert, update, delete, undelete y upsert son las operaciones de Data Loader. insert rellena el Id; update necesita el Id; upsert decide por un Id externo. Todo DML pasa por validaciones, flows y triggers.",
-        en: "1 · DML. insert, update, delete, undelete and upsert are Data Loader's operations. insert fills in the Id; update needs the Id; upsert decides by an external Id. Every DML goes through validations, flows and triggers.",
-      },
-    },
-    {
-      type: "p",
-      text: {
-        es: "2 · Resultados parciales. La instrucción es todo o nada; Database.insert(lista, false) guarda lo que puede y devuelve un SaveResult por registro, en el mismo orden: tu success.csv y error.csv. Parcial nunca significa ignorar los errores.",
-        en: "2 · Partial results. The statement is all or nothing; Database.insert(list, false) saves what it can and returns one SaveResult per record, in the same order: your success.csv and error.csv. Partial never means ignoring the errors.",
-      },
-    },
-    {
-      type: "p",
-      text: {
-        es: "3 · Bulkificación. Los registros llegan de 200 en 200. Ninguna consulta ni DML dentro de un bucle: juntar en un Set, consultar una vez con IN, trabajar en memoria, guardar una vez. Map para no duplicar Ids.",
-        en: "3 · Bulkification. Records arrive 200 at a time. No query or DML inside a loop: gather in a Set, query once with IN, work in memory, save once. A Map to avoid duplicate Ids.",
-      },
-    },
-    {
-      type: "p",
-      text: {
-        es: "4 · Governor limits. 100 consultas, 150 DML, 50.000 filas leídas, 10.000 filas escritas, 10 s de CPU, 6 MB de heap, por transacción y compartidos con los flows. LimitException no se captura. La clase Limits mide.",
-        en: "4 · Governor limits. 100 queries, 150 DML, 50,000 rows read, 10,000 rows written, 10 s of CPU, 6 MB of heap, per transaction and shared with flows. LimitException cannot be caught. The Limits class measures.",
-      },
-    },
-    {
-      type: "p",
-      text: {
-        es: "5 · Savepoints. Database.setSavepoint() marca y Database.rollback() vuelve: deshacer una parte y seguir. Cuestan DML, no devuelven límites y no borran los Ids de tus variables.",
-        en: "5 · Savepoints. Database.setSavepoint() marks and Database.rollback() goes back: undo a part and carry on. They cost DML, do not give limits back and do not clear the Ids in your variables.",
-      },
+      type: "table",
+      head: [
+        { es: "Pieza", en: "Piece" },
+        { es: "Lo esencial", en: "The essentials" },
+        { es: "Lección", en: "Lesson" },
+      ],
+      rows: [
+        [
+          { es: "DML", en: "DML" },
+          {
+            es: "insert, update, delete, undelete y upsert son las operaciones de Data Loader. insert rellena el Id; update lo necesita; upsert decide por un External ID.",
+            en: "insert, update, delete, undelete and upsert are Data Loader's operations. insert fills in the Id; update needs it; upsert decides by an External ID.",
+          },
+          { es: "L1", en: "L1" },
+        ],
+        [
+          { es: "Resultados parciales", en: "Partial results" },
+          {
+            es: "La instrucción es todo o nada; Database.insert(lista, false) guarda lo que puede y devuelve un SaveResult por registro, que hay que leer.",
+            en: "The statement is all or nothing; Database.insert(list, false) saves what it can and returns one SaveResult per record, which you must read.",
+          },
+          { es: "L1", en: "L1" },
+        ],
+        [
+          { es: "Bulkificación", en: "Bulkification" },
+          {
+            es: "Los registros llegan de 200 en 200. Juntar en un Set, consultar una vez con IN, trabajar en memoria, guardar una vez.",
+            en: "Records arrive 200 at a time. Gather in a Set, query once with IN, work in memory, save once.",
+          },
+          { es: "L2", en: "L2" },
+        ],
+        [
+          { es: "Governor limits", en: "Governor limits" },
+          {
+            es: "100 consultas y 150 DML por transacción síncrona, compartidos con los flows. LimitException no se puede capturar; la clase Limits te deja medir.",
+            en: "100 queries and 150 DML per synchronous transaction, shared with flows. LimitException cannot be caught; the Limits class lets you measure.",
+          },
+          { es: "L2", en: "L2" },
+        ],
+        [
+          { es: "Savepoints", en: "Savepoints" },
+          {
+            es: "Database.setSavepoint() marca y Database.rollback() vuelve: deshacer una parte y seguir. Cuestan DML y no devuelven límites.",
+            en: "Database.setSavepoint() marks and Database.rollback() returns: undo one part and carry on. They cost DML and give no limits back.",
+          },
+          { es: "L3", en: "L3" },
+        ],
+      ],
     },
     {
       type: "diagram",
@@ -153,8 +164,8 @@ export const l06Checkpoint: Lesson = {
           en: "Now the bulkified version: add the 151 tasks to a list inside the loop and do a single insert outside. It works. In the log, with Debug Only unticked, look for LIMIT_USAGE_FOR_NS: “Number of DML statements: 1 out of 150”. Delete those tasks afterwards.",
         },
         {
-          es: "Guarda la clase LimitsReport de la lección 4 en Setup → Apex Classes → New, y llama a LimitsReport.log('fin') al final del ejercicio de este checkpoint.",
-          en: "Save lesson 4's LimitsReport class in Setup → Apex Classes → New, and call LimitsReport.log('end') at the end of this checkpoint's exercise.",
+          es: "Pega al final del ejercicio de este checkpoint las líneas de Limits que escribiste en la lección 2, ejecútalo y compara lo que muestran con el bloque LIMIT_USAGE_FOR_NS del log.",
+          en: "Paste the Limits lines you wrote in lesson 2 at the end of this checkpoint's exercise, run it and compare what they show with the log's LIMIT_USAGE_FOR_NS block.",
         },
       ],
     },
@@ -169,14 +180,38 @@ export const l06Checkpoint: Lesson = {
         { es: "En Apex", en: "In Apex" },
       ],
       rows: [
-        [{ es: "Data Loader Insert / Create Records", en: "Data Loader Insert / Create Records" }, { es: "insert", en: "insert" }],
-        [{ es: "Data Loader Update / Update Records", en: "Data Loader Update / Update Records" }, { es: "update (con Id)", en: "update (with an Id)" }],
-        [{ es: "Data Loader Upsert con un External ID", en: "Data Loader Upsert with an External ID" }, { es: "upsert … Account.Fields.Campo__c", en: "upsert … Account.Fields.Field__c" }],
-        [{ es: "Data Loader Delete / Delete Records", en: "Data Loader Delete / Delete Records" }, { es: "delete (a la Papelera)", en: "delete (to the Recycle Bin)" }],
-        [{ es: "success.csv y error.csv", en: "success.csv and error.csv" }, { es: "Database.insert(lista, false) y sus SaveResult", en: "Database.insert(list, false) and its SaveResults" }],
-        [{ es: "Batch size 200", en: "Batch size 200" }, { es: "bulkificación: todo pensado para 200", en: "bulkification: everything built for 200" }],
-        [{ es: "Fault path + Roll Back Records", en: "Fault path + Roll Back Records" }, { es: "Database.setSavepoint() y Database.rollback()", en: "Database.setSavepoint() and Database.rollback()" }],
-        [{ es: "El correo «Too many SOQL queries: 101»", en: "The «Too many SOQL queries: 101» email" }, { es: "la clase Limits, antes de llegar ahí", en: "the Limits class, before you get there" }],
+        [
+          { es: "Data Loader Insert / Create Records", en: "Data Loader Insert / Create Records" },
+          { es: "insert", en: "insert" },
+        ],
+        [
+          { es: "Data Loader Update / Update Records", en: "Data Loader Update / Update Records" },
+          { es: "update (con Id)", en: "update (with an Id)" },
+        ],
+        [
+          { es: "Data Loader Upsert con un External ID", en: "Data Loader Upsert with an External ID" },
+          { es: "upsert … Account.Fields.Campo__c", en: "upsert … Account.Fields.Field__c" },
+        ],
+        [
+          { es: "Data Loader Delete / Delete Records", en: "Data Loader Delete / Delete Records" },
+          { es: "delete (a la Papelera)", en: "delete (to the Recycle Bin)" },
+        ],
+        [
+          { es: "success.csv y error.csv", en: "success.csv and error.csv" },
+          { es: "Database.insert(lista, false) y sus SaveResult", en: "Database.insert(list, false) and its SaveResults" },
+        ],
+        [
+          { es: "Batch size 200", en: "Batch size 200" },
+          { es: "bulkificación: todo pensado para 200", en: "bulkification: everything built for 200" },
+        ],
+        [
+          { es: "Fault path + Roll Back Records", en: "Fault path + Roll Back Records" },
+          { es: "Database.setSavepoint() y Database.rollback()", en: "Database.setSavepoint() and Database.rollback()" },
+        ],
+        [
+          { es: "El correo «Too many SOQL queries: 101»", en: "The «Too many SOQL queries: 101» email" },
+          { es: "la clase Limits, antes de llegar ahí", en: "the Limits class, before you get there" },
+        ],
       ],
     },
     {
@@ -199,15 +234,11 @@ export const l06Checkpoint: Lesson = {
       },
     },
   ],
-
   quiz: [
     {
       id: "m04-l06-q1",
       kind: "single",
-      prompt: {
-        es: "Con 200 casos, ¿cuántas consultas y cuántos DML hace este código?",
-        en: "With 200 cases, how many queries and how many DML does this code run?",
-      },
+      prompt: { es: "Con 200 casos, ¿cuántas consultas y cuántos DML hace este código?", en: "With 200 cases, how many queries and how many DML does this code run?" },
       code: {
         es: `Set<Id> ids = new Set<Id>();
 for (Case c : cases) { ids.add(c.AccountId); }
@@ -236,7 +267,10 @@ update cases;`,
         es: "La receta completa: el Set y el Map en memoria, una consulta con IN y un update de la lista. Con 1 caso o con 200, lo mismo.",
         en: "The full recipe: the Set and the Map in memory, one query with IN and one update of the list. With 1 case or 200, the same.",
       },
-      tags: ["predict-output", "interleaving"],
+      tags: [
+        "predict-output",
+        "interleaving",
+      ],
     },
     {
       id: "m04-l06-q2",
@@ -250,21 +284,17 @@ update cases;`,
           es: "Database.insert(contacts, false) y recorrer los SaveResult para registrar los fallos.",
           en: "Database.insert(contacts, false) and walk the SaveResults to log the failures.",
         },
-        {
-          es: "insert contacts; para que si uno falla no se guarde ninguno.",
-          en: "insert contacts; so that if one fails none is saved.",
-        },
-        {
-          es: "Insertar cada contacto por separado en un bucle, con su propio try/catch.",
-          en: "Insert each contact separately in a loop, each with its own try/catch.",
-        },
+        { es: "insert contacts; para que si uno falla no se guarde ninguno.", en: "insert contacts; so that if one fails none is saved." },
+        { es: "Insertar cada contacto por separado en un bucle, con su propio try/catch.", en: "Insert each contact separately in a loop, each with its own try/catch." },
       ],
       answer: 0,
       explain: {
         es: "Resultados parciales con revisión de errores: el success.csv y el error.csv del negocio. La tercera gastaría 5.000 instrucciones DML.",
         en: "Partial results with error review: the business's success.csv and error.csv. The third would spend 5,000 DML statements.",
       },
-      tags: ["interleaving"],
+      tags: [
+        "interleaving",
+      ],
     },
     {
       id: "m04-l06-q3",
@@ -296,7 +326,9 @@ update cases;`,
         es: "Recorrer y cambiar campos en memoria es trabajo normal dentro de un bucle. Lo que no puede estar dentro son los viajes a la base de datos.",
         en: "Looping and changing fields in memory is normal work inside a loop. What cannot be inside is the trips to the database.",
       },
-      tags: ["find-error"],
+      tags: [
+        "find-error",
+      ],
     },
     {
       id: "m04-l06-q4",
@@ -315,7 +347,9 @@ update cases;`,
         es: "La 151 lanza LimitException, que no se puede capturar, y la transacción se deshace entera, incluidas las 150 anteriores.",
         en: "Number 151 throws LimitException, which cannot be caught, and the whole transaction is undone, including the previous 150.",
       },
-      tags: ["predict-output"],
+      tags: [
+        "predict-output",
+      ],
     },
     {
       id: "m04-l06-q5",
@@ -335,34 +369,25 @@ update cases;`,
 }`,
       },
       options: [
-        {
-          es: "Que reciba List<Case> y haga un solo update de la lista.",
-          en: "Make it take List<Case> and do a single update of the list.",
-        },
-        {
-          es: "Nada: basta con llamarlo dentro de un for.",
-          en: "Nothing: just call it inside a for.",
-        },
-        {
-          es: "Quitar el static.",
-          en: "Remove the static.",
-        },
+        { es: "Que reciba List<Case> y haga un solo update de la lista.", en: "Make it take List<Case> and do a single update of the list." },
+        { es: "Nada: basta con llamarlo dentro de un for.", en: "Nothing: just call it inside a for." },
+        { es: "Quitar el static.", en: "Remove the static." },
       ],
       answer: 0,
       explain: {
         es: "Un método que guarda un solo registro invita a llamarlo en un bucle: el DML en bucle escondido un nivel más abajo. Los métodos de servicio reciben listas.",
         en: "A method that saves a single record invites being called in a loop: loop DML hidden one level down. Service methods take lists.",
       },
-      tags: ["interleaving", "spaced"],
+      tags: [
+        "interleaving",
+        "spaced",
+      ],
       from: { es: "Repaso · M5 L5", en: "Review · M5 L5" },
     },
     {
       id: "m04-l06-q6",
       kind: "single",
-      prompt: {
-        es: "¿Qué muestra este código si la cuenta tiene tres contactos?",
-        en: "What does this code print if the account has three contacts?",
-      },
+      prompt: { es: "¿Qué muestra este código si la cuenta tiene tres contactos?", en: "What does this code print if the account has three contacts?" },
       code: {
         es: `List<Contact> cs = [SELECT Id FROM Contact WHERE AccountId = :accId];
 for (Contact c : cs) { c.Title = 'Decisor'; }
@@ -383,55 +408,34 @@ System.debug(Limits.getDmlStatements() + ' / ' + Limits.getDmlRows());`,
         es: "Una instrucción DML, tres filas. Instrucciones y filas son dos contadores distintos.",
         en: "One DML statement, three rows. Statements and rows are two different counters.",
       },
-      tags: ["predict-output"],
-    },
-    {
-      id: "m04-l06-q7",
-      kind: "single",
-      prompt: {
-        es: "¿Qué herramienta del Módulo 3 es la base del paso «consultar una vez»?",
-        en: "Which Module 3 tool is the foundation of the “query once” step?",
-      },
-      options: [
-        { es: "WHERE Id IN :conjuntoDeIds", en: "WHERE Id IN :setOfIds" },
-        { es: "SOSL con FIND", en: "SOSL with FIND" },
-        { es: "Database.query con concatenación", en: "Database.query with concatenation" },
+      tags: [
+        "predict-output",
       ],
-      answer: 0,
-      explain: {
-        es: "El enlace a una colección: una sola consulta responde por todos los registros del lote.",
-        en: "Binding to a collection: a single query answers for every record in the batch.",
-      },
-      tags: ["spaced", "recall"],
-      from: { es: "Repaso · M3 L4", en: "Review · M3 L4" },
     },
     {
       id: "m04-l06-q8",
       kind: "text",
-      prompt: {
-        es: "¿Qué número de instrucciones DML permite una transacción síncrona?",
-        en: "How many DML statements does a synchronous transaction allow?",
-      },
-      accept: ["^\\s*150\\s*$"],
+      prompt: { es: "¿Qué número de instrucciones DML permite una transacción síncrona?", en: "How many DML statements does a synchronous transaction allow?" },
+      accept: [
+        "^\\s*150\\s*$",
+      ],
       placeholder: { es: "número", en: "number" },
       explain: {
         es: "150. Y 100 consultas SOQL. Dos números que vas a recordar toda tu carrera.",
         en: "150. And 100 SOQL queries. Two numbers you will remember for your whole career.",
       },
-      tags: ["recall"],
+      tags: [
+        "recall",
+      ],
     },
   ],
-
   exercise: {
     prompt: {
-      es: "TAREA 6 DE 6 · La entrega: la última pieza de la operación diaria junta todo el módulo. Cada mañana, Soporte quiere escalar automáticamente los casos creados ayer cuyas cuentas son Hot: ponerlos en prioridad High y crear una tarea de seguimiento para el propietario de cada caso. El proceso tiene que aguantar 200 casos, y un caso que no se pueda actualizar no debe impedir que se escalen los demás.",
-      en: "TASK 6 OF 6 · Delivery: the last piece of the daily operation brings the whole module together. Every morning, Support wants to automatically escalate yesterday's cases whose accounts are Hot: set them to High priority and create a follow-up task for each case's owner. The process has to withstand 200 cases, and a case that cannot be updated must not stop the others from being escalated.",
+      es: "TAREA 4 DE 4 · La entrega: la última pieza de la operación diaria junta todo el módulo. Cada mañana, Soporte quiere escalar automáticamente los casos creados ayer cuyas cuentas son Hot: ponerlos en prioridad High y crear una tarea de seguimiento para el propietario de cada caso. El proceso tiene que aguantar 200 casos, y un caso que no se pueda actualizar no debe impedir que se escalen los demás.",
+      en: "TASK 4 OF 4 · Delivery: the last piece of the daily operation brings the whole module together. Every morning, Support wants to automatically escalate yesterday's cases whose accounts are Hot: set them to High priority and create a follow-up task for each case's owner. The process has to withstand 200 cases, and a case that cannot be updated must not stop the others from being escalated.",
     },
     brief: [
-      {
-        es: "Consulta los casos creados ayer con Id, Priority, AccountId y OwnerId.",
-        en: "Query the cases created yesterday with Id, Priority, AccountId and OwnerId.",
-      },
+      { es: "Consulta los casos creados ayer con Id, Priority, AccountId y OwnerId.", en: "Query the cases created yesterday with Id, Priority, AccountId and OwnerId." },
       {
         es: "Junta los AccountId en un Set y trae de una vez las cuentas Hot a un Map<Id, Account> hotAccounts.",
         en: "Gather the AccountIds in a Set and fetch the Hot accounts in one go into a Map<Id, Account> hotAccounts.",
@@ -447,7 +451,7 @@ System.debug(Limits.getDmlStatements() + ' / ' + Limits.getDmlRows());`,
     ],
     starter: {
       es: `// CASO: la operación diaria de Northwind, en código
-// Tarea 6 de 6: el escalado diario de casos, que los Módulos 6 y 7 convertirán en trigger.
+// Tarea 4 de 4: el escalado diario de casos, que los Módulos 6 y 7 convertirán en trigger.
 
 // 1. Casos de ayer
 
@@ -461,7 +465,7 @@ System.debug(Limits.getDmlStatements() + ' / ' + Limits.getDmlRows());`,
 // 4. Guardar y revisar
 `,
       en: `// CASE: Northwind's daily operation, in code
-// Task 6 of 6: the daily case escalation, which Modules 6 and 7 will turn into a trigger.
+// Task 4 of 4: the daily case escalation, which Modules 6 and 7 will turn into a trigger.
 
 // 1. Yesterday's cases
 
@@ -580,16 +584,22 @@ System.debug('Escalated: ' + escalated.size() + ' · failed: ' + failed);`,
     checks: [
       {
         id: "m04-l06-c1",
-        label: {
-          es: "Casos de ayer con AccountId y OwnerId",
-          en: "Yesterday's cases with AccountId and OwnerId",
-        },
+        label: { es: "Casos de ayer con AccountId y OwnerId", en: "Yesterday's cases with AccountId and OwnerId" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "SELECT[^\\]]*\\bAccountId\\b[^\\]]*FROM\\s+Case\\b" },
-            { op: "match", pattern: "SELECT[^\\]]*\\bOwnerId\\b[^\\]]*FROM\\s+Case\\b" },
-            { op: "match", pattern: "FROM\\s+Case\\s+WHERE[^\\]]*CreatedDate\\s*=\\s*YESTERDAY\\b" },
+            {
+              op: "match",
+              pattern: "SELECT[^\\]]*\\bAccountId\\b[^\\]]*FROM\\s+Case\\b",
+            },
+            {
+              op: "match",
+              pattern: "SELECT[^\\]]*\\bOwnerId\\b[^\\]]*FROM\\s+Case\\b",
+            },
+            {
+              op: "match",
+              pattern: "FROM\\s+Case\\s+WHERE[^\\]]*CreatedDate\\s*=\\s*YESTERDAY\\b",
+            },
           ],
         },
         onFail: {
@@ -603,16 +613,22 @@ System.debug('Escalated: ' + escalated.size() + ' · failed: ' + failed);`,
       },
       {
         id: "m04-l06-c2",
-        label: {
-          es: "Las cuentas Hot se traen de una vez a un Map",
-          en: "Hot accounts are fetched in one go into a Map",
-        },
+        label: { es: "Las cuentas Hot se traen de una vez a un Map", en: "Hot accounts are fetched in one go into a Map" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "Set\\s*<\\s*Id\\s*>\\s+accountIds\\b" },
-            { op: "match", pattern: "Map\\s*<\\s*Id\\s*,\\s*Account\\s*>\\s+hotAccounts\\s*=\\s*new\\s+Map\\s*<\\s*Id\\s*,\\s*Account\\s*>\\s*\\(\\s*\\[" },
-            { op: "match", pattern: "Id\\s+IN\\s*:\\s*accountIds[^\\]]*Rating\\s*=\\s*'Hot'|Rating\\s*=\\s*'Hot'[^\\]]*Id\\s+IN\\s*:\\s*accountIds" },
+            {
+              op: "match",
+              pattern: "Set\\s*<\\s*Id\\s*>\\s+accountIds\\b",
+            },
+            {
+              op: "match",
+              pattern: "Map\\s*<\\s*Id\\s*,\\s*Account\\s*>\\s+hotAccounts\\s*=\\s*new\\s+Map\\s*<\\s*Id\\s*,\\s*Account\\s*>\\s*\\(\\s*\\[",
+            },
+            {
+              op: "match",
+              pattern: "Id\\s+IN\\s*:\\s*accountIds[^\\]]*Rating\\s*=\\s*'Hot'|Rating\\s*=\\s*'Hot'[^\\]]*Id\\s+IN\\s*:\\s*accountIds",
+            },
           ],
         },
         onFail: {
@@ -626,18 +642,30 @@ System.debug('Escalated: ' + escalated.size() + ' · failed: ' + failed);`,
       },
       {
         id: "m04-l06-c3",
-        label: {
-          es: "Decide en memoria: escala y prepara la tarea con su dueño",
-          en: "Decides in memory: escalates and prepares the task with its owner",
-        },
+        label: { es: "Decide en memoria: escala y prepara la tarea con su dueño", en: "Decides in memory: escalates and prepares the task with its owner" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "hotAccounts\\.containsKey\\(\\s*\\w+\\.AccountId\\s*\\)" },
-            { op: "match", pattern: "\\.Priority\\s*!=\\s*'High'" },
-            { op: "match", pattern: "escalated\\.add\\(" },
-            { op: "match", pattern: "new\\s+Task\\([^;]*WhatId\\s*=\\s*\\w+\\.Id" },
-            { op: "match", pattern: "new\\s+Task\\([^;]*OwnerId\\s*=\\s*\\w+\\.OwnerId" },
+            {
+              op: "match",
+              pattern: "hotAccounts\\.containsKey\\(\\s*\\w+\\.AccountId\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "\\.Priority\\s*!=\\s*'High'",
+            },
+            {
+              op: "match",
+              pattern: "escalated\\.add\\(",
+            },
+            {
+              op: "match",
+              pattern: "new\\s+Task\\([^;]*WhatId\\s*=\\s*\\w+\\.Id",
+            },
+            {
+              op: "match",
+              pattern: "new\\s+Task\\([^;]*OwnerId\\s*=\\s*\\w+\\.OwnerId",
+            },
           ],
         },
         onFail: {
@@ -651,16 +679,22 @@ System.debug('Escalated: ' + escalated.size() + ' · failed: ' + failed);`,
       },
       {
         id: "m04-l06-c4",
-        label: {
-          es: "Casos con resultados parciales y fallos contados",
-          en: "Cases saved with partial results and failures counted",
-        },
+        label: { es: "Casos con resultados parciales y fallos contados", en: "Cases saved with partial results and failures counted" },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "Database\\.update\\(\\s*escalated\\s*,\\s*false\\s*\\)" },
-            { op: "match", pattern: "Integer\\s+failed\\s*=\\s*0\\s*;" },
-            { op: "match", pattern: "failed\\s*\\+\\+|failed\\s*\\+=\\s*1" },
+            {
+              op: "match",
+              pattern: "Database\\.update\\(\\s*escalated\\s*,\\s*false\\s*\\)",
+            },
+            {
+              op: "match",
+              pattern: "Integer\\s+failed\\s*=\\s*0\\s*;",
+            },
+            {
+              op: "match",
+              pattern: "failed\\s*\\+\\+|failed\\s*\\+=\\s*1",
+            },
           ],
         },
         onFail: {
@@ -681,10 +715,26 @@ System.debug('Escalated: ' + escalated.size() + ' · failed: ' + failed);`,
         rule: {
           op: "all",
           of: [
-            { op: "count", pattern: "\\[\\s*SELECT\\b", min: 2, max: 2 },
-            { op: "absent", pattern: "(for|while)\\s*\\([^)]*\\)\\s*\\{[^{}]*\\[\\s*SELECT\\b" },
-            { op: "absent", pattern: "(for|while)\\s*\\([^)]*\\)\\s*\\{[^{}]*\\b(insert|update|delete|upsert)\\s+[\\w.()]+\\s*;" },
-            { op: "count", pattern: "\\binsert\\s+tasks\\s*;", min: 1, max: 1 },
+            {
+              op: "count",
+              pattern: "\\[\\s*SELECT\\b",
+              min: 2,
+              max: 2,
+            },
+            {
+              op: "absent",
+              pattern: "(for|while)\\s*\\([^)]*\\)\\s*\\{[^{}]*\\[\\s*SELECT\\b",
+            },
+            {
+              op: "absent",
+              pattern: "(for|while)\\s*\\([^)]*\\)\\s*\\{[^{}]*\\b(insert|update|delete|upsert)\\s+[\\w.()]+\\s*;",
+            },
+            {
+              op: "count",
+              pattern: "\\binsert\\s+tasks\\s*;",
+              min: 1,
+              max: 1,
+            },
           ],
         },
         onFail: {
