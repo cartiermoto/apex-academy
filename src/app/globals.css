@@ -2039,3 +2039,41 @@ body.audio-open main {
   .cele-pennant, .cele-pennant-in, .cele-otter-img, .cele-star { animation: none !important; opacity: 1; }
   .cele-star { display: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Practice: quick challenges. Points float up, the combo chip bumps, a miss
+   gives the question a small shake. Nothing here carries meaning on its own.
+   --------------------------------------------------------------------------- */
+.game-pop {
+  pointer-events: none;
+  font-weight: 700;
+  animation: game-pop 1.1s ease-out both;
+}
+@keyframes game-pop {
+  0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+  18% { opacity: 1; transform: translateY(0) scale(1.12); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-14px) scale(1); }
+}
+.game-bump {
+  display: inline-block;
+  animation: game-bump 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes game-bump {
+  0% { transform: scale(0.7); }
+  100% { transform: scale(1); }
+}
+.game-shake {
+  animation: game-shake 0.38s ease-in-out;
+}
+@keyframes game-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-pop { animation: none; opacity: 0; }
+  .game-bump, .game-shake { animation: none; }
+}

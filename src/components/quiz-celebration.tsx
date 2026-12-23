@@ -46,7 +46,7 @@ function bits() {
   return out;
 }
 
-export function QuizCelebration({ lang }: { lang: Lang }) {
+export function QuizCelebration({ lang, label }: { lang: Lang; /** pennant text; "Passed!" by default */ label?: string }) {
   const pieces = useMemo(bits, []);
   const [shooting, setShooting] = useState(true);
 
@@ -59,7 +59,7 @@ export function QuizCelebration({ lang }: { lang: Lang }) {
   return (
     <>
       <div className="cele-pennant" aria-hidden="true">
-        <div className="cele-pennant-in">{lang === "es" ? "¡Superado!" : "Passed!"}</div>
+        <div className="cele-pennant-in">{label ?? (lang === "es" ? "¡Superado!" : "Passed!")}</div>
       </div>
       <div className="cele-otter" aria-hidden="true">
         <span className="mascot-full cele-otter-img" />

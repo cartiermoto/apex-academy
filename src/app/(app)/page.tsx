@@ -8,6 +8,7 @@ import { useProgress, useSettings } from "@/components/providers";
 import { MascotMark } from "@/components/logo";
 import { HomeOtter } from "@/components/home-otter";
 import { StreakCard } from "@/components/streak-card";
+import { PracticeCard } from "@/components/practice-links";
 import { PaletteMenu } from "@/components/palette-menu";
 import { t, ui } from "@/lib/i18n";
 import type { L, Lesson, LessonStatus, Module, ModuleCategory } from "@/lib/types";
@@ -707,6 +708,7 @@ export default function HomePage() {
                   exercise: Boolean(snapshot.lessons[nextUp.l.id]?.exerciseDone),
                 }}
               />
+              <PracticeCard />
             </div>
           )}
         </section>

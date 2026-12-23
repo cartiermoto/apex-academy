@@ -24,7 +24,7 @@ function Flame({ size }: { size: number }) {
 
 /**
  * The streak card on the home. A day counts when the student completes any one
- * section (theory, quiz or exercise); the card says what is missing today.
+ * section (theory, quiz, exercise or practice); the card says what is missing today.
  */
 export function StreakCard() {
   const { lang } = useSettings();
@@ -52,16 +52,16 @@ export function StreakCard() {
       : `You scored today. Come back tomorrow and your streak reaches ${days(next)}.`;
   } else if (s.current > 0) {
     message = es
-      ? `Completa una sección hoy (teoría, quiz o ejercicio) y tu racha pasa a ${days(next)}.`
-      : `Complete one section today (theory, quiz or exercise) and your streak reaches ${days(next)}.`;
+      ? `Completa una sección hoy (teoría, quiz, ejercicio o práctica) y tu racha pasa a ${days(next)}.`
+      : `Complete one section today (theory, quiz, exercise or practice) and your streak reaches ${days(next)}.`;
   } else if (s.total > 0) {
     message = es
-      ? "Tu racha se reinició. Completa una sección hoy (teoría, quiz o ejercicio) y empiezas otra."
-      : "Your streak reset. Complete one section today (theory, quiz or exercise) and you start a new one.";
+      ? "Tu racha se reinició. Completa una sección hoy (teoría, quiz, ejercicio o práctica) y empiezas otra."
+      : "Your streak reset. Complete one section today (theory, quiz, exercise or practice) and you start a new one.";
   } else {
     message = es
-      ? "Completa una sección hoy (teoría, quiz o ejercicio) para empezar tu racha."
-      : "Complete one section today (theory, quiz or exercise) to start your streak.";
+      ? "Completa una sección hoy (teoría, quiz, ejercicio o práctica) para empezar tu racha."
+      : "Complete one section today (theory, quiz, exercise or practice) to start your streak.";
   }
 
   const doneThisWeek = s.week.filter((d) => d.done).length;

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { MascotMark } from "./logo";
 import { LangToggle, ThemeToggle } from "./toggles";
 import { PaletteMenu } from "./palette-menu";
+import { PracticeLinks } from "./practice-links";
 import { useProgress, useSettings } from "./providers";
 import { course, requiredLessons } from "@/content/course";
 import { t, ui } from "@/lib/i18n";
@@ -131,6 +132,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <div className="thin-scroll flex-1 overflow-y-auto px-3 pb-6">
+        <PracticeLinks pathname={pathname} onNavigate={onNavigate} />
+
         <p className="t-eyebrow px-2 pt-2 pb-2">{t(ui.modules, lang)}</p>
 
         <ul className="space-y-0.5">

@@ -6,6 +6,7 @@ import {
   patchLesson,
   recordDays,
   recordExercise,
+  recordPractice,
   recordQuiz,
   resetAll,
   resetModule,
@@ -26,7 +27,7 @@ async function userStore(): Promise<Store | null> {
 
 /** YYYY-MM-DD, not more than two days ahead of now (time zones reach +14 h). */
 function validDay(d: unknown): d is string {
-  if (typeof d !== "string" || !/^d{4}-d{2}-d{2}$/.test(d)) return false;
+  if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
   const t = Date.parse(`${d}T12:00:00Z`);
   return Number.isFinite(t) && t <= Date.now() + 2 * 86_400_000;
 }
@@ -111,6 +112,28 @@ export async function POST(req: Request) {
         if (!validDay(body.day)) return NextResponse.json({ error: "bad day" }, { status: 400 });
         await recordDays(store, [body.day]);
         break;
+
+      // Daily review and quick challenges: answers only, no lesson progress.
+      case "practice": {
+        const answers = (Array.isArray(body.answers) ? body.answers : [])
+          .filter(
+            (a: any) =>
+              typeof a?.questionId === "string" &&
+              typeof a?.lessonId === "string" &&
+              typeof a?.moduleId === "string" &&
+              typeof a?.correct === "boolean",
+          )
+          .slice(0, 50)
+          .map((a: any) => ({
+            questionId: a.questionId,
+            lessonId: a.lessonId,
+            moduleId: a.moduleId,
+            correct: a.correct,
+            answer: a.answer ?? null,
+          }));
+        await recordPractice(store, answers);
+        break;
+      }
 
       case "draft":
         await saveDraft(store, body.key, body.lessonId, body.componentId ?? null, body.code ?? "");
