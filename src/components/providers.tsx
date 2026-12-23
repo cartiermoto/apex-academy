@@ -12,6 +12,7 @@ import {
 import type { Lang, LessonStatus, ProgressSnapshot } from "@/lib/types";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { dayKey } from "@/lib/streak";
+import { clearLocalLog, joinLogs, readLocalLog, writeLocalLog, type MemoryEntry } from "@/lib/memory";
 import { DEFAULT_PALETTE, PALETTES, isPaletteId, type PaletteId } from "@/lib/palettes";
 
 /* -------------------------------------------------------------------------- */
@@ -83,6 +84,18 @@ interface ProgressApi {
   /** this account opens the challenges regardless of progress */
   isAdmin: boolean;
   logout: () => Promise<void>;
+  /** every answer given, joined from this browser and the cloud (daily review) */
+  memory: MemoryEntry[];
+  /** false until the cloud history has arrived (or there is none to wait for) */
+  memoryReady: boolean;
+  /**
+   * Answers from the daily review or the quick challenges. `finished` marks a
+   * round completed: that earns today's streak day.
+   */
+  recordPractice: (
+    answers: Array<{ questionId: string; lessonId: string; moduleId: string; correct: boolean; answer?: unknown }>,
+    finished?: boolean,
+  ) => void;
 }
 
 const ProgressCtx = createContext<ProgressApi | null>(null);
@@ -188,6 +201,17 @@ export function Providers({ children }: { children: React.ReactNode }) {
     snapRef.current = snapshot;
   }, [snapshot]);
   const postedDay = useRef<string | null>(null);
+  const [memory, setMemory] = useState<MemoryEntry[]>([]);
+  const [memoryReady, setMemoryReady] = useState(false);
+
+  /** Adds answers to the history, in this browser at once. */
+  const remember = useCallback((answers: Array<{ questionId: string; correct: boolean }>) => {
+    if (!answers.length) return;
+    const day = dayKey();
+    const fresh = answers.map((a): MemoryEntry => [a.questionId, day, a.correct ? 1 : 0]);
+    writeLocalLog(joinLogs(readLocalLog(), fresh));
+    setMemory((m) => joinLogs(m, fresh));
+  }, []);
 
   /* --- hydrate settings from the browser -------------------------------- */
   useEffect(() => {
@@ -263,6 +287,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     } catch {}
     setSnapshot(local);
     setLocalLoaded(true);
+    setMemory(readLocalLog());
 
     let cancelled = false;
     (async () => {
@@ -273,7 +298,24 @@ export function Providers({ children }: { children: React.ReactNode }) {
         authedRef.current = isAuthed;
         setAuthed(isAuthed);
         setIsAdmin(Boolean(session?.admin));
-        if (!isAuthed) return;
+        if (!isAuthed) {
+          setMemoryReady(true);
+          return;
+        }
+
+        // The answer history, for the daily review. Its own request: if it fails
+        // the review works on this browser's copy and nothing else is affected.
+        void fetch("/api/memory")
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data: { items?: Array<[string, string, boolean]> } | null) => {
+            if (cancelled || !data?.items) return;
+            const server = data.items.map(([q, at, ok]): MemoryEntry => [q, dayKey(new Date(at)), ok ? 1 : 0]);
+            setMemory((m) => joinLogs(m, server));
+          })
+          .catch(() => {})
+          .finally(() => {
+            if (!cancelled) setMemoryReady(true);
+          });
 
         const res = await fetch("/api/progress");
         if (!res.ok || cancelled) return;
@@ -297,6 +339,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         }
       } catch {
         /* offline: the local copy is still fully usable */
+        if (!cancelled) setMemoryReady(true);
       } finally {
         if (!cancelled) setReady(true);
       }
@@ -319,6 +362,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         if (k.startsWith(LS_DRAFT)) localStorage.removeItem(k);
       }
     } catch {}
+    clearLocalLog();
     window.location.assign("/");
   }, []);
 
@@ -400,6 +444,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     (lessonId, moduleId, score, total, answers) => {
       const passed = total > 0 && score / total >= 0.7;
       if (passed) recordDay();
+      remember(answers);
       touch(lessonId, moduleId, {
         quizDone: passed,
         quizScore: score,
@@ -407,7 +452,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
       });
       void post({ action: "quiz", lessonId, moduleId, score, total, answers, passed });
     },
-    [post, touch, recordDay],
+    [post, touch, recordDay, remember],
+  );
+
+  const recordPractice: ProgressApi["recordPractice"] = useCallback(
+    (answers, finished = false) => {
+      remember(answers);
+      if (finished) recordDay();
+      if (answers.length) void post({ action: "practice", answers });
+    },
+    [post, recordDay, remember],
   );
 
   const markExercise: ProgressApi["markExercise"] = useCallback(
@@ -468,6 +522,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   const reset: ProgressApi["reset"] = useCallback(() => {
     setSnapshot(EMPTY);
+    setMemory([]);
+    clearLocalLog();
     try {
       localStorage.removeItem(LS_PROGRESS);
       for (const k of Object.keys(localStorage)) {
@@ -502,6 +558,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
         } catch {}
         return next;
       });
+      // Its answers go too: question ids start with the module id.
+      const keep = (e: MemoryEntry) => !e[0].startsWith(`${moduleId}-`);
+      writeLocalLog(readLocalLog().filter(keep));
+      setMemory((m) => m.filter(keep));
       await post({ action: "resetModule", moduleId });
     },
     [post],
@@ -528,8 +588,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
       authed,
       isAdmin,
       logout,
+      memory,
+      memoryReady,
+      recordPractice,
     }),
-    [snapshot, ready, markTheory, markQuiz, markExercise, saveDraft, getDraft, setChallenge, reset, resetModule, saving, authed, isAdmin, logout],
+    [snapshot, ready, markTheory, markQuiz, markExercise, saveDraft, getDraft, setChallenge, reset, resetModule, saving, authed, isAdmin, logout, memory, memoryReady, recordPractice],
   );
 
   return (

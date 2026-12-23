@@ -30,8 +30,14 @@ function LoginForm() {
     setSent(null);
   };
 
-  function authProblem(code: string | undefined) {
-    return code === "over_email_send_rate_limit" ? t(ui.tooManyEmails, lang) : t(ui.authUnavailable, lang);
+  // Show the Supabase code next to the generic message, so a screenshot says what failed.
+  function authProblem(err: { code?: string; status?: number; message?: string }) {
+    console.error("auth error", err);
+    if (err.code === "over_email_send_rate_limit") return t(ui.tooManyEmails, lang);
+    const mailFailed =
+      err.code === "email_address_not_authorized" || /sending .*email|smtp/i.test(err.message ?? "");
+    const base = mailFailed ? t(ui.emailNotSent, lang) : t(ui.authUnavailable, lang);
+    return `${base} (${err.code ?? err.status ?? "?"})`;
   }
 
   async function submit(e: React.FormEvent) {
@@ -57,13 +63,18 @@ function LoginForm() {
         return;
       }
       if (mode === "signup") {
-        const { error: err } = await sb.auth.signUp({
+        const { data, error: err } = await sb.auth.signUp({
           email,
           password,
           options: { emailRedirectTo: callback(safeNext) },
         });
         if (err) {
-          setError(err.code === "weak_password" ? t(ui.passwordTooShort, lang) : authProblem(err.code));
+          setError(err.code === "weak_password" ? t(ui.passwordTooShort, lang) : authProblem(err));
+          return;
+        }
+        // With email confirmation off, Supabase signs the user in right away.
+        if (data.session) {
+          window.location.assign(safeNext);
           return;
         }
         setSent(t(ui.confirmSent, lang));
@@ -71,7 +82,7 @@ function LoginForm() {
       }
       const { error: err } = await sb.auth.resetPasswordForEmail(email, { redirectTo: callback("/login/nueva-clave") });
       if (err) {
-        setError(authProblem(err.code));
+        setError(authProblem(err));
         return;
       }
       setSent(t(ui.resetSent, lang));

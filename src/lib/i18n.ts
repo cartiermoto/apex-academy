@@ -47,6 +47,7 @@ export const ui = {
   resetSent: { es: "Si ese correo tiene cuenta, te llegará un enlace para cambiar la contraseña.", en: "If that email has an account, a link to change the password is on its way." },
   tooManyEmails: { es: "Se han enviado demasiados correos. Inténtalo de nuevo más tarde.", en: "Too many emails were sent. Try again later." },
   authUnavailable: { es: "No se pudo completar. Inténtalo de nuevo.", en: "That could not be completed. Try again." },
+  emailNotSent: { es: "No pudimos enviarte el correo. Inténtalo más tarde o escríbenos.", en: "We could not send you the email. Try later or contact us." },
   linkProblem: { es: "Ese enlace no se pudo usar aquí. Si era para confirmar tu cuenta, ya está confirmada: entra con tu contraseña.", en: "That link could not be used here. If it was to confirm your account, it is confirmed: sign in with your password." },
   newPassword: { es: "Clave nueva", en: "New password" },
   authTitleSignin: { es: "¿Seguimos?", en: "Shall we?" },

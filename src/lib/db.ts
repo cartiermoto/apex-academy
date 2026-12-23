@@ -144,6 +144,47 @@ export async function recordQuiz(
   must(await sb.from("quiz_results").insert({ user_id: userId, lesson_id: lessonId, module_id: moduleId, score, total }));
 }
 
+/**
+ * Answers from the daily review and the quick challenges: same table as the
+ * lesson quizzes, so the review sees one history whatever the answer came from.
+ */
+export async function recordPractice(
+  { sb, userId }: Store,
+  answers: Array<{ questionId: string; lessonId: string; moduleId: string; correct: boolean; answer?: unknown }>,
+) {
+  if (!answers.length) return;
+  must(
+    await sb.from("quiz_attempts").insert(
+      answers.map((a) => ({
+        user_id: userId,
+        lesson_id: a.lessonId,
+        module_id: a.moduleId,
+        question_id: a.questionId,
+        answer: a.answer ?? null,
+        correct: a.correct,
+      })),
+    ),
+  );
+}
+
+/** Every answer the user has given, oldest first: [question id, ISO time, right]. */
+export async function getAnswerHistory({ sb }: Store): Promise<Array<[string, string, boolean]>> {
+  const out: Array<[string, string, boolean]> = [];
+  const PAGE = 1000; // the API's own cap per request
+  for (let from = 0; from < 50_000; from += PAGE) {
+    const rows = must(
+      await sb
+        .from("quiz_attempts")
+        .select("question_id, correct, created_at")
+        .order("id", { ascending: true })
+        .range(from, from + PAGE - 1),
+    ) as Array<{ question_id: string; correct: boolean; created_at: string }> | null;
+    for (const r of rows ?? []) out.push([r.question_id, r.created_at, r.correct]);
+    if (!rows || rows.length < PAGE) break;
+  }
+  return out;
+}
+
 export async function recordExercise(
   { sb, userId }: Store,
   a: {
