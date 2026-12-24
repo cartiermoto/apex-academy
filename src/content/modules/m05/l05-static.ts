@@ -363,6 +363,7 @@ Decimal total = PricingUtils.withVat(1000);   // 1210`,
   ],
 
   exercise: {
+    draftVersion: 2,
     prompt: {
       es: "TAREA 5 DE 12 · Los precios del presupuesto tienen que calcularse igual en todo el código de la org: Finanzas no quiere un IVA distinto en cada clase. Escribe una clase de utilidades con el IVA como constante y dos métodos estáticos, y úsala sin crear ninguna instancia.",
       en: "TASK 5 OF 12 · The quote's prices must be worked out the same way in all the org's code: Finance does not want a different VAT in each class. Write a utility class with VAT as a constant and two static methods, and use it without creating any instance.",

@@ -446,6 +446,7 @@ for (LeadScoringRule rule : rules) {
   ],
 
   exercise: {
+    draftVersion: 2,
     prompt: {
       es: "TAREA 10 DE 12 · El presupuesto cobra cosas muy distintas: horas de implantación (WorkTicket) y planes de soporte (SupportPlan, también los Premium). Finanzas quiere sumarlas en un único bucle que no sepa qué hay detrás, para que mañana se pueda cobrar algo nuevo, como una formación, sin tocarlo. Las dos clases no se parecen en nada salvo en una cosa: las dos saben decir cuánto cuestan a una tarifa por hora.",
       en: "TASK 10 OF 12 · The quote charges for very different things: implementation hours (WorkTicket) and support plans (SupportPlan, Premium ones too). Finance wants them added up in a single loop that does not know what is behind them, so that tomorrow something new, like a training course, can be charged without touching it. The two classes have nothing in common except one thing: both can say what they cost at an hourly rate.",

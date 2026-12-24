@@ -379,6 +379,7 @@ for (Lead l : leads) {
   ],
 
   exercise: {
+    draftVersion: 2,
     prompt: {
       es: "TAREA 2 DE 12 · La base del presupuesto: la oportunidad de renovación, que se prepara a partir de la ganada este año. Un compañero escribió el código que la prepara, pero Ventas se queja: después de ejecutarlo, la oportunidad ganada de este año aparece como 'Prospecting'. Encuentra el problema y arréglalo.",
       en: "TASK 2 OF 12 · The quote's foundation: the renewal opportunity, prepared from the one won this year. A colleague wrote the code that prepares it, but Sales is complaining: after running it, this year's won opportunity shows up as 'Prospecting'. Find the problem and fix it.",

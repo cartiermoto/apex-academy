@@ -401,6 +401,7 @@ System.debug(r.preview() + ' · ' + r.isOverdue());`,
   ],
 
   exercise: {
+    draftVersion: 2,
     prompt: {
       es: "TAREA 7 DE 12 · Acme quiere el soporte Premium para su renovación. Un plan Premium es un plan Gold con todo lo que tiene cualquier plan de soporte, más un gestor de cuenta dedicado que hace una revisión con el cliente a los tres meses del inicio. No copies SupportPlan: amplíalo.",
       en: "TASK 7 OF 12 · Acme wants Premium support for its renewal. A Premium plan is a Gold plan with everything any support plan has, plus a dedicated account manager who holds a review with the customer three months after the start. Do not copy SupportPlan: extend it.",

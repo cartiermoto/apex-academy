@@ -433,6 +433,7 @@ Plan b = new Plan('gold');`,
   ],
 
   exercise: {
+    draftVersion: 2,
     prompt: {
       es: "TAREA 3 DE 12 · Todo presupuesto de renovación incluye un plan de soporte. Customer Success quiere que cada plan nazca ya completo: con su nivel, las horas incluidas según el nivel, la fecha de inicio de hoy y una lista vacía de contactos autorizados. Escribe la clase con su constructor y úsala.",
       en: "TASK 3 OF 12 · Every renewal quote includes a support plan. Customer Success wants each plan to be born complete: with its level, the hours included for that level, today's start date and an empty list of authorised contacts. Write the class with its constructor and use it.",

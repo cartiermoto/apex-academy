@@ -427,6 +427,7 @@ System.debug(d.apply(150) + ' · ' + d.describe());`,
   ],
 
   exercise: {
+    draftVersion: 2,
     prompt: {
       es: "TAREA 8 DE 12 · Los descuentos del presupuesto. El equipo de pricing tiene dos tipos: por porcentaje y de importe fijo. Todos tienen una etiqueta y se aplican sobre un importe, pero cada uno a su manera, y nadie debe poder crear un «descuento» genérico.",
       en: "TASK 8 OF 12 · The quote's discounts. The pricing team has two kinds: percentage and fixed amount. They all have a label and are applied to an amount, but each in its own way, and nobody should be able to create a generic “discount”.",

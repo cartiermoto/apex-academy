@@ -397,6 +397,7 @@ System.debug(second + ' · ' + line.usedAmount);`,
   ],
 
   exercise: {
+    draftVersion: 2,
     prompt: {
       es: "TAREA 6 DE 12 · Nace el presupuesto en sí. Finanzas exige que nadie lo pueda falsear: el subtotal se consulta desde cualquier sitio, pero solo cambia al añadir una línea con un importe válido, y una vez enviado al cliente ya no admite líneas nuevas, como un registro bloqueado por un proceso de aprobación.",
       en: "TASK 6 OF 12 · The quote itself is born. Finance insists nobody must be able to tamper with it: the subtotal can be read from anywhere, but it only changes by adding a line with a valid amount, and once sent to the customer it accepts no new lines, like a record locked by an approval process.",

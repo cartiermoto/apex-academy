@@ -406,6 +406,7 @@ switch on t {
   ],
 
   exercise: {
+    draftVersion: 2,
     prompt: {
       es: "TAREA 11 DE 12 · Volvemos al presupuesto de la tarea 6. Ventas necesita saber en qué punto está cada uno (borrador, enviado o aceptado) y un Boolean ya no basta. Finanzas, además, quiere ver cada línea con su concepto, no solo el subtotal, sin que nadie de fuera pueda colar una línea ni cambiar las que hay.",
       en: "TASK 11 OF 12 · Back to task 6's quote. Sales needs to know where each one stands (draft, sent or accepted) and a Boolean is no longer enough. Finance also wants to see every line with its description, not just the subtotal, without anyone outside being able to slip a line in or change the existing ones.",

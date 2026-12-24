@@ -402,6 +402,7 @@ System.debug(r.code);`,
   ],
 
   exercise: {
+    draftVersion: 2,
     prompt: {
       es: "TAREA 4 DE 12 · El plan de soporte de la tarea 3 funciona, pero su parámetro se llama planLevel solo para no chocar con el atributo, y Customer Success quiere además un plan 'Basic' por defecto. Mejora la clase: el parámetro debe llamarse igual que el atributo, y el plan Basic no puede repetir la lógica del constructor principal.",
       en: "TASK 4 OF 12 · Task 3's support plan works, but its parameter is called planLevel only to avoid clashing with the attribute, and Customer Success also wants a default 'Basic' plan. Improve the class: the parameter must share the attribute's name, and the Basic plan must not repeat the main constructor's logic.",

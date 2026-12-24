@@ -175,7 +175,9 @@ export async function POST(req: Request) {
         }
         for (const [key, code] of Object.entries((body.drafts ?? {}) as Record<string, unknown>)) {
           if (typeof code !== "string") continue;
-          const [lessonId, componentId] = key.split("::");
+          const [keyBase, componentId] = key.split("::");
+          // a versioned key ("m05-l06@v2") still belongs to lesson m05-l06
+          const lessonId = keyBase.split("@")[0];
           await saveDraft(store, key, lessonId, componentId ?? null, code);
         }
         // Last and on its own: a streak problem must not undo the merge above.
