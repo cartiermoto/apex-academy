@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { course } from "@/content/course";
 import { validate } from "@/lib/validate";
 import { getTerm } from "@/content/glossary";
+import { AREAS, CARDS, DRILLS } from "@/content/concepts";
+import { blankIsRight, fullCode, partsAt } from "@/lib/recall";
 import type { Lang } from "@/lib/types";
 
 /**
@@ -112,6 +114,44 @@ export async function GET() {
         failures.push({ lesson: lesson.id, problem: "no diagram in theory" });
       }
     }
+  }
+
+  // Concept cards and "from memory" drills.
+  const lessonIds = new Set(course.modules.flatMap((m) => m.lessons.map((l) => l.id)));
+  const ids = new Set<string>();
+  for (const item of [...CARDS, ...DRILLS]) {
+    checked++;
+    const bad = (problem: string, extra = {}) => failures.push({ concept: item.id, problem, ...extra });
+    if (ids.has(item.id)) bad("repeated id");
+    ids.add(item.id);
+    if (!lessonIds.has(item.lessonId)) bad("unknown lesson");
+    if (!item.id.startsWith(item.lessonId.split("-")[0] + "-")) bad("id does not start with its module");
+  }
+  for (const a of AREAS) {
+    if (!CARDS.some((c) => c.area === a.id) || !DRILLS.some((d) => d.area === a.id)) {
+      failures.push({ concept: a.id, problem: "area without cards or drills" });
+    }
+  }
+  for (const d of DRILLS) {
+    const full = fullCode(d.code);
+    const solved = validate(full, d.checks);
+    if (/\{\{\d|\}\}\}/.test(full)) failures.push({ concept: d.id, problem: "leftover blank marker" });
+    if (!solved.passed) {
+      failures.push({ concept: d.id, problem: "model fails", failing: solved.results.filter((r) => !r.passed).map((r) => r.id) });
+    }
+    if (validate("", d.checks).results.some((r) => r.passed)) failures.push({ concept: d.id, problem: "empty code passes a check" });
+    const counts = ([1, 2] as const).map((level) => {
+      const blanks = partsAt(d.code, level).filter((p) => p.kind === "blank");
+      for (const b of blanks) {
+        // An answer accepted in a blank must be accepted from scratch too.
+        for (const alt of b.answers) {
+          const written = partsAt(d.code, level).map((p) => (p.kind === "code" ? p.text : p === b ? alt : p.answers[0])).join("");
+          if (!blankIsRight(alt, b.answers) || !validate(written, d.checks).passed) failures.push({ concept: d.id, problem: "rejects a valid answer: " + alt });
+        }
+      }
+      return blanks.length;
+    });
+    if (counts[0] < 2 || counts[1] <= counts[0]) failures.push({ concept: d.id, problem: "levels do not grow", counts });
   }
 
   return NextResponse.json({

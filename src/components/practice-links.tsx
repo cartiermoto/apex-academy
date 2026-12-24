@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { buildCards, planReview } from "@/lib/memory";
-import { reviewCandidates } from "@/content/practice";
+import { reviewDeck } from "@/content/practice";
+import { useLitAreas } from "./concept-map";
 import { useProgress, useSettings } from "./providers";
 
-/** Review questions due today, out of all those the student has unlocked. */
+/** Review questions and cards due today, out of all those the student has unlocked. */
 export function useReviewDue(): { due: number; total: number } {
   const { snapshot, memory } = useProgress();
   return useMemo(() => {
-    const candidates = reviewCandidates(snapshot.lessons);
+    const candidates = reviewDeck(snapshot.lessons);
     if (!candidates.length) return { due: 0, total: 0 };
     return { due: planReview(candidates, buildCards(memory)).due.length, total: candidates.length };
   }, [snapshot.lessons, memory]);
@@ -34,11 +35,24 @@ function BoltIcon() {
   );
 }
 
-/** Sidebar block: the daily review (with today's count) and the quick challenges. */
+/** Six dots joined into a path: the OOP map. */
+function MapIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="3.4" cy="12.4" r="1.7" />
+      <circle cx="8" cy="3.6" r="1.7" />
+      <circle cx="12.6" cy="12.4" r="1.7" />
+      <path d="M4.2 10.9 7.2 5.1M8.8 5.1l3 5.8M5.1 12.4h5.8" />
+    </svg>
+  );
+}
+
+/** Sidebar block: the daily review (with today's count), the quick challenges and the OOP map. */
 export function PracticeLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   const { lang } = useSettings();
   const es = lang === "es";
   const { due, total } = useReviewDue();
+  const map = useLitAreas();
   const links = [
     {
       href: "/repaso",
@@ -54,13 +68,26 @@ export function PracticeLinks({ pathname, onNavigate }: { pathname: string; onNa
       sub: es ? "¿Qué imprime? · Caza el bug" : "What prints? · Bug hunt",
       badge: 0,
     },
+    {
+      href: "/poo",
+      icon: <MapIcon />,
+      title: es ? "Mapa de la POO" : "OOP map",
+      sub: map.started
+        ? es
+          ? `${map.lit} de ${map.total} encendidas`
+          : `${map.lit} of ${map.total} lit`
+        : es
+          ? "6 preguntas, fichas y código"
+          : "6 questions, cards and code",
+      badge: 0,
+    },
   ];
   return (
     <>
       <p className="t-eyebrow px-2 pt-2 pb-2">{es ? "Práctica" : "Practice"}</p>
       <ul className="mb-4 space-y-0.5">
         {links.map((l) => {
-          const active = pathname === l.href;
+          const active = pathname === l.href || pathname.startsWith(l.href + "/");
           return (
             <li key={l.href}>
               <Link
@@ -98,6 +125,7 @@ export function PracticeCard() {
   const { lang } = useSettings();
   const es = lang === "es";
   const { due, total } = useReviewDue();
+  const map = useLitAreas();
   const [best, setBest] = useState<number | null>(null);
   useEffect(() => {
     try {
@@ -127,10 +155,10 @@ export function PracticeCard() {
               ? es
                 ? due > 5
                   ? `Ronda de 5 lista · ${due} en cola`
-                  : `${due} ${due === 1 ? "pregunta te espera" : "preguntas te esperan"}`
+                  : `${due} ${due === 1 ? "tarjeta te espera" : "tarjetas te esperan"}`
                 : due > 5
                   ? `Round of 5 ready · ${due} queued`
-                  : `${due} ${due === 1 ? "question is" : "questions are"} waiting`
+                  : `${due} ${due === 1 ? "item is" : "items are"} waiting`
               : total
                 ? es
                   ? "Al día. Vuelve mañana"
@@ -157,6 +185,25 @@ export function PracticeCard() {
               : es
                 ? "¿Qué imprime? y Caza el bug, contra el reloj"
                 : "What prints? and Bug hunt, against the clock"}
+          </span>
+        </span>
+        <span aria-hidden className="text-[18px]">→</span>
+      </Link>
+      <div className="mx-3 h-px" style={{ background: "var(--e-divider)" }} />
+      <Link href="/poo" className={row}>
+        <span className={dot} style={{ background: "var(--e-track-bg)" }}>
+          <MapIcon />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-semibold leading-tight">{es ? "Mapa de la POO" : "OOP map"}</span>
+          <span className="block text-[14px] leading-snug opacity-80">
+            {map.started
+              ? es
+                ? `${map.lit} de ${map.total} preguntas encendidas`
+                : `${map.lit} of ${map.total} questions lit`
+              : es
+                ? "6 preguntas para no perderte entre clases"
+                : "6 questions to find your way around classes"}
           </span>
         </span>
         <span aria-hidden className="text-[18px]">→</span>

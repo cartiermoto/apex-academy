@@ -4,6 +4,7 @@
  */
 import type { Lesson, Module, QuizQuestion } from "@/lib/types";
 import { course } from "./course";
+import { cardCandidates } from "./concepts";
 
 export interface BankItem {
   q: QuizQuestion;
@@ -46,6 +47,11 @@ export function reviewCandidates(lessons: Record<string, { quizDone: boolean }>)
   return out;
 }
 
+/** Everything the daily review can ask: quiz questions plus concept cards. */
+export function reviewDeck(lessons: Record<string, { theoryDone: boolean; quizDone: boolean }>): string[] {
+  return [...reviewCandidates(lessons), ...cardCandidates(lessons)];
+}
+
 export type GameMode = "predict" | "bug" | "mix";
 
 export function gamePool(mode: GameMode, onlyLessons?: Set<string>): BankItem[] {
@@ -61,6 +67,6 @@ export function gamePool(mode: GameMode, onlyLessons?: Set<string>): BankItem[] 
 }
 
 /** "M3 · L2", the short origin chip. */
-export function originLabel(it: BankItem): string {
+export function originLabel(it: Pick<BankItem, "module" | "lesson">): string {
   return `M${it.module.n} · L${it.lesson.n}`;
 }

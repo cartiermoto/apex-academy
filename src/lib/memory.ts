@@ -92,6 +92,12 @@ export function buildCards(log: readonly MemoryEntry[]): Map<string, Card> {
   return cards;
 }
 
+/** The box a question lands in once this answer joins its history. */
+export function boxAfter(log: readonly MemoryEntry[], qid: string, day: string, ok: boolean): number {
+  const mine = log.filter((e) => e[0] === qid);
+  return buildCards([...mine, [qid, day, ok ? 1 : 0]]).get(qid)!.box;
+}
+
 /* -------------------------------------------------------------- choosing -- */
 
 /** Small deterministic shuffle: the same day gives the same order on every device. */
@@ -146,6 +152,29 @@ export function planReview(
   }
   scored.sort((a, b) => a.rank - b.rank);
   return { due: scored.map((s) => s.qid), nextDay: scored.length ? null : nextDay, nextCount };
+}
+
+/**
+ * One round out of a queue: up to `maxCards` flashcards spread among the quiz
+ * questions, each kind in queue order. If one kind runs short the other fills in.
+ */
+export function mixRound(
+  queue: readonly string[],
+  isCard: (id: string) => boolean,
+  size: number,
+  maxCards: number,
+): string[] {
+  const cards = queue.filter(isCard);
+  const rest = queue.filter((id) => !isCard(id));
+  const nCards = Math.min(cards.length, Math.max(maxCards, size - rest.length), size);
+  const c = cards.slice(0, nCards);
+  const q = rest.slice(0, size - nCards);
+  const out: string[] = [];
+  while (q.length || c.length) {
+    if (q.length) out.push(q.shift()!);
+    if (c.length) out.push(c.shift()!);
+  }
+  return out;
 }
 
 /** Practice anyway, when nothing is due: the weakest and soonest-due first. */
