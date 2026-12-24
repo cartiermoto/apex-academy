@@ -2121,3 +2121,28 @@ body.audio-open main {
 @media (prefers-reduced-motion: reduce) {
   .flip-in { animation: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Live code: the lines being explained light up, the rest steps back.
+   --------------------------------------------------------------------------- */
+.theory-wide > :not(.live-code) { max-width: 42.5rem; }
+.live-line {
+  opacity: 0.6;
+  transition: opacity 0.25s ease, background-color 0.25s ease;
+}
+.live-line[data-lit] {
+  opacity: 1;
+  background: var(--c-brand-soft);
+}
+.live-line[data-lit]:not([data-lit] + *) {
+  border-start-start-radius: 6px;
+  border-start-end-radius: 6px;
+}
+.live-line[data-lit]:not(:has(+ [data-lit])) {
+  border-end-start-radius: 6px;
+  border-end-end-radius: 6px;
+}
+.fold > summary { list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold-arrow { transition: transform 0.2s ease; }
+.fold[open] .fold-arrow { transform: rotate(90deg); }

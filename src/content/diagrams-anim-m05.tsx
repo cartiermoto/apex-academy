@@ -64,84 +64,12 @@ function Box({
       </p>
       <ul className="space-y-0.5">
         {rows.map(([k, v], i) => (
-          <li key={`${i}-${k}`} className="flex items-baseline gap-2 font-mono text-[12.5px]">
+          <li key={`${i}-${k}`} className="flex flex-wrap items-baseline gap-x-2 font-mono text-[12.5px]">
             <span className="shrink-0 text-faint">{k}</span>
-            <span className="min-w-0 text-ink [overflow-wrap:anywhere]">{v}</span>
+            <span className="min-w-0 text-ink [overflow-wrap:break-word]">{v}</span>
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-/* ------------------------------------------- 1. one class, many objects --- */
-
-export function ClassVsObjectPlay({ lang }: P) {
-  const presets = [
-    { name: "migration", subject: "'Migración de datos'", hours: 6, billable: true },
-    { name: "training", subject: "'Formación interna'", hours: 3, billable: false },
-    { name: "report", subject: "'Informe a medida'", hours: 2, billable: true },
-  ];
-  const [made, setMade] = useState(1);
-  const [called, setCalled] = useState(false);
-  const cost = (p: (typeof presets)[number]) => (p.billable ? p.hours * 50 : 0);
-
-  return (
-    <div className="w-full">
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <Box
-          title={pick(lang, "LA CLASE · el molde, una vez", "THE CLASS · the mould, once")}
-          tone="brand"
-          rows={[
-            ["String", "subject"],
-            ["Decimal", "hoursSpent"],
-            ["Boolean", "isBillable"],
-            ["Decimal", "cost(rate)"],
-          ]}
-        />
-        <div className="grid min-w-0 gap-2 sm:grid-cols-3">
-          {presets.slice(0, made).map((p) => (
-            <Box
-              key={p.name}
-              pop={p.name}
-              title={`${p.name} · ${pick(lang, "objeto", "object")}`}
-              rows={[
-                ["subject", p.subject],
-                ["hoursSpent", String(p.hours)],
-                ["isBillable", String(p.billable)],
-                ...(called ? ([["cost(50)", `→ ${cost(p)}`]] as Array<[string, string]>) : []),
-              ]}
-            />
-          ))}
-        </div>
-      </div>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Btn onClick={() => setMade((m) => Math.min(3, m + 1))} disabled={made >= 3}>
-          + new ServiceTicket()
-        </Btn>
-        <Btn onClick={() => setCalled(true)}>{pick(lang, "llamar a cost(50) en todos", "call cost(50) on all")}</Btn>
-        <Btn
-          onClick={() => {
-            setMade(1);
-            setCalled(false);
-          }}
-        >
-          ↻
-        </Btn>
-      </div>
-      <p className="t-small mt-3 text-muted" aria-live="polite">
-        {called
-          ? pick(
-              lang,
-              "El mismo método, resultados distintos: cost() lee las horas de la instancia sobre la que lo llamas. Como un campo fórmula: una sola definición, un resultado por registro.",
-              "The same method, different results: cost() reads the hours of the instance you call it on. Like a formula field: one definition, one result per record.",
-            )
-          : pick(
-              lang,
-              "Cada new fabrica un objeto nuevo con los mismos campos y sus propios valores, como cada registro de un objeto de Object Manager. Fabrica dos o tres y luego llama al método.",
-              "Each new builds a new object with the same fields and its own values, like each record of an Object Manager object. Build two or three and then call the method.",
-            )}
-      </p>
     </div>
   );
 }

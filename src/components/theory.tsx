@@ -8,6 +8,7 @@ import { Diagram } from "@/content/diagrams";
 import { RichText } from "./term";
 import { OtterSays } from "./otter";
 import { Scene3D } from "./scene3d";
+import { LiveCode } from "./live-code";
 
 /**
  * Step-by-step diagrams change height from one step to the next. Without this,
@@ -86,9 +87,11 @@ const CALLOUT = {
 } as const;
 
 export function Theory({ blocks, lang }: { blocks: TheoryBlock[]; lang: Lang }) {
+  // Live code uses the full width; the text around it keeps its reading measure.
+  const live = blocks.some((b) => b.type === "livecode");
   return (
     // data-theory: the lesson player finds the block it is reading by position
-    <div data-theory className="max-w-[68ch]">
+    <div data-theory className={live ? "theory-wide" : "max-w-[68ch]"}>
       {blocks.map((b, i) => {
         switch (b.type) {
           case "lead":
@@ -141,7 +144,25 @@ export function Theory({ blocks, lang }: { blocks: TheoryBlock[]; lang: Lang }) 
               />
             );
 
+          case "livecode":
+            return <LiveCode key={i} block={b} lang={lang} />;
+
           case "callout": {
+            if (b.fold) {
+              return (
+                <details key={i} className="fold my-3 rounded-[12px] border border-line bg-surface">
+                  <summary className="t-small flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-semibold text-ink">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="fold-arrow shrink-0 text-brand">
+                      <path d="M4 2l4 4-4 4" />
+                    </svg>
+                    {t(b.title, lang)}
+                  </summary>
+                  <p className="t-small px-4 pb-4 pl-10 leading-relaxed text-ink">
+                    <RichText text={t(b.text, lang)} lang={lang} />
+                  </p>
+                </details>
+              );
+            }
             if (b.voice === "otter") {
               return (
                 <OtterSays key={i} tone="admin" lang={lang} eyebrow={t(b.title, lang)} className="my-7">

@@ -36,7 +36,6 @@ import { AllOrNonePlay, BulkPlay, DmlOpsPlay, LimitsPlay, RecipeOrderPlay, Savep
 import {
   AbstractPlay,
   AccessPlay,
-  ClassVsObjectPlay,
   ConstructorPlay,
   InheritancePlay,
   InnerEnumPlay,
@@ -588,7 +587,6 @@ const REGISTRY: Record<string, (p: P) => React.ReactElement> = {
   "m06-recursion": RecursionPlay,
   "m06-cp-map": FlowToTriggerPlay,
   "m06-old-new": ContextPlay,
-  "m05-class-vs-object": ClassVsObjectPlay,
   "m05-references": ReferencesPlay,
   "m05-constructor": ConstructorPlay,
   "m05-this": ThisPlay,
