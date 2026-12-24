@@ -93,6 +93,9 @@ function lessonParts(lesson: Lesson, lang: Lang): Array<{ text: string; block: n
         add(es ? "Escena 3D interactiva." : "Interactive 3D scene.", i);
         if (b.caption) add(t(b.caption, lang), i);
         break;
+      case "livecode":
+        b.steps.forEach((s) => add(`${t(s.title, lang).replace(/[.?]$/, "")}. ${t(s.text, lang)}`, i));
+        break;
       case "divider":
         break;
     }

@@ -60,28 +60,16 @@ export const l01ClasesObjetos: Lesson = {
       voice: "otter",
     },
     {
-      type: "diagram",
-      id: "m05-class-vs-object",
-      caption: {
-        es: "Una clase, muchas instancias. Todas tienen los mismos campos; cada una, sus propios valores.",
-        en: "One class, many instances. They all have the same fields; each has its own values.",
-      },
-    },
-    {
-      type: "h",
-      text: { es: "Anatomía de una clase", en: "Anatomy of a class" },
-    },
-    {
-      type: "code",
-      code: {
-        es: `public class ServiceTicket {
-
-    // Atributos: los «campos» de la clase
+      type: "livecode",
+      parts: [
+        {
+          file: "ServiceTicket.cls",
+          code: {
+            es: `public class ServiceTicket {
     public String subject;
     public Decimal hoursSpent;
     public Boolean isBillable;
 
-    // Método: una «acción» que usa los atributos
     public Decimal cost(Decimal hourlyRate) {
         if (isBillable != true || hoursSpent == null) {
             return 0;
@@ -89,14 +77,11 @@ export const l01ClasesObjetos: Lesson = {
         return hoursSpent * hourlyRate;
     }
 }`,
-        en: `public class ServiceTicket {
-
-    // Attributes: the class's "fields"
+            en: `public class ServiceTicket {
     public String subject;
     public Decimal hoursSpent;
     public Boolean isBillable;
 
-    // Method: an "action" that uses the attributes
     public Decimal cost(Decimal hourlyRate) {
         if (isBillable != true || hoursSpent == null) {
             return 0;
@@ -104,41 +89,12 @@ export const l01ClasesObjetos: Lesson = {
         return hoursSpent * hourlyRate;
     }
 }`,
-      },
-      caption: {
-        es: "public delante de cada pieza permite usarla desde fuera de la clase. Qué significa exactamente, y cuándo no ponerlo, lo verás en Access Modifiers.",
-        en: "public in front of each piece lets it be used from outside the class. What it means exactly, and when not to use it, comes in Access Modifiers.",
-      },
-    },
-    {
-      type: "list",
-      items: [
-        {
-          es: "public class ServiceTicket { … } declara la clase. Su nombre empieza por mayúscula, como Account: es un tipo.",
-          en: "public class ServiceTicket { … } declares the class. Its name starts with a capital, like Account: it is a type.",
+          },
         },
         {
-          es: "Los atributos se declaran como las variables del Módulo 1, pero dentro de la clase. Todavía no tienen valor: cada instancia pondrá el suyo.",
-          en: "Attributes are declared like the variables from Module 1, but inside the class. They have no value yet: each instance will set its own.",
-        },
-        {
-          es: "Un método tiene tipo de retorno (Decimal), nombre (cost), parámetros entre paréntesis (Decimal hourlyRate) y un bloque. return devuelve el valor y termina el método.",
-          en: "A method has a return type (Decimal), a name (cost), parameters in brackets (Decimal hourlyRate) and a block. return hands back the value and ends the method.",
-        },
-        {
-          es: "Si un método no devuelve nada, su tipo de retorno es void, como el de System.debug.",
-          en: "If a method returns nothing, its return type is void, like System.debug's.",
-        },
-      ],
-    },
-    {
-      type: "h",
-      text: { es: "Fabricar y usar objetos", en: "Making and using objects" },
-    },
-    {
-      type: "code",
-      code: {
-        es: `ServiceTicket migration = new ServiceTicket();
+          file: "Execute Anonymous",
+          code: {
+            es: `ServiceTicket migration = new ServiceTicket();
 migration.subject = 'Migración de datos';
 migration.hoursSpent = 6;
 migration.isBillable = true;
@@ -148,9 +104,9 @@ training.subject = 'Formación interna';
 training.hoursSpent = 3;
 training.isBillable = false;
 
-System.debug(migration.cost(80));   // 480
-System.debug(training.cost(80));    // 0`,
-        en: `ServiceTicket migration = new ServiceTicket();
+System.debug(migration.cost(80));
+System.debug(training.cost(80));`,
+            en: `ServiceTicket migration = new ServiceTicket();
 migration.subject = 'Data migration';
 migration.hoursSpent = 6;
 migration.isBillable = true;
@@ -160,20 +116,179 @@ training.subject = 'Internal training';
 training.hoursSpent = 3;
 training.isBillable = false;
 
-System.debug(migration.cost(80));   // 480
-System.debug(training.cost(80));    // 0`,
-      },
-      caption: {
-        es: "new ServiceTicket() fabrica una instancia. El punto entra en ella: migration.subject es el campo de esa instancia; migration.cost(80) ejecuta su acción.",
-        en: "new ServiceTicket() produces an instance. The dot goes into it: migration.subject is that instance's field; migration.cost(80) runs its action.",
-      },
-    },
-    {
-      type: "p",
-      text: {
-        es: "El mismo método da resultados distintos porque cada instancia tiene sus propios valores: cuando cost() lee hoursSpent, lee el de la instancia sobre la que lo llamaste. Es lo mismo que un campo fórmula: una única definición, un resultado distinto en cada registro.",
-        en: "The same method gives different results because each instance has its own values: when cost() reads hoursSpent, it reads the one of the instance you called it on. It is the same as a formula field: one definition, a different result on each record.",
-      },
+System.debug(migration.cost(80));
+System.debug(training.cost(80));`,
+          },
+        },
+      ],
+      steps: [
+        {
+          title: { es: "El nombre del molde", en: "The mould's name" },
+          text: {
+            es: "public class ServiceTicket declara la clase. Es como crear un objeto personalizado y ponerle nombre. Empieza por mayúscula, como Account, porque es un tipo.",
+            en: "public class ServiceTicket declares the class. It is like creating a custom object and naming it. It starts with a capital, like Account, because it is a type.",
+          },
+          at: [0, 1, 1],
+          objects: [],
+        },
+        {
+          title: { es: "Sus campos: los atributos", en: "Its fields: the attributes" },
+          text: {
+            es: "Aquí solo dices qué dato guarda cada uno: un texto, un número, un sí o no. Todavía no tienen valor: cada objeto pondrá el suyo.",
+            en: "Here you only say what each one stores: a text, a number, a yes or no. They have no value yet: each object will set its own.",
+          },
+          at: [0, 2, 4],
+          objects: [],
+        },
+        {
+          title: { es: "Lo que sabe hacer: un método", en: "What it can do: a method" },
+          text: {
+            es: "Lee la línea por partes: devuelve un Decimal, se llama cost y necesita recibir una tarifa. Si no devolviera nada, en lugar de Decimal pondría void.",
+            en: "Read the line in pieces: it returns a Decimal, it is called cost and it needs to receive a rate. If it returned nothing, it would say void instead of Decimal.",
+          },
+          at: [0, 6, 6],
+          objects: [],
+        },
+        {
+          title: { es: "Cómo calcula", en: "How it works it out" },
+          text: {
+            es: "Si el parte no es facturable o no tiene horas, devuelve 0. Si no, horas por tarifa. return entrega el resultado y termina el método.",
+            en: "If the ticket is not billable or has no hours, it returns 0. Otherwise, hours times rate. return hands back the result and ends the method.",
+          },
+          at: [0, 7, 10],
+          objects: [],
+        },
+        {
+          title: { es: "Fabricar un objeto con new", en: "Making an object with new" },
+          text: {
+            es: "Ahora otro archivo: el código que usa el molde. new crea un objeto en memoria, con todos sus campos en [[null]]. Míralo aparecer.",
+            en: "Now another file: the code that uses the mould. new creates an object in memory, with all its fields set to [[null]]. Watch it appear.",
+          },
+          at: [1, 1, 1],
+          objects: [
+            {
+              name: "migration",
+              fields: [
+                { name: "subject", value: { es: "null", en: "null" }, fresh: true },
+                { name: "hoursSpent", value: { es: "null", en: "null" }, fresh: true },
+                { name: "isBillable", value: { es: "null", en: "null" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Rellenarlo con el punto", en: "Filling it in with the dot" },
+          text: {
+            es: "El punto entra en el objeto: migration.hoursSpent es el campo hoursSpent de migration, y de ningún otro.",
+            en: "The dot goes into the object: migration.hoursSpent is the hoursSpent field of migration, and of no other.",
+          },
+          at: [1, 2, 4],
+          objects: [
+            {
+              name: "migration",
+              fields: [
+                { name: "subject", value: { es: "Migración de datos", en: "Data migration" }, fresh: true },
+                { name: "hoursSpent", value: { es: "6", en: "6" }, fresh: true },
+                { name: "isBillable", value: { es: "true", en: "true" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Otro new, otro objeto", en: "Another new, another object" },
+          text: {
+            es: "Mismo molde, valores distintos. Cambiar training no toca migration, igual que editar un registro no cambia los demás.",
+            en: "Same mould, different values. Changing training does not touch migration, just as editing one record does not change the others.",
+          },
+          at: [1, 6, 9],
+          objects: [
+            {
+              name: "migration",
+              fields: [
+                { name: "subject", value: { es: "Migración de datos", en: "Data migration" } },
+                { name: "hoursSpent", value: { es: "6", en: "6" } },
+                { name: "isBillable", value: { es: "true", en: "true" } },
+              ],
+            },
+            {
+              name: "training",
+              fields: [
+                { name: "subject", value: { es: "Formación interna", en: "Internal training" }, fresh: true },
+                { name: "hoursSpent", value: { es: "3", en: "3" }, fresh: true },
+                { name: "isBillable", value: { es: "false", en: "false" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Pedirle su coste", en: "Asking for its cost" },
+          text: {
+            es: "migration.cost(80) ejecuta el método con las horas de migration. Es como un campo fórmula: una sola definición y un resultado por registro.",
+            en: "migration.cost(80) runs the method with migration's hours. It is like a formula field: a single definition and one result per record.",
+          },
+          at: [1, 11, 11],
+          objects: [
+            {
+              name: "migration",
+              fields: [
+                { name: "subject", value: { es: "Migración de datos", en: "Data migration" } },
+                { name: "hoursSpent", value: { es: "6", en: "6" }, fresh: true },
+                { name: "isBillable", value: { es: "true", en: "true" }, fresh: true },
+              ],
+              result: { es: "6 × 80 = 480", en: "6 × 80 = 480" },
+            },
+            {
+              name: "training",
+              fields: [
+                { name: "subject", value: { es: "Formación interna", en: "Internal training" } },
+                { name: "hoursSpent", value: { es: "3", en: "3" } },
+                { name: "isBillable", value: { es: "false", en: "false" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿qué devuelve?", en: "Your turn: what does it return?" },
+          text: {
+            es: "Mira los valores de training antes de responder. ¿Cuánto da training.cost(80)?",
+            en: "Look at training's values before you answer. What does training.cost(80) give?",
+          },
+          at: [1, 12, 12],
+          guess: {
+            options: ["480", "240", "0"],
+            answer: 2,
+            right: {
+              es: "Eso es. Tiene 3 horas, pero no es facturable: el if devuelve 0 antes de multiplicar.",
+              en: "That is it. It has 3 hours, but it is not billable: the if returns 0 before multiplying.",
+            },
+            wrong: {
+              es: "Es 0. Tiene 3 horas, pero isBillable es false, y el if devuelve 0 antes de multiplicar.",
+              en: "It is 0. It has 3 hours, but isBillable is false, and the if returns 0 before multiplying.",
+            },
+          },
+          objects: [
+            {
+              name: "migration",
+              fields: [
+                { name: "subject", value: { es: "Migración de datos", en: "Data migration" } },
+                { name: "hoursSpent", value: { es: "6", en: "6" } },
+                { name: "isBillable", value: { es: "true", en: "true" } },
+              ],
+              result: { es: "6 × 80 = 480", en: "6 × 80 = 480" },
+            },
+            {
+              name: "training",
+              fields: [
+                { name: "subject", value: { es: "Formación interna", en: "Internal training" } },
+                { name: "hoursSpent", value: { es: "3", en: "3" }, fresh: true },
+                { name: "isBillable", value: { es: "false", en: "false" }, fresh: true },
+              ],
+              result: { es: "cost(80) = 0", en: "cost(80) = 0" },
+              secret: true,
+            },
+          ],
+        },
+      ],
     },
     {
       type: "h",
@@ -229,6 +344,7 @@ System.debug(training.cost(80));    // 0`,
     {
       type: "callout",
       variant: "tip",
+      fold: true,
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
         es: "Todo lo que el libro dice de clase, objeto, instancia, atributos y el operador punto vale igual en Apex. La diferencia práctica: en tu org, cada clase se guarda en su propio archivo (Setup → Apex Classes, o VS Code) y Salesforce la compila al guardarla. En los ejercicios de este módulo escribirás la clase y, debajo, el código que la usa, como si ya la hubieras guardado y la probaras en Execute Anonymous.",
@@ -252,6 +368,7 @@ System.debug(training.cost(80));    // 0`,
     {
       type: "callout",
       variant: "admin",
+      fold: true,
       title: { es: "¿Y por qué no un Flow? Porque en Flow no hay clases", en: "Why not a Flow? Because Flow has no classes" },
       text: {
         es: "Con franqueza: este módulo es de fundamentos, como el 1 y el 2. Flow no tiene clases, herencia ni interfaces; lo más parecido son los subflows, y cada uno vive por su cuenta. Lo aprendes porque todo lo que viene está hecho de clases: el handler de un trigger, un proceso nocturno, un test. Donde el presupuesto sí choca con Flow (piezas que cambian cada trimestre) te lo señalo en su lección.",

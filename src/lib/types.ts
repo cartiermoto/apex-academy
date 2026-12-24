@@ -36,7 +36,34 @@ export interface GlossaryEntry {
 /* Theory                                                                     */
 /* -------------------------------------------------------------------------- */
 
+/** An object as it stands in memory at one step of a "livecode" block. */
+export interface LiveObject {
+  name: string;
+  fields: Array<{ name: string; value: L; /** set by the lines of this step */ fresh?: boolean }>;
+  /** what a method call on it returns */
+  result?: L;
+  /** the result stays hidden until the step's guess is answered */
+  secret?: boolean;
+}
+
+export interface LiveStep {
+  title: L;
+  text: L;
+  /** lines being explained: [file index, first line, last line], lines from 1 */
+  at: [number, number, number];
+  objects: LiveObject[];
+  guess?: { options: string[]; answer: number; right: L; wrong: L };
+}
+
+/** Code explained step by step, next to the objects it leaves in memory. */
+export interface LiveCodeBlock {
+  type: "livecode";
+  parts: Array<{ file: string; code: L }>;
+  steps: LiveStep[];
+}
+
 export type TheoryBlock =
+  | LiveCodeBlock
   | { type: "lead"; text: L }
   | { type: "p"; text: L }
   | { type: "h"; text: L }
@@ -50,6 +77,8 @@ export type TheoryBlock =
       text: L;
       /** "otter": told by the mascot, in first person, as a speech bubble */
       voice?: "otter";
+      /** starts closed: extra reading that must not compete with the lesson */
+      fold?: boolean;
     }
   | { type: "table"; head: L[]; rows: L[][] }
   | { type: "diagram"; id: string; caption?: L }

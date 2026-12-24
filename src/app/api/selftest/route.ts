@@ -77,6 +77,11 @@ export async function GET() {
         } else if (b.type === "table") {
           b.rows.flat().forEach((c) => richStrings.push(...both(c)));
           b.head.forEach((h) => both(h).forEach((s) => plainStrings.push(["table head", s])));
+        } else if (b.type === "livecode") {
+          b.steps.forEach((s) => {
+            richStrings.push(...both(s.text));
+            both(s.title).forEach((x) => plainStrings.push(["live step title", x]));
+          });
         } else if (b.type === "h") both(b.text).forEach((s) => plainStrings.push(["heading", s]));
         else if ((b.type === "diagram" || b.type === "code" || b.type === "scene3d") && b.caption)
           both(b.caption).forEach((s) => plainStrings.push(["caption", s]));
@@ -110,7 +115,18 @@ export async function GET() {
       const diagramIds = lesson.theory
         .filter((b) => b.type === "diagram")
         .map((b) => (b as { id: string }).id);
-      if (diagramIds.length === 0) {
+      const liveBlocks = lesson.theory.filter((b) => b.type === "livecode");
+      for (const b of liveBlocks) {
+        b.steps.forEach((s, i) => {
+          const [part, from, to] = s.at;
+          for (const lang of ["es", "en"] as Lang[]) {
+            const total = b.parts[part]?.code[lang].split("\n").length ?? 0;
+            if (from < 1 || to < from || to > total) failures.push({ lesson: lesson.id, lang, problem: `live step ${i + 1} points outside its code` });
+          }
+          if (s.guess && !s.guess.options[s.guess.answer]) failures.push({ lesson: lesson.id, problem: `live step ${i + 1}: no right option` });
+        });
+      }
+      if (diagramIds.length === 0 && liveBlocks.length === 0) {
         failures.push({ lesson: lesson.id, problem: "no diagram in theory" });
       }
     }

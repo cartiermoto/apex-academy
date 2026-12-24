@@ -46,8 +46,11 @@ export function LessonView({
     { id: "exercise", label: t(ui.exercise, lang), done: exerciseDone },
   ];
 
+  // Live code needs room for the explanation and the code side by side.
+  const wide = lesson.theory.some((b) => b.type === "livecode");
+
   return (
-    <main className="mx-auto w-full max-w-[880px] px-5 py-8 sm:px-8 sm:py-12 lg:px-12">
+    <main className={`mx-auto w-full ${wide ? "max-w-[1180px]" : "max-w-[880px]"} px-5 py-8 sm:px-8 sm:py-12 lg:px-12`}>
       {/* --------------------------------------------------------- header */}
       <header>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
