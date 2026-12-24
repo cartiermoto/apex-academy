@@ -2077,3 +2077,47 @@ body.audio-open main {
   .game-pop { animation: none; opacity: 0; }
   .game-bump, .game-shake { animation: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Concept memory: flashcards that turn over and code with blanks to fill in.
+   --------------------------------------------------------------------------- */
+.flip-stage {
+  perspective: 1400px;
+}
+.flip-in {
+  animation: flip-in 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes flip-in {
+  0% { transform: rotateY(-88deg); opacity: 0.2; }
+  100% { transform: rotateY(0); opacity: 1; }
+}
+.recall-blank {
+  height: 1.75em;
+  padding: 0 6px;
+  border: 1px solid var(--c-border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--c-surface);
+  color: var(--c-code-text);
+  font: inherit;
+  outline: none;
+}
+.recall-blank:focus-visible {
+  border-color: var(--c-brand);
+  box-shadow: 0 0 0 3px var(--c-brand-ring);
+}
+.recall-blank[data-mark="ok"] {
+  border-color: var(--c-brand);
+  background: var(--c-brand-soft);
+}
+.recall-blank[data-mark="bad"] {
+  border-color: var(--c-danger);
+  background: var(--c-danger-soft);
+}
+/* iOS zooms the whole page when a field under 16px takes the focus. */
+@media (pointer: coarse) {
+  .recall-blank { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-in { animation: none; }
+}
