@@ -8,14 +8,14 @@ export const l11InternasEnums: Lesson = {
   minutes: 22,
   warmup: {
     title: { es: "¿Te acuerdas? · Repaso de la lección 10", en: "Remember? · Review of lesson 10" },
-    prompt: { es: "Añades una tercera regla de scoring que implementa LeadScoringRule. ¿Cuántas líneas del bucle cambian?", en: "You add a third scoring rule implementing LeadScoringRule. How many lines of the loop change?" },
+    prompt: { es: "Mañana el presupuesto cobra también una formación, con una clase nueva que implementa Billable. ¿Cuántas líneas del bucle que suma el subtotal cambian?", en: "Tomorrow the quote also charges for a training course, with a new class that implements Billable. How many lines of the loop that adds up the subtotal change?" },
     options: [
       { es: "Ninguna", en: "None" },
-      { es: "Una por regla", en: "One per rule" },
+      { es: "Una por cada clase nueva", en: "One per new class" },
       { es: "Hay que reescribirlo", en: "It has to be rewritten" },
     ],
     answer: 0,
-    explain: { es: "Ninguna: el bucle solo conoce el contrato. Añades la regla a la lista y listo.", en: "None: the loop only knows the contract. You add the rule to the list and that is it." },
+    explain: { es: "Ninguna: el bucle solo conoce el contrato. Añades la formación a la lista y listo.", en: "None: the loop only knows the contract. You add the training course to the list and that is it." },
   },
   title: { es: "Clases internas y Enums", en: "Inner classes and Enums" },
   summary: {
@@ -407,272 +407,406 @@ switch on t {
 
   exercise: {
     prompt: {
-      es: "TAREA 11 DE 12 · Soporte también forma parte del motor: los casos de los clientes que renuevan se reparten por nivel. Soporte quiere dejar de repartir casos comparando textos. Escribe un enrutador con un enum para los niveles y un wrapper con el resultado de cada asignación.",
-      en: "TASK 11 OF 12 · Support is part of the engine too: renewing customers' cases are routed by tier. Support wants to stop routing cases by comparing text. Write a router with an enum for the tiers and a wrapper holding each assignment's result.",
+      es: "TAREA 11 DE 12 · Volvemos al presupuesto de la tarea 6. Ventas necesita saber en qué punto está cada uno (borrador, enviado o aceptado) y un Boolean ya no basta. Finanzas, además, quiere ver cada línea con su concepto, no solo el subtotal, sin que nadie de fuera pueda colar una línea ni cambiar las que hay.",
+      en: "TASK 11 OF 12 · Back to task 6's quote. Sales needs to know where each one stands (draft, sent or accepted) and a Boolean is no longer enough. Finance also wants to see every line with its description, not just the subtotal, without anyone outside being able to slip a line in or change the existing ones.",
     },
     brief: [
       {
-        es: "Clase pública CaseRouter con un enum público Tier con los valores STANDARD, PRIORITY y CRITICAL.",
-        en: "Public class CaseRouter with a public enum Tier holding STANDARD, PRIORITY and CRITICAL.",
+        es: "Dentro de RenewalQuote, un enum QuoteStatus con DRAFT, SENT y ACCEPTED, y una propiedad status de solo lectura que sustituye a isSent. El presupuesto nace en DRAFT.",
+        en: "Inside RenewalQuote, an enum QuoteStatus with DRAFT, SENT and ACCEPTED, and a read-only property status that replaces isSent. The quote is born in DRAFT.",
       },
       {
-        es: "Una clase interna pública Assignment con caseSubject (String), tier (Tier) y slaHours (Integer).",
-        en: "A public inner class Assignment with caseSubject (String), tier (Tier) and slaHours (Integer).",
+        es: "Una clase interna Line con dos propiedades de solo lectura, label (texto) y amount (Decimal), y un constructor que las reciba.",
+        en: "An inner class Line with two read-only properties, label (text) and amount (Decimal), and a constructor that takes them.",
       },
       {
-        es: "Un método estático route(Case c) que devuelva un Assignment: Priority 'High' es CRITICAL, 'Medium' es PRIORITY y el resto STANDARD. Las horas salen de un switch sobre el tier: 4, 24 y 72.",
-        en: "A static method route(Case c) returning an Assignment: Priority 'High' is CRITICAL, 'Medium' is PRIORITY and the rest STANDARD. The hours come from a switch on the tier: 4, 24 and 72.",
+        es: "Las líneas se guardan en una lista privada. addLine recibe ahora el concepto y el importe, crea la Line y suma; solo se puede añadir en DRAFT. markSent pasa a SENT.",
+        en: "The lines are kept in a private list. addLine now takes the description and the amount, creates the Line and adds it up; adding is only allowed in DRAFT. markSent moves to SENT.",
       },
       {
-        es: "Debajo: enruta un caso de prioridad 'Medium' y guarda el resultado en una variable del tipo de la clase interna.",
-        en: "Below: route a 'Medium' priority case and store the result in a variable of the inner class's type.",
+        es: "getLines() devuelve una copia de la lista, y statusLabel() traduce el estado con un switch: Borrador, Enviado o Aceptado.",
+        en: "getLines() returns a copy of the list, and statusLabel() translates the status with a switch: Draft, Sent or Accepted.",
+      },
+      {
+        es: "Debajo: crea acmeQuote, añade 'Implantación' por 760, envíalo, guarda la primera línea en una variable de tipo RenewalQuote.Line y muestra su concepto y el estado.",
+        en: "Below: create acmeQuote, add 'Implementation' for 760, send it, store the first line in a variable of type RenewalQuote.Line and show its description and the status.",
       },
     ],
     starter: {
-      es: `// CASO: el motor comercial de Northwind Trading
-// Tarea 11 de 12: un enrutador con valores cerrados y un resultado con forma.
+      es: `// CASO: el presupuesto de renovación de Northwind Trading
+// Ya resuelto (tareas 1-10): horas, renovación, precios, planes de soporte, descuentos, formato y Billable.
+// Tarea 11 de 12: los estados del presupuesto y sus líneas.
 
-// 1. CaseRouter con su enum, su clase interna y route().
+// El presupuesto de la tarea 6 (en su archivo).
+public class RenewalQuote {
+    public Decimal subtotal { get; private set; }
+    public Boolean isSent { get; private set; }
 
+    public RenewalQuote() {
+        this.subtotal = 0;
+        this.isSent = false;
+    }
 
-// 2. Uso.
+    public Boolean addLine(Decimal amount) {
+        if (!canAdd(amount)) {
+            return false;
+        }
+        subtotal += amount;
+        return true;
+    }
+
+    public void markSent() {
+        isSent = true;
+    }
+
+    private Boolean canAdd(Decimal amount) {
+        return !isSent && amount != null && amount > 0;
+    }
+}
+
+// Uso.
 `,
-      en: `// CASE: Northwind Trading's commercial engine
-// Task 11 of 12: a router with closed values and a shaped result.
+      en: `// CASE: Northwind Trading's renewal quote
+// Already solved (tasks 1-10): hours, renewal, prices, support plans, discounts, format and Billable.
+// Task 11 of 12: the quote's statuses and its lines.
 
-// 1. CaseRouter with its enum, its inner class and route().
+// The quote from task 6 (in its own file).
+public class RenewalQuote {
+    public Decimal subtotal { get; private set; }
+    public Boolean isSent { get; private set; }
 
+    public RenewalQuote() {
+        this.subtotal = 0;
+        this.isSent = false;
+    }
 
-// 2. Usage.
+    public Boolean addLine(Decimal amount) {
+        if (!canAdd(amount)) {
+            return false;
+        }
+        subtotal += amount;
+        return true;
+    }
+
+    public void markSent() {
+        isSent = true;
+    }
+
+    private Boolean canAdd(Decimal amount) {
+        return !isSent && amount != null && amount > 0;
+    }
+}
+
+// Usage.
 `,
     },
     hints: [
       {
-        es: "Yo lo pensaría como un objeto con su picklist y su fila de informe: todo vive dentro de las llaves de CaseRouter, el enum, la clase interna y el método. Desde fuera, los tipos se nombran con CaseRouter. delante.",
-        en: "I would think of it as an object with its picklist and its report row: everything lives inside CaseRouter's braces, the enum, the inner class and the method. From outside, the types are named with CaseRouter. in front.",
+        es: "Yo lo dividiría en tres cambios sobre la clase de la tarea 6: el checkbox isSent se convierte en un picklist (el enum), cada línea pasa a ser una pequeña fila con su concepto y su importe (la clase interna), y el estado se traduce a texto con un switch.",
+        en: "I would split it into three changes to task 6's class: the isSent checkbox becomes a picklist (the enum), each line becomes a small row with its description and its amount (the inner class), and the status is translated to text with a switch.",
       },
       {
-        es: "Lo que me ayudó: public enum Tier { STANDARD, PRIORITY, CRITICAL } · public class Assignment { … public Tier tier; … }. En route: primero decide el tier con if/else if (o switch sobre Priority), después switch on result.tier con when CRITICAL, when PRIORITY y when else.",
-        en: "What helped me: public enum Tier { STANDARD, PRIORITY, CRITICAL } — public class Assignment { … public Tier tier; … } — in route: first decide the tier with if/else if (or a switch on Priority), then switch on result.tier with when CRITICAL, when PRIORITY and when else.",
+        es: "Lo que me ayudó: el enum y la clase Line van dentro de las llaves de RenewalQuote. La lista de líneas es private, y getLines() devuelve lines.clone() para que nadie de fuera pueda añadir una saltándose addLine. En los when, el valor va sin prefijo.",
+        en: "What helped me: the enum and the Line class go inside RenewalQuote's braces. The list of lines is private, and getLines() returns lines.clone() so nobody outside can add one by skipping addLine. In the whens, the value goes without a prefix.",
       },
       {
-        es: "Te dejo el uso: CaseRouter.Assignment a = CaseRouter.route(new Case(Subject = '…', Priority = 'Medium')); debería dar PRIORITY y 24 horas.",
-        en: "Here is the usage: CaseRouter.Assignment a = CaseRouter.route(new Case(Subject = '…', Priority = 'Medium')); — it should give PRIORITY and 24 hours.",
+        es: "Te dejo el esquema: public enum QuoteStatus { DRAFT, SENT, ACCEPTED } public class Line { public String label { get; private set; } … } public QuoteStatus status { get; private set; } private List<Line> lines; … lines.add(new Line(label, amount)); … return lines.clone(); … switch on status { when DRAFT { … } … }",
+        en: "Here is the outline: public enum QuoteStatus { DRAFT, SENT, ACCEPTED } public class Line { public String label { get; private set; } … } public QuoteStatus status { get; private set; } private List<Line> lines; … lines.add(new Line(label, amount)); … return lines.clone(); … switch on status { when DRAFT { … } … }",
       },
     ],
     solution: {
-      es: `public class CaseRouter {
-    public enum Tier { STANDARD, PRIORITY, CRITICAL }
+      es: `public class RenewalQuote {
+    public enum QuoteStatus { DRAFT, SENT, ACCEPTED }
 
-    public class Assignment {
-        public String caseSubject;
-        public Tier tier;
-        public Integer slaHours;
+    public class Line {
+        public String label { get; private set; }
+        public Decimal amount { get; private set; }
+
+        public Line(String label, Decimal amount) {
+            this.label = label;
+            this.amount = amount;
+        }
     }
 
-    public static Assignment route(Case c) {
-        Assignment result = new Assignment();
-        result.caseSubject = c.Subject;
+    public QuoteStatus status { get; private set; }
+    public Decimal subtotal { get; private set; }
+    private List<Line> lines;
 
-        if (c.Priority == 'High') {
-            result.tier = Tier.CRITICAL;
-        } else if (c.Priority == 'Medium') {
-            result.tier = Tier.PRIORITY;
-        } else {
-            result.tier = Tier.STANDARD;
+    public RenewalQuote() {
+        this.status = QuoteStatus.DRAFT;
+        this.subtotal = 0;
+        this.lines = new List<Line>();
+    }
+
+    public Boolean addLine(String label, Decimal amount) {
+        if (!canAdd(amount)) {
+            return false;
         }
+        lines.add(new Line(label, amount));
+        subtotal += amount;
+        return true;
+    }
 
-        switch on result.tier {
-            when CRITICAL {
-                result.slaHours = 4;
+    public void markSent() {
+        status = QuoteStatus.SENT;
+    }
+
+    public List<Line> getLines() {
+        return lines.clone();
+    }
+
+    public String statusLabel() {
+        String text;
+        switch on status {
+            when DRAFT {
+                text = 'Borrador';
             }
-            when PRIORITY {
-                result.slaHours = 24;
+            when SENT {
+                text = 'Enviado';
             }
             when else {
-                result.slaHours = 72;
+                text = 'Aceptado';
             }
         }
-        return result;
+        return text;
+    }
+
+    private Boolean canAdd(Decimal amount) {
+        return status == QuoteStatus.DRAFT && amount != null && amount > 0;
     }
 }
 
 // Uso
-CaseRouter.Assignment assignment = CaseRouter.route(new Case(Subject = 'Error en la factura', Priority = 'Medium'));
-System.debug(assignment.tier.name() + ' · ' + assignment.slaHours);   // PRIORITY · 24`,
-      en: `public class CaseRouter {
-    public enum Tier { STANDARD, PRIORITY, CRITICAL }
+RenewalQuote acmeQuote = new RenewalQuote();
+acmeQuote.addLine('Implantación', 760);
+acmeQuote.markSent();
+RenewalQuote.Line firstLine = acmeQuote.getLines()[0];
+System.debug(firstLine.label + ' · ' + acmeQuote.statusLabel());   // Implantación · Enviado`,
+      en: `public class RenewalQuote {
+    public enum QuoteStatus { DRAFT, SENT, ACCEPTED }
 
-    public class Assignment {
-        public String caseSubject;
-        public Tier tier;
-        public Integer slaHours;
+    public class Line {
+        public String label { get; private set; }
+        public Decimal amount { get; private set; }
+
+        public Line(String label, Decimal amount) {
+            this.label = label;
+            this.amount = amount;
+        }
     }
 
-    public static Assignment route(Case c) {
-        Assignment result = new Assignment();
-        result.caseSubject = c.Subject;
+    public QuoteStatus status { get; private set; }
+    public Decimal subtotal { get; private set; }
+    private List<Line> lines;
 
-        if (c.Priority == 'High') {
-            result.tier = Tier.CRITICAL;
-        } else if (c.Priority == 'Medium') {
-            result.tier = Tier.PRIORITY;
-        } else {
-            result.tier = Tier.STANDARD;
+    public RenewalQuote() {
+        this.status = QuoteStatus.DRAFT;
+        this.subtotal = 0;
+        this.lines = new List<Line>();
+    }
+
+    public Boolean addLine(String label, Decimal amount) {
+        if (!canAdd(amount)) {
+            return false;
         }
+        lines.add(new Line(label, amount));
+        subtotal += amount;
+        return true;
+    }
 
-        switch on result.tier {
-            when CRITICAL {
-                result.slaHours = 4;
+    public void markSent() {
+        status = QuoteStatus.SENT;
+    }
+
+    public List<Line> getLines() {
+        return lines.clone();
+    }
+
+    public String statusLabel() {
+        String text;
+        switch on status {
+            when DRAFT {
+                text = 'Draft';
             }
-            when PRIORITY {
-                result.slaHours = 24;
+            when SENT {
+                text = 'Sent';
             }
             when else {
-                result.slaHours = 72;
+                text = 'Accepted';
             }
         }
-        return result;
+        return text;
+    }
+
+    private Boolean canAdd(Decimal amount) {
+        return status == QuoteStatus.DRAFT && amount != null && amount > 0;
     }
 }
 
 // Usage
-CaseRouter.Assignment assignment = CaseRouter.route(new Case(Subject = 'Invoice error', Priority = 'Medium'));
-System.debug(assignment.tier.name() + ' · ' + assignment.slaHours);   // PRIORITY · 24`,
+RenewalQuote acmeQuote = new RenewalQuote();
+acmeQuote.addLine('Implementation', 760);
+acmeQuote.markSent();
+RenewalQuote.Line firstLine = acmeQuote.getLines()[0];
+System.debug(firstLine.label + ' · ' + acmeQuote.statusLabel());   // Implementation · Sent`,
     },
     checks: [
       {
         id: "m05-l11-c1",
         label: {
-          es: "CaseRouter declara el enum Tier con sus tres valores",
-          en: "CaseRouter declares the Tier enum with its three values",
+          es: "RenewalQuote declara el enum QuoteStatus con sus tres estados",
+          en: "RenewalQuote declares the QuoteStatus enum with its three statuses",
         },
-        rule: {
-          op: "all",
-          of: [
-            { op: "match", pattern: "public\\s+class\\s+CaseRouter\\s*\\{" },
-            {
-              op: "match",
-              pattern: "public\\s+enum\\s+Tier\\s*\\{\\s*STANDARD\\s*,\\s*PRIORITY\\s*,\\s*CRITICAL\\s*\\}",
-              flags: "",
-            },
-          ],
-        },
+        rule: { op: "match", pattern: "public\\s+enum\\s+QuoteStatus\\s*\\{\\s*DRAFT\\s*,\\s*SENT\\s*,\\s*ACCEPTED\\s*\\}" },
         onFail: {
-          es: "Dentro de CaseRouter: public enum Tier { STANDARD, PRIORITY, CRITICAL }",
-          en: "Inside CaseRouter: public enum Tier { STANDARD, PRIORITY, CRITICAL }",
+          es: "Dentro de la clase: public enum QuoteStatus { DRAFT, SENT, ACCEPTED }",
+          en: "Inside the class: public enum QuoteStatus { DRAFT, SENT, ACCEPTED }",
         },
         otter: {
-          es: "El enum es tu picklist restringido, pero vigilado por el compilador: dentro de CaseRouter, public enum Tier { STANDARD, PRIORITY, CRITICAL }",
-          en: "The enum is your restricted picklist, but guarded by the compiler: inside CaseRouter, public enum Tier { STANDARD, PRIORITY, CRITICAL }",
+          es: "Es un picklist restringido que vigila el compilador: public enum QuoteStatus { DRAFT, SENT, ACCEPTED }, dentro de RenewalQuote.",
+          en: "It is a restricted picklist that the compiler watches over: public enum QuoteStatus { DRAFT, SENT, ACCEPTED }, inside RenewalQuote.",
         },
       },
       {
         id: "m05-l11-c2",
         label: {
-          es: "La clase interna Assignment tiene sus tres atributos, uno de tipo Tier",
-          en: "The Assignment inner class has its three attributes, one of type Tier",
+          es: "La clase interna Line guarda concepto e importe en solo lectura",
+          en: "The inner class Line keeps the description and the amount read-only",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "public\\s+class\\s+Assignment\\s*\\{" },
-            { op: "match", pattern: "public\\s+String\\s+caseSubject\\s*;" },
-            { op: "match", pattern: "public\\s+Tier\\s+tier\\s*;" },
-            { op: "match", pattern: "public\\s+Integer\\s+slaHours\\s*;" },
+            { op: "match", pattern: "public\\s+class\\s+Line\\s*\\{" },
+            { op: "match", pattern: "public\\s+String\\s+label\\s*\\{\\s*get\\s*;\\s*private\\s+set\\s*;\\s*\\}" },
+            { op: "match", pattern: "public\\s+Decimal\\s+amount\\s*\\{\\s*get\\s*;\\s*private\\s+set\\s*;\\s*\\}" },
+            { op: "match", pattern: "public\\s+Line\\s*\\(\\s*String\\s+\\w+\\s*,\\s*Decimal\\s+\\w+\\s*\\)" },
           ],
         },
         onFail: {
-          es: "public class Assignment { public String caseSubject; public Tier tier; public Integer slaHours; }. Dentro de CaseRouter.",
-          en: "public class Assignment { public String caseSubject; public Tier tier; public Integer slaHours; } — inside CaseRouter.",
+          es: "public class Line { public String label { get; private set; } public Decimal amount { get; private set; } public Line(String label, Decimal amount) { … } }",
+          en: "public class Line { public String label { get; private set; } public Decimal amount { get; private set; } public Line(String label, Decimal amount) { … } }",
         },
         otter: {
-          es: "Assignment es tu fila de informe a medida, con columnas de varios sitios: public class Assignment { public String caseSubject; public Tier tier; public Integer slaHours; }, dentro de CaseRouter.",
-          en: "Assignment is your made-to-measure report row, with columns from several places: public class Assignment { public String caseSubject; public Tier tier; public Integer slaHours; }, inside CaseRouter.",
+          es: "Es como la fila de un informe: un objeto pequeño con su concepto y su importe, que se leen pero no se cambian. public class Line { public String label { get; private set; } … }, con su constructor.",
+          en: "It is like a report row: a small object with its description and its amount, which can be read but not changed. public class Line { public String label { get; private set; } … }, with its constructor.",
         },
       },
       {
         id: "m05-l11-c3",
         label: {
-          es: "route es estático, devuelve un Assignment y fija los tres niveles",
-          en: "route is static, returns an Assignment and sets all three tiers",
+          es: "status sustituye a isSent: nace en DRAFT y markSent lo pasa a SENT",
+          en: "status replaces isSent: it starts in DRAFT and markSent moves it to SENT",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "public\\s+static\\s+Assignment\\s+route\\s*\\(\\s*Case\\s+\\w+\\s*\\)" },
-            { op: "match", pattern: "Tier\\.CRITICAL", flags: "" },
-            { op: "match", pattern: "Tier\\.PRIORITY", flags: "" },
-            { op: "match", pattern: "Tier\\.STANDARD", flags: "" },
-            { op: "match", pattern: "return\\s+\\w+\\s*;" },
+            { op: "match", pattern: "public\\s+QuoteStatus\\s+status\\s*\\{\\s*get\\s*;\\s*private\\s+set\\s*;\\s*\\}" },
+            { op: "match", pattern: "status\\s*=\\s*QuoteStatus\\.DRAFT\\s*;" },
+            { op: "match", pattern: "status\\s*=\\s*QuoteStatus\\.SENT\\s*;" },
+            { op: "absent", pattern: "isSent" },
           ],
         },
         onFail: {
-          es: "public static Assignment route(Case c) { … } que cree el Assignment, le asigne Tier.CRITICAL, Tier.PRIORITY o Tier.STANDARD según la prioridad y lo devuelva.",
-          en: "public static Assignment route(Case c) { … } that creates the Assignment, sets Tier.CRITICAL, Tier.PRIORITY or Tier.STANDARD by priority, and returns it.",
+          es: "public QuoteStatus status { get; private set; }; en el constructor, status = QuoteStatus.DRAFT;, y en markSent(), status = QuoteStatus.SENT;. Ya no queda ningún isSent.",
+          en: "public QuoteStatus status { get; private set; }; in the constructor, status = QuoteStatus.DRAFT;, and in markSent(), status = QuoteStatus.SENT;. No isSent is left.",
         },
         otter: {
-          es: "route es el reparto, como una regla de asignación de casos: public static Assignment route(Case c) { … }, que crea el Assignment, le asigna Tier.CRITICAL, Tier.PRIORITY o Tier.STANDARD según la prioridad y lo devuelve.",
-          en: "route is the routing, like a case assignment rule: public static Assignment route(Case c) { … }, which creates the Assignment, sets Tier.CRITICAL, Tier.PRIORITY or Tier.STANDARD from the priority and returns it.",
+          es: "El Boolean se queda corto, como un checkbox donde hace falta un picklist: public QuoteStatus status { get; private set; }, que empieza en QuoteStatus.DRAFT, y markSent() lo pasa a QuoteStatus.SENT. Quita isSent.",
+          en: "The Boolean falls short, like a checkbox where a picklist is needed: public QuoteStatus status { get; private set; }, which starts at QuoteStatus.DRAFT, and markSent() moves it to QuoteStatus.SENT. Remove isSent.",
         },
       },
       {
         id: "m05-l11-c4",
         label: {
-          es: "Las horas salen de un switch sobre el tier, con los when sin prefijo",
-          en: "The hours come from a switch on the tier, with unprefixed whens",
+          es: "Las líneas viven en una lista privada y addLine solo añade en borrador",
+          en: "The lines live in a private list and addLine only adds in draft",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "switch\\s+on\\s+[\\w.]*tier\\s*\\{" },
-            { op: "match", pattern: "when\\s+CRITICAL\\s*\\{[^}]*=\\s*4\\s*;", flags: "" },
-            { op: "match", pattern: "when\\s+PRIORITY\\s*\\{[^}]*=\\s*24\\s*;", flags: "" },
-            { op: "match", pattern: "when\\s+else\\s*\\{[^}]*=\\s*72\\s*;" },
+            { op: "match", pattern: "private\\s+List<\\s*Line\\s*>\\s+lines\\s*;" },
+            { op: "match", pattern: "lines\\s*=\\s*new\\s+List<\\s*Line\\s*>\\s*\\(\\s*\\)" },
+            { op: "match", pattern: "public\\s+Boolean\\s+addLine\\s*\\(\\s*String\\s+\\w+\\s*,\\s*Decimal\\s+\\w+\\s*\\)" },
+            { op: "match", pattern: "lines\\.add\\s*\\(\\s*new\\s+Line\\s*\\(" },
+            { op: "match", pattern: "status\\s*==\\s*QuoteStatus\\.DRAFT" },
+            { op: "match", pattern: "return\\s+(this\\.)?lines\\.clone\\s*\\(\\s*\\)\\s*;" },
           ],
         },
         onFail: {
-          es: "switch on result.tier { when CRITICAL { … 4 } when PRIORITY { … 24 } when else { … 72 } }. En los when de un enum va solo el valor.",
-          en: "switch on result.tier { when CRITICAL { … 4 } when PRIORITY { … 24 } when else { … 72 } } — an enum's whens take just the value.",
+          es: "private List<Line> lines; (creada en el constructor). addLine(String label, Decimal amount) hace lines.add(new Line(label, amount));, canAdd exige status == QuoteStatus.DRAFT y getLines() devuelve lines.clone().",
+          en: "private List<Line> lines; (created in the constructor). addLine(String label, Decimal amount) does lines.add(new Line(label, amount));, canAdd requires status == QuoteStatus.DRAFT and getLines() returns lines.clone().",
         },
         otter: {
-          es: "Las horas salen del nivel, como un switch sobre un picklist, pero en los when de un enum va solo el valor, sin prefijo: switch on result.tier { when CRITICAL { … 4 } when PRIORITY { … 24 } when else { … 72 } }",
-          en: "The hours come from the tier, like a switch on a picklist, but an enum's whens carry just the value, with no prefix: switch on result.tier { when CRITICAL { … 4 } when PRIORITY { … 24 } when else { … 72 } }",
+          es: "La lista es privada y getLines() entrega una copia, como un informe que deja ver los registros sin editarlos: return lines.clone();. addLine crea la Line, y canAdd solo deja pasar en QuoteStatus.DRAFT.",
+          en: "The list is private and getLines() hands over a copy, like a report that lets you see the records without editing them: return lines.clone();. addLine creates the Line, and canAdd only lets it through in QuoteStatus.DRAFT.",
         },
         onPass: {
-          es: "Si alguien escribe when CRITCAL, no compila. Con textos, ese caso habría caído en when else sin avisar.",
-          en: "If someone writes when CRITCAL, it does not compile. With text, that case would have fallen into when else without warning.",
+          es: "Nadie de fuera puede colar una línea: la copia y las propiedades de solo lectura lo impiden.",
+          en: "Nobody outside can slip a line in: the copy and the read-only properties prevent it.",
         },
       },
       {
         id: "m05-l11-c5",
         label: {
-          es: "El uso guarda el resultado en una variable CaseRouter.Assignment",
-          en: "The usage stores the result in a CaseRouter.Assignment variable",
+          es: "statusLabel() traduce el estado con un switch, sin prefijo en los when",
+          en: "statusLabel() translates the status with a switch, with no prefix in the whens",
         },
         rule: {
-          op: "match",
-          pattern: "CaseRouter\\.Assignment\\s+\\w+\\s*=\\s*CaseRouter\\.route\\(\\s*new\\s+Case\\s*\\([^)]*Priority\\s*=\\s*'Medium'[^)]*\\)\\s*\\)",
+          op: "all",
+          of: [
+            { op: "match", pattern: "public\\s+String\\s+statusLabel\\s*\\(\\s*\\)" },
+            { op: "match", pattern: "switch\\s+on\\s+status" },
+            { op: "match", pattern: "when\\s+DRAFT" },
+            { op: "match", pattern: "when\\s+SENT" },
+            { op: "absent", pattern: "when\\s+QuoteStatus\\." },
+          ],
         },
         onFail: {
-          es: "CaseRouter.Assignment a = CaseRouter.route(new Case(Subject = '…', Priority = 'Medium'));",
-          en: "CaseRouter.Assignment a = CaseRouter.route(new Case(Subject = '…', Priority = 'Medium'));",
+          es: "public String statusLabel() con switch on status { when DRAFT { … } when SENT { … } when else { … } }. En los when va el valor solo, sin QuoteStatus. delante.",
+          en: "public String statusLabel() with switch on status { when DRAFT { … } when SENT { … } when else { … } }. The whens carry the bare value, with no QuoteStatus. in front.",
         },
         otter: {
-          es: "Desde fuera, el tipo interno se nombra con su clase delante: CaseRouter.Assignment a = CaseRouter.route(new Case(Subject = '…', Priority = 'Medium'));",
-          en: "From outside, the inner type is named with its class in front: CaseRouter.Assignment a = CaseRouter.route(new Case(Subject = '…', Priority = 'Medium'));",
+          es: "Igual que con el enum de la teoría, en los when va el valor a secas: switch on status { when DRAFT { … } when SENT { … } when else { … } }.",
+          en: "Just like the enum in the theory, the whens carry the bare value: switch on status { when DRAFT { … } when SENT { … } when else { … } }.",
+        },
+      },
+      {
+        id: "m05-l11-c6",
+        label: {
+          es: "El uso guarda una línea en una variable RenewalQuote.Line",
+          en: "The usage stores a line in a RenewalQuote.Line variable",
+        },
+        rule: {
+          op: "all",
+          of: [
+            { op: "match", pattern: "acmeQuote\\.addLine\\s*\\(\\s*'[^']+'\\s*,\\s*760\\s*\\)" },
+            { op: "match", pattern: "RenewalQuote\\.Line\\s+\\w+\\s*=\\s*acmeQuote\\.getLines\\s*\\(\\s*\\)" },
+            { op: "match", pattern: "acmeQuote\\.statusLabel\\s*\\(\\s*\\)" },
+          ],
+        },
+        onFail: {
+          es: "Desde fuera, la clase interna lleva el apellido: RenewalQuote.Line firstLine = acmeQuote.getLines()[0]; y después acmeQuote.statusLabel().",
+          en: "From outside, the inner class carries its surname: RenewalQuote.Line firstLine = acmeQuote.getLines()[0]; and then acmeQuote.statusLabel().",
+        },
+        otter: {
+          es: "Desde fuera, la clase interna se nombra con su apellido: RenewalQuote.Line firstLine = acmeQuote.getLines()[0];. Muestra firstLine.label y acmeQuote.statusLabel().",
+          en: "From outside, the inner class is named with its surname: RenewalQuote.Line firstLine = acmeQuote.getLines()[0];. Show firstLine.label and acmeQuote.statusLabel().",
+        },
+        onPass: {
+          es: "Dentro de RenewalQuote basta con Line; desde fuera, RenewalQuote.Line. Y un estado mal escrito ya no llega a producción: no compila.",
+          en: "Inside RenewalQuote, Line is enough; from outside, RenewalQuote.Line. And a misspelt status no longer reaches production: it does not compile.",
         },
       },
     ],
     rubric: [
       {
-        es: "Si Soporte añade un nivel VIP, ¿qué te avisaría el compilador que te falta por tocar? ¿Y si los niveles fueran textos?",
-        en: "If Support adds a VIP tier, what would the compiler warn you is left to change? And if the tiers were text?",
+        es: "Si getLines() devolviera la lista original en vez de una copia, ¿qué podría hacer alguien de fuera con un presupuesto ya enviado?",
+        en: "If getLines() returned the original list instead of a copy, what could someone outside do with a quote that has already been sent?",
       },
     ],
     outro: {
-      es: "Ya usas enums para las listas que son parte de la lógica y clases internas para empaquetar resultados. La tarea 12 es la entrega: las comisiones del trimestre, con casi todo lo que has construido.",
-      en: "You can now use enums for lists that are part of the logic and inner classes to package results. Task 12 is the delivery: the quarter's commissions, with almost everything you have built.",
+      es: "Ya usas enums para los valores cerrados y clases internas para agrupar lo que solo sirve a una clase. En la tarea 12 llega la entrega: el presupuesto completo, que une las piezas de las once tareas sobre la oportunidad de renovación.",
+      en: "You can now use enums for closed sets of values and inner classes to group what only serves one class. Task 12 is the delivery: the complete quote, bringing the pieces of the eleven tasks together on the renewal opportunity.",
     },
     voice: "otter",
   },

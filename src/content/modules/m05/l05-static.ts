@@ -173,7 +173,7 @@ Decimal total = PricingUtils.withVat(1000);   // 1210`,
     {
       type: "callout",
       variant: "admin",
-      title: { es: "Tú mismo pedirías esto", en: "You would ask for this yourself" },
+      title: { es: "Esto lo pedirías tú", en: "You would ask for this yourself" },
       text: {
         es: "Si un desarrollador te dice «para cambiar el descuento máximo hay que desplegar», como Admin tienes derecho a quejarte; yo lo hice. Lo profesional es que ese valor esté en un registro de Custom Metadata que tú puedes editar, y que la clase lo lea. Saber distinguir qué va en una constante y qué va en configuración es lo que hace que el código no dependa de ti para cada cambio pequeño… ni tú de él.",
         en: "If a developer tells you «changing the maximum discount needs a deployment», as an Admin you have every right to complain; I did. The professional way is for that value to live in a Custom Metadata record you can edit, and for the class to read it. Knowing what goes in a constant and what goes in configuration is what keeps the code from depending on you for every small change… and you on it.",
@@ -364,8 +364,8 @@ Decimal total = PricingUtils.withVat(1000);   // 1210`,
 
   exercise: {
     prompt: {
-      es: "TAREA 5 DE 12 · Los precios de las renovaciones tienen que calcularse igual en todo el motor. Finanzas quiere que todo el código de la org calcule los precios igual. Escribe una clase de utilidades con el IVA como constante y dos métodos estáticos, y úsala sin crear ninguna instancia.",
-      en: "TASK 5 OF 12 · Renewal prices must be computed the same way across the whole engine. Finance wants all code in the org to work out prices the same way. Write a utility class with VAT as a constant and two static methods, and use it without creating any instance.",
+      es: "TAREA 5 DE 12 · Los precios del presupuesto tienen que calcularse igual en todo el código de la org: Finanzas no quiere un IVA distinto en cada clase. Escribe una clase de utilidades con el IVA como constante y dos métodos estáticos, y úsala sin crear ninguna instancia.",
+      en: "TASK 5 OF 12 · The quote's prices must be worked out the same way in all the org's code: Finance does not want a different VAT in each class. Write a utility class with VAT as a constant and two static methods, and use it without creating any instance.",
     },
     brief: [
       {
@@ -386,7 +386,8 @@ Decimal total = PricingUtils.withVat(1000);   // 1210`,
       },
     ],
     starter: {
-      es: `// CASO: el motor comercial de Northwind Trading
+      es: `// CASO: el presupuesto de renovación de Northwind Trading
+// Ya resuelto (tareas 1-4): las horas, la oportunidad de renovación y el plan de soporte.
 // Tarea 5 de 12: los precios, en un solo sitio y sin instancias.
 
 // 1. Clase PricingUtils: constante y dos métodos estáticos.
@@ -394,7 +395,8 @@ Decimal total = PricingUtils.withVat(1000);   // 1210`,
 
 // 2. Uso: finalPrice = 2000 con un 10 % de descuento y después IVA.
 `,
-      en: `// CASE: Northwind Trading's commercial engine
+      en: `// CASE: Northwind Trading's renewal quote
+// Already solved (tasks 1-4): the hours, the renewal opportunity and the support plan.
 // Task 5 of 12: prices, in one place and with no instances.
 
 // 1. PricingUtils class: a constant and two static methods.
@@ -580,8 +582,8 @@ Decimal finalPrice = PricingUtils.withVat(discounted);        // 2178`,
       },
     ],
     outro: {
-      es: "Ya distingues lo que vive en cada objeto de lo que se comparte con static, como un campo frente a un Custom Setting. En la tarea 6, Marketing financia campañas para empujar las renovaciones, y su presupuesto no se puede saltar desde ningún sitio.",
-      en: "You can now tell what lives in each object from what is shared with static, like a field versus a Custom Setting. In task 6, Marketing funds campaigns to push renewals, and their budget cannot be bypassed from anywhere.",
+      es: "Ya distingues lo que vive en cada objeto de lo que se comparte con static, como un campo frente a un Custom Setting. Este withVat() calculará el total en la entrega. En la tarea 6 nace el presupuesto en sí, y Finanzas exige que nadie lo pueda falsear desde fuera.",
+      en: "You can now tell what lives in each object from what is shared with static, like a field versus a Custom Setting. This withVat() will work out the total at the delivery. In task 6 the quote itself is born, and Finance insists nobody outside can tamper with it.",
     },
     voice: "otter",
   },

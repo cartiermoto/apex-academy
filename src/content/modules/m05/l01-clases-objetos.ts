@@ -244,8 +244,8 @@ System.debug(training.cost(80));    // 0`,
       variant: "admin",
       title: { es: "Las doce piezas, en el orden en que se construyen", en: "The twelve pieces, in the order they are built" },
       text: {
-        es: "Salgo de la reunión con Northwind con la lista de su motor comercial, en el orden en que lo vamos a construir: el coste de las horas de implantación · la renovación preparada desde la oportunidad de este año · el plan de soporte que nace completo · ese mismo plan, limpio · los precios calculados igual en todas partes · el presupuesto de campaña que nadie se salta · los avisos · los descuentos · el formato de las cifras para Finanzas · la puntuación de leads nuevos · el reparto de casos por nivel · y las comisiones del trimestre. Es como diseñar una app en Object Manager: primero los objetos sencillos, luego los que se apoyan en ellos.",
-        en: "I am coming out of the Northwind meeting with the list for their commercial engine, in the order we will build it: the cost of implementation hours · the renewal prepared from this year's opportunity · the support plan born complete · that same plan, cleaned up · prices calculated the same everywhere · the campaign budget nobody can bypass · the notifications · the discounts · the figures formatted for Finance · scoring new leads · routing cases by tier · and the quarter's commissions. It is like designing an app in Object Manager: first the simple objects, then the ones that build on them.",
+        es: "Salgo de la reunión con Northwind con un único encargo: cuando Ventas gana una oportunidad, quiere tener listo el presupuesto de renovación del año siguiente. Lo construiremos en doce piezas, en este orden: el coste de las horas de implantación · la oportunidad de renovación, sin estropear la de este año · el plan de soporte que nace completo · ese mismo plan, limpio · los precios calculados igual en todas partes · un presupuesto que nadie puede falsear · el soporte Premium · los descuentos · las cifras y las descripciones para Finanzas · todo lo que se cobra, sumado en un solo bucle · los estados del presupuesto y sus líneas · y la entrega, que une todas las piezas. Es como diseñar una app en Object Manager: primero los objetos sencillos, luego los que se apoyan en ellos.",
+        en: "I am coming out of the Northwind meeting with a single request: when Sales wins an opportunity, they want next year's renewal quote ready. We will build it in twelve pieces, in this order: the cost of the implementation hours · the renewal opportunity, without spoiling this year's · the support plan born complete · that same plan, cleaned up · prices calculated the same everywhere · a quote nobody can tamper with · Premium support · the discounts · the figures and descriptions for Finance · everything that is charged, added up in a single loop · the quote's statuses and its lines · and the delivery, which brings every piece together. It is like designing an app in Object Manager: first the simple objects, then the ones that build on them.",
       },
       voice: "otter",
     },
@@ -254,8 +254,8 @@ System.debug(training.cost(80));    // 0`,
       variant: "admin",
       title: { es: "¿Y por qué no un Flow? Porque en Flow no hay clases", en: "Why not a Flow? Because Flow has no classes" },
       text: {
-        es: "Con franqueza: este módulo es de fundamentos, como el 1 y el 2. Flow no tiene clases, herencia ni interfaces; lo más parecido son los subflows, y cada uno vive por su cuenta. Lo aprendes porque todo lo que viene está hecho de clases: el handler de un trigger, un proceso nocturno, un test. Donde el motor sí choca con Flow (reglas que cambian cada trimestre) te lo señalo en su lección.",
-        en: "Frankly: this module is foundations, like 1 and 2. Flow has no classes, inheritance or interfaces; the closest thing is subflows, and each one lives on its own. You learn it because everything ahead is made of classes: a trigger's handler, a nightly job, a test. Where the engine does clash with Flow (rules that change every quarter) I point it out in its lesson.",
+        es: "Con franqueza: este módulo es de fundamentos, como el 1 y el 2. Flow no tiene clases, herencia ni interfaces; lo más parecido son los subflows, y cada uno vive por su cuenta. Lo aprendes porque todo lo que viene está hecho de clases: el handler de un trigger, un proceso nocturno, un test. Donde el presupuesto sí choca con Flow (piezas que cambian cada trimestre) te lo señalo en su lección.",
+        en: "Frankly: this module is foundations, like 1 and 2. Flow has no classes, inheritance or interfaces; the closest thing is subflows, and each one lives on its own. You learn it because everything ahead is made of classes: a trigger's handler, a nightly job, a test. Where the quote does clash with Flow (pieces that change every quarter) I point it out in its lesson.",
       },
       voice: "otter",
     },
@@ -432,8 +432,8 @@ System.debug(a.cost(100));`,
 
   exercise: {
     prompt: {
-      es: "TAREA 1 DE 12 · Primera pieza del motor. Cada renovación de Northwind lleva horas de implantación de Servicios Profesionales, y hay que saber cuánto cuestan antes de facturarlas. Tu equipo de Servicios Profesionales quiere calcular el coste de sus partes de trabajo antes de facturar. Define la clase y úsala para dos partes: uno facturable y uno interno.",
-      en: "TASK 1 OF 12 · The engine's first piece. Every Northwind renewal carries Professional Services implementation hours, and their cost must be known before invoicing. Your Professional Services team wants to work out the cost of its work tickets before invoicing. Define the class and use it for two tickets: one billable and one internal.",
+      es: "TAREA 1 DE 12 · La primera línea del presupuesto. Cada renovación de Northwind incluye horas de implantación de Servicios Profesionales, y Finanzas quiere saber cuánto cuestan antes de facturarlas. Define la clase de los partes de trabajo y úsala para dos partes: uno facturable y uno interno.",
+      en: "TASK 1 OF 12 · The quote's first line. Every Northwind renewal includes Professional Services implementation hours, and Finance wants to know what they cost before invoicing them. Define the work ticket class and use it for two tickets: one billable and one internal.",
     },
     brief: [
       {
@@ -450,16 +450,16 @@ System.debug(a.cost(100));`,
       },
     ],
     starter: {
-      es: `// CASO: el motor comercial de Northwind Trading
-// Tarea 1 de 12: la primera clase del motor, el parte de trabajo.
+      es: `// CASO: el presupuesto de renovación de Northwind Trading
+// Tarea 1 de 12: la primera clase del presupuesto, el parte de trabajo.
 
 // 1. Define la clase WorkTicket.
 
 
 // 2. Uso (como en Execute Anonymous): crea las dos instancias y calcula su coste.
 `,
-      en: `// CASE: Northwind Trading's commercial engine
-// Task 1 of 12: the engine's first class, the work ticket.
+      en: `// CASE: Northwind Trading's renewal quote
+// Task 1 of 12: the quote's first class, the work ticket.
 
 // 1. Define the WorkTicket class.
 
@@ -655,8 +655,8 @@ Decimal internalCost = internalTicket.cost(95);   // 0`,
       },
     ],
     outro: {
-      es: "Ya defines tus propias clases, con sus atributos y métodos, y creas instancias con new, como registros de un objeto que tú diseñas. En la tarea 2 toca la renovación en sí… y con ella el error más desconcertante de Apex.",
-      en: "You can now define your own classes, with their attributes and methods, and create instances with new, like records of an object you design. Task 2 is the renewal itself… and with it Apex's most baffling mistake.",
+      es: "Ya defines tus propias clases, con sus atributos y métodos, y creas instancias con new, como registros de un objeto que tú diseñas. No pierdas de vista WorkTicket: vuelve en la tarea 10. En la tarea 2 toca la base del presupuesto, la oportunidad de renovación… y con ella el error más desconcertante de Apex.",
+      en: "You can now define your own classes, with their attributes and methods, and create instances with new, like records of an object you design. Keep an eye on WorkTicket: it comes back in task 10. Task 2 is the quote's foundation, the renewal opportunity… and with it Apex's most baffling mistake.",
     },
     voice: "otter",
   },

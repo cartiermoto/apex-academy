@@ -200,8 +200,8 @@ line.usedAmount = 0;               // ❌ does not compile: writing is not`,
     {
       type: "p",
       text: {
-        es: "La razón de fondo para hacer private un atributo no es esconder datos por gusto: es que la regla que lo protege esté en un solo sitio. Si spent fuera public, cada trozo de código que gasta tendría que acordarse de comprobar el presupuesto antes; basta que uno lo olvide para que el presupuesto se supere. Con spent de solo lectura y un único método spend() que comprueba, es imposible saltarse la regla, venga la llamada de donde venga. Eso se llama encapsular.",
-        en: "The deep reason to make an attribute private is not hiding data for the sake of it: it is keeping the rule that protects it in a single place. If spent were public, every piece of code that spends would have to remember to check the budget first; one forgetting is enough for the budget to be exceeded. With spent read-only and a single spend() method that checks, the rule cannot be skipped, wherever the call comes from. That is called encapsulation.",
+        es: "La razón de fondo para hacer private un atributo no es esconder datos por gusto: es que la regla que lo protege esté en un solo sitio. Si usedAmount fuera public, cada trozo de código que carga un importe tendría que acordarse de comprobar el límite antes; basta que uno lo olvide para que el crédito se supere. Con usedAmount de solo lectura y un único método charge() que comprueba, es imposible saltarse la regla, venga la llamada de donde venga. Eso se llama encapsular.",
+        en: "The deep reason to make an attribute private is not hiding data for the sake of it: it is keeping the rule that protects it in a single place. If usedAmount were public, every piece of code that charges an amount would have to remember to check the limit first; one forgetting is enough for the credit to be exceeded. With usedAmount read-only and a single charge() method that checks, the rule cannot be skipped, wherever the call comes from. That is called encapsulation.",
       },
     },
     {
@@ -398,44 +398,46 @@ System.debug(second + ' · ' + line.usedAmount);`,
 
   exercise: {
     prompt: {
-      es: "TAREA 6 DE 12 · Marketing financia campañas para empujar las renovaciones. Ventas quiere controlar el presupuesto de marketing de cada campaña: se puede consultar lo gastado desde cualquier sitio, pero solo se puede gastar a través de una acción que compruebe que no se supera el presupuesto.",
-      en: "TASK 6 OF 12 · Marketing funds campaigns to push renewals. Sales wants to control each campaign's marketing budget: the amount spent can be read from anywhere, but money can only be spent through an action that checks the budget is not exceeded.",
+      es: "TAREA 6 DE 12 · Nace el presupuesto en sí. Finanzas exige que nadie lo pueda falsear: el subtotal se consulta desde cualquier sitio, pero solo cambia al añadir una línea con un importe válido, y una vez enviado al cliente ya no admite líneas nuevas, como un registro bloqueado por un proceso de aprobación.",
+      en: "TASK 6 OF 12 · The quote itself is born. Finance insists nobody must be able to tamper with it: the subtotal can be read from anywhere, but it only changes by adding a line with a valid amount, and once sent to the customer it accepts no new lines, like a record locked by an approval process.",
     },
     brief: [
       {
-        es: "Clase pública CampaignBudget con dos propiedades de solo lectura desde fuera: budget y spent (Decimal).",
-        en: "Public class CampaignBudget with two properties that are read-only from outside: budget and spent (Decimal).",
+        es: "Clase RenewalQuote con dos propiedades que se leen desde fuera pero solo cambia la propia clase: subtotal (Decimal) e isSent (Boolean).",
+        en: "A RenewalQuote class with two properties that can be read from outside but only the class itself changes: subtotal (Decimal) and isSent (Boolean).",
       },
       {
-        es: "Un constructor que reciba el presupuesto y deje spent en 0.",
-        en: "A constructor that takes the budget and leaves spent at 0.",
+        es: "Un constructor sin parámetros que deje subtotal en 0 e isSent en false.",
+        en: "A parameterless constructor that leaves subtotal at 0 and isSent at false.",
       },
       {
-        es: "Un método privado canAfford(Decimal amount) que diga si el gasto es positivo y cabe en lo que queda.",
-        en: "A private method canAfford(Decimal amount) that says whether the expense is positive and fits in what is left.",
+        es: "Un método privado canAdd(Decimal amount) que solo dé el visto bueno si el presupuesto no se ha enviado y el importe no está vacío y es mayor que 0.",
+        en: "A private method canAdd(Decimal amount) that only gives the go-ahead if the quote has not been sent and the amount is not empty and is greater than 0.",
       },
       {
-        es: "Un método público spend(Decimal amount) que devuelva Boolean: si canAfford lo permite, suma el gasto y devuelve true; si no, devuelve false sin tocar nada.",
-        en: "A public method spend(Decimal amount) returning Boolean: if canAfford allows it, adds the expense and returns true; otherwise returns false without touching anything.",
+        es: "Dos métodos públicos: addLine(Decimal amount), que suma el importe solo si canAdd lo permite y devuelve true o false, y markSent(), que marca el presupuesto como enviado.",
+        en: "Two public methods: addLine(Decimal amount), which adds the amount only if canAdd allows it and returns true or false, and markSent(), which marks the quote as sent.",
       },
       {
-        es: "Debajo: crea un presupuesto de 10000, gasta 6000 y después intenta gastar 5000 guardando el resultado en secondOk.",
-        en: "Below: create a budget of 10000, spend 6000 and then try to spend 5000, storing the result in secondOk.",
+        es: "Debajo: crea acmeQuote, añade la línea de implantación de la tarea 1 (760), márcalo como enviado y guarda en lateLine el resultado de intentar añadir 500 después.",
+        en: "Below: create acmeQuote, add the implementation line from task 1 (760), mark it as sent and store in lateLine the result of trying to add 500 afterwards.",
       },
     ],
     starter: {
-      es: `// CASO: el motor comercial de Northwind Trading
-// Tarea 6 de 12: un presupuesto que nadie se pueda saltar.
+      es: `// CASO: el presupuesto de renovación de Northwind Trading
+// Ya resuelto (tareas 1-5): horas (WorkTicket), renovación, plan de soporte y PricingUtils.
+// Tarea 6 de 12: un presupuesto que nadie pueda falsear.
 
-// 1. Clase CampaignBudget.
+// 1. Clase RenewalQuote.
 
 
 // 2. Uso.
 `,
-      en: `// CASE: Northwind Trading's commercial engine
-// Task 6 of 12: a budget nobody can skip.
+      en: `// CASE: Northwind Trading's renewal quote
+// Already solved (tasks 1-5): hours (WorkTicket), renewal, support plan and PricingUtils.
+// Task 6 of 12: a quote nobody can tamper with.
 
-// 1. CampaignBudget class.
+// 1. RenewalQuote class.
 
 
 // 2. Usage.
@@ -443,207 +445,217 @@ System.debug(second + ' · ' + line.usedAmount);`,
     },
     hints: [
       {
-        es: "Yo lo pensaría como la Field-Level Security de cada pieza: los dos valores se leen desde fuera pero solo se escriben dentro; la comprobación es un detalle interno; la acción de gastar es la única puerta pública.",
-        en: "I would think of it as each piece's Field-Level Security: the two values are read from outside but only written inside; the check is an internal detail; the spend action is the only public door.",
+        es: "Yo lo veo como un registro con campos de solo lectura y una regla de validación: los valores se leen desde fuera, pero solo cambian por las «puertas» que tú abres (addLine y markSent), y la comprobación vive en un método que nadie más ve.",
+        en: "I see it as a record with read-only fields and a validation rule: the values are read from outside, but they only change through the «doors» you open (addLine and markSent), and the check lives in a method nobody else sees.",
       },
       {
-        es: "Lo que me ayudó: public Decimal spent { get; private set; } es un campo de solo lectura para los demás. El método privado es tu regla de validación: devuelve amount != null && amount > 0 && spent + amount <= budget. spend() lo usa en un if.",
-        en: "What helped me: public Decimal spent { get; private set; } is a read-only field for everyone else. The private method is your validation rule: it returns amount != null && amount > 0 && spent + amount <= budget. spend() uses it in an if.",
+        es: "Lo que me ayudó: public Decimal subtotal { get; private set; } se lee desde cualquier sitio y solo se asigna dentro. canAdd es private y devuelve un Boolean: no enviado, importe no nulo y mayor que 0. addLine pregunta a canAdd antes de sumar.",
+        en: "What helped me: public Decimal subtotal { get; private set; } is read from anywhere and only assigned inside. canAdd is private and returns a Boolean: not sent, amount not null and greater than 0. addLine asks canAdd before adding.",
       },
       {
-        es: "Te dejo el esquema: public Boolean spend(Decimal amount) { si !canAfford(amount) → return false; spent += amount; return true; }. Uso: CampaignBudget b = new CampaignBudget(10000); b.spend(6000); Boolean secondOk = b.spend(5000);",
-        en: "Here is the outline: public Boolean spend(Decimal amount) { if !canAfford(amount) → return false; spent += amount; return true; } — Usage: CampaignBudget b = new CampaignBudget(10000); b.spend(6000); Boolean secondOk = b.spend(5000);",
+        es: "Te dejo el esquema: public Boolean addLine(Decimal amount) { if (!canAdd(amount)) { return false; } subtotal += amount; return true; } public void markSent() { isSent = true; } private Boolean canAdd(Decimal amount) { return !isSent && amount != null && amount > 0; }",
+        en: "Here is the outline: public Boolean addLine(Decimal amount) { if (!canAdd(amount)) { return false; } subtotal += amount; return true; } public void markSent() { isSent = true; } private Boolean canAdd(Decimal amount) { return !isSent && amount != null && amount > 0; }",
       },
     ],
     solution: {
-      es: `public class CampaignBudget {
-    public Decimal budget { get; private set; }
-    public Decimal spent { get; private set; }
+      es: `public class RenewalQuote {
+    public Decimal subtotal { get; private set; }
+    public Boolean isSent { get; private set; }
 
-    public CampaignBudget(Decimal budget) {
-        this.budget = budget;
-        this.spent = 0;
+    public RenewalQuote() {
+        this.subtotal = 0;
+        this.isSent = false;
     }
 
-    public Boolean spend(Decimal amount) {
-        if (!canAfford(amount)) {
+    public Boolean addLine(Decimal amount) {
+        if (!canAdd(amount)) {
             return false;
         }
-        spent += amount;
+        subtotal += amount;
         return true;
     }
 
-    private Boolean canAfford(Decimal amount) {
-        return amount != null && amount > 0 && spent + amount <= budget;
+    public void markSent() {
+        isSent = true;
+    }
+
+    private Boolean canAdd(Decimal amount) {
+        return !isSent && amount != null && amount > 0;
     }
 }
 
 // Uso
-CampaignBudget springBudget = new CampaignBudget(10000);
-springBudget.spend(6000);
-Boolean secondOk = springBudget.spend(5000);   // false
-System.debug(secondOk + ' · ' + springBudget.spent);   // false · 6000`,
-      en: `public class CampaignBudget {
-    public Decimal budget { get; private set; }
-    public Decimal spent { get; private set; }
+RenewalQuote acmeQuote = new RenewalQuote();
+acmeQuote.addLine(760);
+acmeQuote.markSent();
+Boolean lateLine = acmeQuote.addLine(500);              // false
+System.debug(lateLine + ' · ' + acmeQuote.subtotal);   // false · 760`,
+      en: `public class RenewalQuote {
+    public Decimal subtotal { get; private set; }
+    public Boolean isSent { get; private set; }
 
-    public CampaignBudget(Decimal budget) {
-        this.budget = budget;
-        this.spent = 0;
+    public RenewalQuote() {
+        this.subtotal = 0;
+        this.isSent = false;
     }
 
-    public Boolean spend(Decimal amount) {
-        if (!canAfford(amount)) {
+    public Boolean addLine(Decimal amount) {
+        if (!canAdd(amount)) {
             return false;
         }
-        spent += amount;
+        subtotal += amount;
         return true;
     }
 
-    private Boolean canAfford(Decimal amount) {
-        return amount != null && amount > 0 && spent + amount <= budget;
+    public void markSent() {
+        isSent = true;
+    }
+
+    private Boolean canAdd(Decimal amount) {
+        return !isSent && amount != null && amount > 0;
     }
 }
 
 // Usage
-CampaignBudget springBudget = new CampaignBudget(10000);
-springBudget.spend(6000);
-Boolean secondOk = springBudget.spend(5000);   // false
-System.debug(secondOk + ' · ' + springBudget.spent);   // false · 6000`,
+RenewalQuote acmeQuote = new RenewalQuote();
+acmeQuote.addLine(760);
+acmeQuote.markSent();
+Boolean lateLine = acmeQuote.addLine(500);              // false
+System.debug(lateLine + ' · ' + acmeQuote.subtotal);   // false · 760`,
     },
     checks: [
       {
         id: "m05-l06-c1",
         label: {
-          es: "budget y spent son propiedades de solo lectura desde fuera",
-          en: "budget and spent are read-only properties from outside",
+          es: "subtotal e isSent son propiedades de solo lectura desde fuera",
+          en: "subtotal and isSent are read-only properties from outside",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "public\\s+class\\s+CampaignBudget\\s*\\{" },
-            { op: "match", pattern: "public\\s+Decimal\\s+budget\\s*\\{\\s*get\\s*;\\s*private\\s+set\\s*;\\s*\\}" },
-            { op: "match", pattern: "public\\s+Decimal\\s+spent\\s*\\{\\s*get\\s*;\\s*private\\s+set\\s*;\\s*\\}" },
+            { op: "match", pattern: "public\\s+Decimal\\s+subtotal\\s*\\{\\s*get\\s*;\\s*private\\s+set\\s*;\\s*\\}" },
+            { op: "match", pattern: "public\\s+Boolean\\s+isSent\\s*\\{\\s*get\\s*;\\s*private\\s+set\\s*;\\s*\\}" },
           ],
         },
         onFail: {
-          es: "Leer sí, escribir solo dentro: public Decimal spent { get; private set; } (y lo mismo para budget).",
-          en: "Read yes, write only inside: public Decimal spent { get; private set; } (and the same for budget).",
+          es: "Las dos se leen desde fuera y solo cambian dentro: public Decimal subtotal { get; private set; } y public Boolean isSent { get; private set; }",
+          en: "Both are read from outside and only change inside: public Decimal subtotal { get; private set; } and public Boolean isSent { get; private set; }",
         },
         otter: {
-          es: "budget y spent son campos de solo lectura para el resto del código, como un campo con FLS de solo lectura: public Decimal spent { get; private set; } (y lo mismo para budget).",
-          en: "budget and spent are read-only fields for the rest of the code, like a field with read-only FLS: public Decimal spent { get; private set; } (and the same for budget).",
+          es: "Son campos de solo lectura en el layout que solo actualiza la automatización: public Decimal subtotal { get; private set; } y public Boolean isSent { get; private set; }",
+          en: "They are read-only fields on the layout that only automation updates: public Decimal subtotal { get; private set; } and public Boolean isSent { get; private set; }",
         },
       },
       {
         id: "m05-l06-c2",
         label: {
-          es: "El constructor fija el presupuesto y deja spent en 0",
-          en: "The constructor sets the budget and leaves spent at 0",
+          es: "El constructor deja subtotal en 0 y el presupuesto sin enviar",
+          en: "The constructor leaves subtotal at 0 and the quote unsent",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "public\\s+CampaignBudget\\s*\\(\\s*Decimal\\s+\\w+\\s*\\)\\s*\\{" },
-            { op: "match", pattern: "(this\\.)?budget\\s*=\\s*\\w+\\s*;" },
-            { op: "match", pattern: "(this\\.)?spent\\s*=\\s*0\\s*;" },
+            { op: "match", pattern: "public\\s+RenewalQuote\\s*\\(\\s*\\)\\s*\\{" },
+            { op: "match", pattern: "(this\\.)?subtotal\\s*=\\s*0\\s*;" },
+            { op: "match", pattern: "(this\\.)?isSent\\s*=\\s*false\\s*;" },
           ],
         },
         onFail: {
-          es: "public CampaignBudget(Decimal budget) { this.budget = budget; this.spent = 0; }",
-          en: "public CampaignBudget(Decimal budget) { this.budget = budget; this.spent = 0; }",
+          es: "Un constructor sin parámetros: public RenewalQuote() { this.subtotal = 0; this.isSent = false; }. Sin él, subtotal empezaría en null y la primera suma fallaría.",
+          en: "A parameterless constructor: public RenewalQuote() { this.subtotal = 0; this.isSent = false; }. Without it, subtotal would start as null and the first addition would fail.",
         },
         otter: {
-          es: "Al nacer, el presupuesto se fija y lo gastado empieza en 0: public CampaignBudget(Decimal budget) { this.budget = budget; this.spent = 0; }",
-          en: "At birth the budget is set and the spent amount starts at 0: public CampaignBudget(Decimal budget) { this.budget = budget; this.spent = 0; }",
+          es: "Son los valores por defecto al pulsar New: public RenewalQuote() { this.subtotal = 0; this.isSent = false; }. Si subtotal empezara en null, la primera suma fallaría.",
+          en: "They are the default values when you click New: public RenewalQuote() { this.subtotal = 0; this.isSent = false; }. If subtotal started as null, the first addition would fail.",
         },
       },
       {
         id: "m05-l06-c3",
         label: {
-          es: "canAfford es privado y valida importe positivo y saldo",
-          en: "canAfford is private and checks a positive amount and the balance",
+          es: "canAdd es privado y comprueba el envío y el importe",
+          en: "canAdd is private and checks the sending and the amount",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "private\\s+Boolean\\s+canAfford\\s*\\(\\s*Decimal\\s+amount\\s*\\)" },
-            { op: "match", pattern: "amount\\s*>\\s*0" },
-            { op: "match", pattern: "spent\\s*\\+\\s*amount\\s*<=\\s*budget|amount\\s*\\+\\s*spent\\s*<=\\s*budget|amount\\s*<=\\s*budget\\s*-\\s*spent" },
+            { op: "match", pattern: "private\\s+Boolean\\s+canAdd\\s*\\(\\s*Decimal\\s+\\w+\\s*\\)" },
+            { op: "match", pattern: "!\\s*isSent|isSent\\s*==\\s*false|isSent\\s*!=\\s*true" },
+            { op: "match", pattern: "\\w+\\s*!=\\s*null" },
+            { op: "match", pattern: "\\w+\\s*>\\s*0" },
           ],
         },
         onFail: {
-          es: "La comprobación es un detalle interno: private Boolean canAfford(Decimal amount) { return amount != null && amount > 0 && spent + amount <= budget; }",
-          en: "The check is an internal detail: private Boolean canAfford(Decimal amount) { return amount != null && amount > 0 && spent + amount <= budget; }",
+          es: "La regla vive en un método que nadie de fuera ve: private Boolean canAdd(Decimal amount) { return !isSent && amount != null && amount > 0; }",
+          en: "The rule lives in a method nobody outside sees: private Boolean canAdd(Decimal amount) { return !isSent && amount != null && amount > 0; }",
         },
         otter: {
-          es: "canAfford es tu regla de validación, y es un detalle interno: private Boolean canAfford(Decimal amount) { return amount != null && amount > 0 && spent + amount <= budget; }",
-          en: "canAfford is your validation rule, and an internal detail: private Boolean canAfford(Decimal amount) { return amount != null && amount > 0 && spent + amount <= budget; }",
+          es: "Es tu regla de validación, y nadie de fuera la toca ni se la salta: private Boolean canAdd(Decimal amount), que solo da el visto bueno si no se ha enviado, el importe no está vacío y es mayor que 0.",
+          en: "It is your validation rule, and nobody outside touches it or skips it: private Boolean canAdd(Decimal amount), which only gives the go-ahead if it has not been sent, the amount is not empty and it is greater than 0.",
         },
       },
       {
         id: "m05-l06-c4",
         label: {
-          es: "spend es público, usa canAfford y solo suma si se permite",
-          en: "spend is public, uses canAfford and only adds when allowed",
+          es: "addLine y markSent son las únicas puertas para cambiar el presupuesto",
+          en: "addLine and markSent are the only doors for changing the quote",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "public\\s+Boolean\\s+spend\\s*\\(\\s*Decimal\\s+amount\\s*\\)" },
-            { op: "match", pattern: "canAfford\\(\\s*amount\\s*\\)" },
-            { op: "match", pattern: "return\\s+false\\s*;" },
-            { op: "match", pattern: "spent\\s*(\\+=\\s*amount|=\\s*spent\\s*\\+\\s*amount)\\s*;" },
-            { op: "match", pattern: "return\\s+true\\s*;" },
+            { op: "match", pattern: "public\\s+Boolean\\s+addLine\\s*\\(\\s*Decimal\\s+\\w+\\s*\\)" },
+            { op: "match", pattern: "canAdd\\s*\\(\\s*\\w+\\s*\\)" },
+            { op: "match", pattern: "subtotal\\s*\\+=\\s*\\w+|subtotal\\s*=\\s*(this\\.)?subtotal\\s*\\+\\s*\\w+" },
+            { op: "match", pattern: "public\\s+void\\s+markSent\\s*\\(\\s*\\)" },
+            { op: "match", pattern: "isSent\\s*=\\s*true\\s*;" },
           ],
         },
         onFail: {
-          es: "public Boolean spend(Decimal amount) { if (!canAfford(amount)) { return false; } spent += amount; return true; }",
-          en: "public Boolean spend(Decimal amount) { if (!canAfford(amount)) { return false; } spent += amount; return true; }",
+          es: "addLine pregunta a canAdd antes de sumar y devuelve true o false; markSent() solo hace isSent = true;",
+          en: "addLine asks canAdd before adding and returns true or false; markSent() just does isSent = true;",
         },
         otter: {
-          es: "spend es la única puerta pública, y pasa siempre por la regla: public Boolean spend(Decimal amount) { if (!canAfford(amount)) { return false; } spent += amount; return true; }",
-          en: "spend is the only public door, and it always goes through the rule: public Boolean spend(Decimal amount) { if (!canAfford(amount)) { return false; } spent += amount; return true; }",
+          es: "Como un botón de acción que valida antes de guardar: public Boolean addLine(Decimal amount) pregunta a canAdd y solo entonces suma. Y public void markSent() bloquea el presupuesto con isSent = true;",
+          en: "Like an action button that validates before saving: public Boolean addLine(Decimal amount) asks canAdd and only then adds. And public void markSent() locks the quote with isSent = true;",
         },
         onPass: {
-          es: "La única puerta para gastar pasa por la validación: ningún proceso puede dejar el presupuesto en negativo.",
-          en: "The only door for spending goes through the validation: no process can push the budget negative.",
+          es: "Nadie puede tocar el subtotal sin pasar por tu regla, venga la llamada de donde venga.",
+          en: "Nobody can touch the subtotal without going through your rule, wherever the call comes from.",
         },
       },
       {
         id: "m05-l06-c5",
         label: {
-          es: "El uso gasta 6000 y guarda el segundo intento en secondOk",
-          en: "The usage spends 6000 and stores the second attempt in secondOk",
+          es: "El uso añade 760, envía y guarda el intento tardío en lateLine",
+          en: "The usage adds 760, sends and stores the late attempt in lateLine",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "new\\s+CampaignBudget\\s*\\(\\s*10000\\s*\\)" },
-            { op: "match", pattern: "\\.spend\\(\\s*6000\\s*\\)" },
-            { op: "match", pattern: "Boolean\\s+secondOk\\s*=\\s*\\w+\\.spend\\(\\s*5000\\s*\\)" },
-            { op: "absent", pattern: "\\b(?!this\\b)\\w+\\.spent\\s*=(?!=)" },
+            { op: "match", pattern: "RenewalQuote\\s+acmeQuote\\s*=\\s*new\\s+RenewalQuote\\s*\\(\\s*\\)" },
+            { op: "match", pattern: "acmeQuote\\.addLine\\s*\\(\\s*760\\s*\\)" },
+            { op: "match", pattern: "acmeQuote\\.markSent\\s*\\(\\s*\\)[\\s\\S]*Boolean\\s+lateLine\\s*=\\s*acmeQuote\\.addLine\\s*\\(\\s*500\\s*\\)" },
+            { op: "absent", pattern: "\\b(?!this\\b)\\w+\\.(subtotal|isSent)\\s*=(?!=)" },
           ],
         },
         onFail: {
-          es: "Crea el presupuesto con new CampaignBudget(10000), llama a spend(6000) y guarda Boolean secondOk = ….spend(5000). Nunca asignes spent desde fuera.",
-          en: "Create the budget with new CampaignBudget(10000), call spend(6000) and store Boolean secondOk = ….spend(5000). Never assign spent from outside.",
+          es: "Debajo de la clase: RenewalQuote acmeQuote = new RenewalQuote(); acmeQuote.addLine(760); acmeQuote.markSent(); y después Boolean lateLine = acmeQuote.addLine(500);. Nunca asignes subtotal ni isSent desde fuera.",
+          en: "Below the class: RenewalQuote acmeQuote = new RenewalQuote(); acmeQuote.addLine(760); acmeQuote.markSent(); and then Boolean lateLine = acmeQuote.addLine(500);. Never assign subtotal or isSent from outside.",
         },
         otter: {
-          es: "Úsalo como lo haría otro equipo: new CampaignBudget(10000), spend(6000) y guarda Boolean secondOk = ….spend(5000). Nunca asignes spent desde fuera: es de solo lectura.",
-          en: "Use it as another team would: new CampaignBudget(10000), spend(6000) and keep Boolean secondOk = ….spend(5000). Never assign spent from outside: it is read-only.",
+          es: "Pruébalo como probarías un registro bloqueado: crea acmeQuote, añade los 760, márcalo como enviado y después intenta Boolean lateLine = acmeQuote.addLine(500);. Tiene que dar false.",
+          en: "Test it the way you would test a locked record: create acmeQuote, add the 760, mark it as sent and then try Boolean lateLine = acmeQuote.addLine(500);. It has to give false.",
         },
       },
     ],
     rubric: [
       {
-        es: "¿Qué pasa si alguien llama a spend(-500)? ¿Y a spend(null)? Tu clase debería decir false en los dos casos.",
-        en: "What happens if someone calls spend(-500)? And spend(null)? Your class should say false in both cases.",
+        es: "¿Qué pasaría si subtotal fuera un atributo public normal? ¿Quién podría saltarse el bloqueo del envío?",
+        en: "What would happen if subtotal were an ordinary public attribute? Who could get around the sent lock?",
       },
     ],
     outro: {
-      es: "Ya proteges tus objetos: lo que se lee desde fuera, lo que solo se cambia dentro y una regla de validación que nadie se salta. En la tarea 7, el motor tiene que avisar a la gente, y algunos avisos son iguales que otros… con algo más.",
-      en: "You can now protect your objects: what can be read from outside, what can only change inside and a validation rule nobody bypasses. In task 7 the engine has to notify people, and some notifications are just like others… with something extra.",
+      es: "Ya proteges el estado de un objeto: se lee desde fuera, pero solo cambia por las puertas que tú abres, como un registro bloqueado por aprobación. En la tarea 7, Acme quiere el soporte Premium: todo lo de un plan de soporte y algo más.",
+      en: "You can now protect an object's state: it can be read from outside, but it only changes through the doors you open, like a record locked by an approval. In task 7, Acme wants Premium support: everything a support plan has, and a bit more.",
     },
     voice: "otter",
   },

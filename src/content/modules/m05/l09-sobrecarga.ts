@@ -362,63 +362,143 @@ System.debug(r.title());`,
 
   exercise: {
     prompt: {
-      es: "TAREA 9 DE 12 · Finanzas revisa las cifras que produce el motor. Finanzas quiere dos cosas: una forma única de formatear importes, con divisa opcional; y que cada tipo de informe tenga su propio título, partiendo de uno genérico.",
-      en: "TASK 9 OF 12 · Finance reviews the figures the engine produces. Finance wants two things: a single way to format amounts, with an optional currency; and for each kind of report to have its own title, starting from a generic one.",
+      es: "TAREA 9 DE 12 · Finanzas revisa cómo se verá el presupuesto. Quiere dos cosas: una forma única de formatear importes, con la divisa opcional; y que cada plan de soporte se describa en una línea, donde el Premium añade el nombre de su gestor a la descripción general.",
+      en: "TASK 9 OF 12 · Finance is reviewing how the quote will look. It wants two things: a single way to format amounts, with an optional currency; and every support plan described in one line, where the Premium one adds its manager's name to the general description.",
     },
     brief: [
       {
-        es: "Clase MoneyFormatter con dos métodos estáticos format: uno recibe solo el importe y otro el importe y la divisa. El de un parámetro llama al de dos con 'EUR'. Devuelven divisa + ' ' + importe.",
-        en: "Class MoneyFormatter with two static format methods: one takes only the amount and the other the amount and the currency. The one-parameter version calls the two-parameter one with 'EUR'. They return currency + ' ' + amount.",
+        es: "MoneyFormatter con dos métodos estáticos format: uno recibe solo el importe y usa 'EUR'; el otro recibe importe y divisa. La versión corta reutiliza la larga.",
+        en: "MoneyFormatter with two static format methods: one takes only the amount and uses 'EUR'; the other takes the amount and the currency. The short version reuses the long one.",
       },
       {
-        es: "Clase Report que se pueda heredar, con un método title() que las hijas puedan cambiar y que devuelva el título genérico.",
-        en: "Class Report that can be inherited from, with a title() method children may change, returning the generic title.",
+        es: "En SupportPlan, un método describe() que las hijas puedan cambiar y que devuelva 'Soporte ' + level + ' · ' + hoursIncluded + ' h'.",
+        en: "In SupportPlan, a describe() method that child classes can change and that returns 'Support ' + level + ' · ' + hoursIncluded + ' h'.",
       },
       {
-        es: "Clase SalesReport que herede de Report y sustituya title().",
-        en: "Class SalesReport inheriting from Report and replacing title().",
+        es: "En PremiumSupportPlan, describe() sustituye al del padre: reutiliza su texto y añade ' · gestor: ' + accountManager.",
+        en: "In PremiumSupportPlan, describe() replaces the parent's: it reuses its text and adds ' · manager: ' + accountManager.",
       },
       {
-        es: "Debajo: formatea 1500 con las dos versiones y guarda el título de un SalesReport en una variable de tipo Report.",
-        en: "Below: format 1500 with both versions and store a SalesReport's title using a Report-typed variable.",
+        es: "Debajo: formatea 1500 con y sin divisa, y describe un plan Premium a través de una variable de tipo SupportPlan.",
+        en: "Below: format 1500 with and without a currency, and describe a Premium plan through a variable of type SupportPlan.",
       },
     ],
     starter: {
-      es: `// CASO: el motor comercial de Northwind Trading
-// Tarea 9 de 12: un formato único para las cifras y un título por informe.
+      es: `// CASO: el presupuesto de renovación de Northwind Trading
+// Ya resuelto (tareas 1-8): horas, renovación, precios, RenewalQuote, planes de soporte y descuentos.
+// Tarea 9 de 12: un formato único para las cifras y una descripción por plan.
 
 // 1. MoneyFormatter (sobrecarga).
 
 
-// 2. Report y SalesReport (sobrescritura).
+// 2. Los planes de soporte de la tarea 7 (cada uno en su archivo): añade describe().
+public virtual class SupportPlan {
+    public String level;
+    public Integer hoursIncluded;
+    protected Date startDate;
+    public List<String> contacts;
 
+    public SupportPlan(String level) {
+        this.level = level;
+        this.startDate = Date.today();
+        this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
+    }
+
+    public SupportPlan() {
+        this('Basic');
+    }
+}
+
+public class PremiumSupportPlan extends SupportPlan {
+    public String accountManager;
+
+    public PremiumSupportPlan(String accountManager) {
+        super('Gold');
+        this.accountManager = accountManager;
+    }
+
+    public Date firstReviewDate() {
+        return startDate.addMonths(3);
+    }
+}
 
 // 3. Uso.
 `,
-      en: `// CASE: Northwind Trading's commercial engine
-// Task 9 of 12: one format for figures and one title per report.
+      en: `// CASE: Northwind Trading's renewal quote
+// Already solved (tasks 1-8): hours, renewal, prices, RenewalQuote, support plans and discounts.
+// Task 9 of 12: a single format for the figures and a description per plan.
 
 // 1. MoneyFormatter (overloading).
 
 
-// 2. Report and SalesReport (overriding).
+// 2. The support plans from task 7 (each in its own file): add describe().
+public virtual class SupportPlan {
+    public String level;
+    public Integer hoursIncluded;
+    protected Date startDate;
+    public List<String> contacts;
 
+    public SupportPlan(String level) {
+        this.level = level;
+        this.startDate = Date.today();
+        this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
+    }
+
+    public SupportPlan() {
+        this('Basic');
+    }
+}
+
+public class PremiumSupportPlan extends SupportPlan {
+    public String accountManager;
+
+    public PremiumSupportPlan(String accountManager) {
+        super('Gold');
+        this.accountManager = accountManager;
+    }
+
+    public Date firstReviewDate() {
+        return startDate.addMonths(3);
+    }
+}
 
 // 3. Usage.
 `,
     },
     hints: [
       {
-        es: "Yo lo separaría en dos, como TEXT() y los Record Types: en el primero, los dos métodos se llaman igual y viven en la misma clase. En el segundo, el método se llama igual en dos clases distintas y hacen falta dos palabras clave.",
-        en: "I would split it in two, like TEXT() and Record Types: in the first, both methods have the same name and live in the same class. In the second, the method has the same name in two different classes and two keywords are needed.",
+        es: "Yo separaría las dos peticiones: el formato vive en una clase nueva con dos métodos del mismo nombre (misma clase, distintos parámetros); la descripción vive en la familia de planes (mismo método, en el padre y en la hija).",
+        en: "I would split the two requests: the format lives in a new class with two methods of the same name (same class, different parameters); the description lives in the family of plans (same method, in the parent and in the child).",
       },
       {
-        es: "Lo que me ayudó: format(Decimal amount) { return format(amount, 'EUR'); } · public virtual class Report { public virtual String title() { … } } · public class SalesReport extends Report { public override String title() { … } }",
-        en: "What helped me: format(Decimal amount) { return format(amount, 'EUR'); } — public virtual class Report { public virtual String title() { … } } — public class SalesReport extends Report { public override String title() { … } }",
+        es: "Lo que me ayudó: format(Decimal amount) solo llama a format(amount, 'EUR'). En el padre, describe() lleva virtual; en la hija, override, y super.describe() le da el texto del padre para no copiarlo.",
+        en: "What helped me: format(Decimal amount) just calls format(amount, 'EUR'). In the parent, describe() carries virtual; in the child, override, and super.describe() gives it the parent's text so it does not copy it.",
       },
       {
-        es: "Te dejo el uso: String eur = MoneyFormatter.format(1500); String usd = MoneyFormatter.format(1500, 'USD'); Report r = new SalesReport(); String reportTitle = r.title();",
-        en: "Here is the usage: String eur = MoneyFormatter.format(1500); String usd = MoneyFormatter.format(1500, 'USD'); Report r = new SalesReport(); String reportTitle = r.title();",
+        es: "Te dejo el esquema: public static String format(Decimal amount) { return format(amount, 'EUR'); } public static String format(Decimal amount, String currencyCode) { return currencyCode + ' ' + amount; } … public virtual String describe() { … } … public override String describe() { return super.describe() + ' · gestor: ' + accountManager; }",
+        en: "Here is the outline: public static String format(Decimal amount) { return format(amount, 'EUR'); } public static String format(Decimal amount, String currencyCode) { return currencyCode + ' ' + amount; } … public virtual String describe() { … } … public override String describe() { return super.describe() + ' · manager: ' + accountManager; }",
       },
     ],
     solution: {
@@ -432,23 +512,60 @@ System.debug(r.title());`,
     }
 }
 
-public virtual class Report {
-    public virtual String title() {
-        return 'Informe';
+public virtual class SupportPlan {
+    public String level;
+    public Integer hoursIncluded;
+    protected Date startDate;
+    public List<String> contacts;
+
+    public SupportPlan(String level) {
+        this.level = level;
+        this.startDate = Date.today();
+        this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
+    }
+
+    public SupportPlan() {
+        this('Basic');
+    }
+
+    public virtual String describe() {
+        return 'Soporte ' + level + ' · ' + hoursIncluded + ' h';
     }
 }
 
-public class SalesReport extends Report {
-    public override String title() {
-        return 'Informe de ventas';
+public class PremiumSupportPlan extends SupportPlan {
+    public String accountManager;
+
+    public PremiumSupportPlan(String accountManager) {
+        super('Gold');
+        this.accountManager = accountManager;
+    }
+
+    public Date firstReviewDate() {
+        return startDate.addMonths(3);
+    }
+
+    public override String describe() {
+        return super.describe() + ' · gestor: ' + accountManager;
     }
 }
 
 // Uso
 String eur = MoneyFormatter.format(1500);          // EUR 1500
 String usd = MoneyFormatter.format(1500, 'USD');   // USD 1500
-Report monthly = new SalesReport();
-String reportTitle = monthly.title();              // Informe de ventas`,
+SupportPlan acmePlan = new PremiumSupportPlan('Laura Gómez');
+String planLine = acmePlan.describe();             // Soporte Gold · 40 h · gestor: Laura Gómez`,
       en: `public class MoneyFormatter {
     public static String format(Decimal amount) {
         return format(amount, 'EUR');
@@ -459,23 +576,60 @@ String reportTitle = monthly.title();              // Informe de ventas`,
     }
 }
 
-public virtual class Report {
-    public virtual String title() {
-        return 'Report';
+public virtual class SupportPlan {
+    public String level;
+    public Integer hoursIncluded;
+    protected Date startDate;
+    public List<String> contacts;
+
+    public SupportPlan(String level) {
+        this.level = level;
+        this.startDate = Date.today();
+        this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
+    }
+
+    public SupportPlan() {
+        this('Basic');
+    }
+
+    public virtual String describe() {
+        return 'Support ' + level + ' · ' + hoursIncluded + ' h';
     }
 }
 
-public class SalesReport extends Report {
-    public override String title() {
-        return 'Sales report';
+public class PremiumSupportPlan extends SupportPlan {
+    public String accountManager;
+
+    public PremiumSupportPlan(String accountManager) {
+        super('Gold');
+        this.accountManager = accountManager;
+    }
+
+    public Date firstReviewDate() {
+        return startDate.addMonths(3);
+    }
+
+    public override String describe() {
+        return super.describe() + ' · manager: ' + accountManager;
     }
 }
 
 // Usage
 String eur = MoneyFormatter.format(1500);          // EUR 1500
 String usd = MoneyFormatter.format(1500, 'USD');   // USD 1500
-Report monthly = new SalesReport();
-String reportTitle = monthly.title();              // Sales report`,
+SupportPlan acmePlan = new PremiumSupportPlan('Laura Gómez');
+String planLine = acmePlan.describe();             // Support Gold · 40 h · manager: Laura Gómez`,
     },
     checks: [
       {
@@ -510,7 +664,7 @@ String reportTitle = monthly.title();              // Sales report`,
           es: "La versión corta reutiliza la larga con 'EUR'",
           en: "The short version reuses the long one with 'EUR'",
         },
-        rule: { op: "match", pattern: "return\\s+format\\(\\s*\\w+\\s*,\\s*'EUR'\\s*\\)\\s*;" },
+        rule: { op: "match", pattern: "return\\s+(MoneyFormatter\\.)?format\\s*\\(\\s*\\w+\\s*,\\s*'EUR'\\s*\\)\\s*;" },
         onFail: {
           es: "Sin duplicar lógica: dentro de format(Decimal amount), return format(amount, 'EUR');",
           en: "No duplicated logic: inside format(Decimal amount), return format(amount, 'EUR');",
@@ -527,81 +681,78 @@ String reportTitle = monthly.title();              // Sales report`,
       {
         id: "m05-l09-c3",
         label: {
-          es: "Report es virtual y su title() también",
-          en: "Report is virtual and so is its title()",
+          es: "SupportPlan ofrece describe() como método virtual",
+          en: "SupportPlan offers describe() as a virtual method",
         },
         rule: {
-          op: "all",
-          of: [
-            { op: "match", pattern: "public\\s+virtual\\s+class\\s+Report\\s*\\{" },
-            { op: "match", pattern: "public\\s+virtual\\s+String\\s+title\\s*\\(\\s*\\)\\s*\\{" },
-          ],
+          op: "match",
+          pattern: "public\\s+virtual\\s+String\\s+describe\\s*\\(\\s*\\)\\s*\\{[^}]*level[^}]*hoursIncluded",
         },
         onFail: {
-          es: "Para que una hija pueda cambiarlo: public virtual class Report { public virtual String title() { … } }",
-          en: "For a child to be able to change it: public virtual class Report { public virtual String title() { … } }",
+          es: "En el padre: public virtual String describe() { return 'Soporte ' + level + ' · ' + hoursIncluded + ' h'; }. Sin virtual, ninguna hija podría cambiarlo.",
+          en: "In the parent: public virtual String describe() { return 'Support ' + level + ' · ' + hoursIncluded + ' h'; }. Without virtual, no child could change it.",
         },
         otter: {
-          es: "Report es el layout por defecto que otros pueden sustituir: public virtual class Report { public virtual String title() { … } }",
-          en: "Report is the default layout others can replace: public virtual class Report { public virtual String title() { … } }",
+          es: "Es el valor por defecto que cada Record Type puede mantener o cambiar: public virtual String describe() en SupportPlan, con el nivel y las horas.",
+          en: "It is the default value each Record Type can keep or change: public virtual String describe() in SupportPlan, with the level and the hours.",
         },
       },
       {
         id: "m05-l09-c4",
         label: {
-          es: "SalesReport hereda y sustituye title() con override",
-          en: "SalesReport inherits and replaces title() with override",
+          es: "PremiumSupportPlan sustituye describe() con override y reutiliza el del padre",
+          en: "PremiumSupportPlan replaces describe() with override and reuses the parent's",
         },
         rule: {
-          op: "all",
-          of: [
-            { op: "match", pattern: "public\\s+class\\s+SalesReport\\s+extends\\s+Report\\s*\\{" },
-            { op: "match", pattern: "public\\s+override\\s+String\\s+title\\s*\\(\\s*\\)\\s*\\{" },
-          ],
+          op: "match",
+          pattern: "public\\s+override\\s+String\\s+describe\\s*\\(\\s*\\)\\s*\\{[^}]*super\\.describe\\s*\\(\\s*\\)[^}]*accountManager",
         },
         onFail: {
-          es: "public class SalesReport extends Report { public override String title() { … } }. Mismos parámetros (ninguno) y override.",
-          en: "public class SalesReport extends Report { public override String title() { … } } — same parameters (none) and override.",
+          es: "En la hija: public override String describe() { return super.describe() + ' · gestor: ' + accountManager; }",
+          en: "In the child: public override String describe() { return super.describe() + ' · manager: ' + accountManager; }",
         },
         otter: {
-          es: "SalesReport es el Record Type que pone su propio layout: public class SalesReport extends Report { public override String title() { … } }, con los mismos parámetros (ninguno) y override.",
-          en: "SalesReport is the Record Type with its own layout: public class SalesReport extends Report { public override String title() { … } }, with the same parameters (none) and override.",
+          es: "La hija hace lo mismo a su manera, sin copiar al padre: public override String describe() { return super.describe() + ' · gestor: ' + accountManager; }",
+          en: "The child does the same thing its own way, without copying the parent: public override String describe() { return super.describe() + ' · manager: ' + accountManager; }",
         },
       },
       {
         id: "m05-l09-c5",
         label: {
-          es: "El uso llama a las dos sobrecargas y lee el título a través de una variable Report",
-          en: "The usage calls both overloads and reads the title through a Report variable",
+          es: "El uso llama a las dos sobrecargas y describe el Premium a través de una variable SupportPlan",
+          en: "The usage calls both overloads and describes the Premium plan through a SupportPlan variable",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "MoneyFormatter\\.format\\(\\s*1500\\s*\\)" },
-            { op: "match", pattern: "MoneyFormatter\\.format\\(\\s*1500\\s*,\\s*'[A-Z]{3}'\\s*\\)" },
-            { op: "match", pattern: "Report\\s+\\w+\\s*=\\s*new\\s+SalesReport\\s*\\(\\s*\\)" },
-            { op: "match", pattern: "\\w+\\.title\\(\\s*\\)" },
+            { op: "match", pattern: "MoneyFormatter\\.format\\s*\\(\\s*1500\\s*\\)" },
+            { op: "match", pattern: "MoneyFormatter\\.format\\s*\\(\\s*1500\\s*,\\s*'[A-Z]{3}'\\s*\\)" },
+            { op: "match", pattern: "\\bSupportPlan\\s+(\\w+)\\s*=\\s*new\\s+PremiumSupportPlan\\s*\\([^)]*\\)\\s*;[\\s\\S]*\\b\\1\\.describe\\s*\\(\\s*\\)" },
           ],
         },
         onFail: {
-          es: "MoneyFormatter.format(1500) y MoneyFormatter.format(1500, 'USD'); después Report r = new SalesReport(); y r.title().",
-          en: "MoneyFormatter.format(1500) and MoneyFormatter.format(1500, 'USD'); then Report r = new SalesReport(); and r.title().",
+          es: "Debajo: MoneyFormatter.format(1500); MoneyFormatter.format(1500, 'USD'); y SupportPlan acmePlan = new PremiumSupportPlan('Laura Gómez'); seguido de acmePlan.describe();",
+          en: "Below: MoneyFormatter.format(1500); MoneyFormatter.format(1500, 'USD'); and SupportPlan acmePlan = new PremiumSupportPlan('Laura Gómez'); followed by acmePlan.describe();",
         },
         otter: {
-          es: "Usa las dos entradas de format y lee el título a través del tipo general: MoneyFormatter.format(1500) y MoneyFormatter.format(1500, 'USD'); después Report r = new SalesReport(); y r.title().",
-          en: "Use both of format's inputs and read the title through the general type: MoneyFormatter.format(1500) and MoneyFormatter.format(1500, 'USD'); then Report r = new SalesReport(); and r.title().",
+          es: "Pruébalo con el tipo general: la variable es SupportPlan, pero el objeto es Premium. SupportPlan acmePlan = new PremiumSupportPlan('Laura Gómez'); y pide acmePlan.describe(). Y llama a MoneyFormatter.format con y sin divisa.",
+          en: "Try it with the general type: the variable is SupportPlan, but the object is Premium. SupportPlan acmePlan = new PremiumSupportPlan('Laura Gómez'); and ask for acmePlan.describe(). And call MoneyFormatter.format with and without a currency.",
+        },
+        onPass: {
+          es: "La variable es SupportPlan, pero describe() responde como Premium: la sobrescritura se decide al ejecutar, por el objeto real.",
+          en: "The variable is a SupportPlan, but describe() answers as Premium: overriding is decided at run time, by the real object.",
         },
       },
     ],
     rubric: [
       {
-        es: "Explica con tus palabras por qué r.title() devuelve el título de ventas aunque r sea de tipo Report.",
-        en: "Explain in your own words why r.title() returns the sales title even though r is of type Report.",
+        es: "Si mañana Finanzas quiere el símbolo € en vez de 'EUR', ¿cuántos métodos tienes que tocar?",
+        en: "If tomorrow Finance wants the € symbol instead of 'EUR', how many methods do you have to touch?",
       },
     ],
     outro: {
-      es: "Ya distingues sobrecarga (un nombre, varias entradas, como TEXT()) de sobrescritura (cada hija a su manera). En la tarea 10, mientras se renueva la cartera, Marketing busca clientes nuevos con reglas de puntuación que cambian cada trimestre.",
-      en: "You can now tell overloading (one name, several inputs, like TEXT()) from overriding (each child its own way). In task 10, while the portfolio is renewed, Marketing looks for new customers with scoring rules that change every quarter.",
+      es: "Ya distingues la sobrecarga (misma clase, distintos parámetros, se decide al compilar) de la sobrescritura (padre e hija, se decide al ejecutar). En la tarea 10, el presupuesto cobra cosas muy distintas, horas y planes de soporte, y Finanzas quiere sumarlas en un solo bucle.",
+      en: "You can now tell overloading (same class, different parameters, decided at compile time) from overriding (parent and child, decided at run time). In task 10 the quote charges for very different things, hours and support plans, and Finance wants them added up in a single loop.",
     },
     voice: "otter",
   },

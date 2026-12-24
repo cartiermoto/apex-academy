@@ -197,8 +197,8 @@ acme.Rating = 'Hot';
 System.debug(accounts[0].Rating); // Hot: it is the same object`,
       },
       caption: {
-        es: "Por eso, en el Módulo 7, el servicio podía cambiar la prioridad de los casos que recibía y el cambio llegaba a Trigger.new.",
-        en: "That is why, in Module 7, the service could change the priority of the cases it received and the change reached Trigger.new.",
+        es: "Por eso, en el Módulo 7, un servicio podrá cambiar la prioridad de los casos que reciba y el cambio llegará a Trigger.new.",
+        en: "That is why, in Module 7, a service will be able to change the priority of the cases it receives and the change will reach Trigger.new.",
       },
     },
     {
@@ -380,8 +380,8 @@ for (Lead l : leads) {
 
   exercise: {
     prompt: {
-      es: "TAREA 2 DE 12 · La renovación en sí: se prepara a partir de la oportunidad ganada de este año. Un compañero escribió el código que prepara la renovación anual de un cliente, pero Ventas se queja: después de ejecutarlo, la oportunidad ganada de este año aparece como 'Prospecting'. Encuentra el problema y arréglalo.",
-      en: "TASK 2 OF 12 · The renewal itself: it is prepared from this year's won opportunity. A colleague wrote the code that prepares a customer's yearly renewal, but Sales is complaining: after running it, this year's won opportunity shows up as 'Prospecting'. Find the problem and fix it.",
+      es: "TAREA 2 DE 12 · La base del presupuesto: la oportunidad de renovación, que se prepara a partir de la ganada este año. Un compañero escribió el código que la prepara, pero Ventas se queja: después de ejecutarlo, la oportunidad ganada de este año aparece como 'Prospecting'. Encuentra el problema y arréglalo.",
+      en: "TASK 2 OF 12 · The quote's foundation: the renewal opportunity, prepared from the one won this year. A colleague wrote the code that prepares it, but Sales is complaining: after running it, this year's won opportunity shows up as 'Prospecting'. Find the problem and fix it.",
     },
     brief: [
       {
@@ -398,7 +398,8 @@ for (Lead l : leads) {
       },
     ],
     starter: {
-      es: `// CASO: el motor comercial de Northwind Trading
+      es: `// CASO: el presupuesto de renovación de Northwind Trading
+// Ya resuelto (tarea 1): WorkTicket calcula el coste de las horas de implantación.
 // Tarea 2 de 12: la renovación, sin estropear la oportunidad original.
 
 Opportunity original = new Opportunity(
@@ -413,7 +414,8 @@ renewal.Name = 'Acme · 2027';
 renewal.StageName = 'Prospecting';
 renewal.CloseDate = original.CloseDate.addYears(1);
 `,
-      en: `// CASE: Northwind Trading's commercial engine
+      en: `// CASE: Northwind Trading's renewal quote
+// Already solved (task 1): WorkTicket works out the cost of the implementation hours.
 // Task 2 of 12: the renewal, without spoiling the original opportunity.
 
 Opportunity original = new Opportunity(
@@ -580,8 +582,8 @@ System.debug(original.StageName);   // Closed Won`,
       },
     ],
     outro: {
-      es: "Ya sabes que una variable de objeto es una pestaña al registro, no el registro, y que clone() es tu botón «Clonar». En la tarea 3, toda renovación incluye un plan de soporte, y ese plan tiene que nacer completo, sin campos olvidados.",
-      en: "You now know an object variable is a tab onto the record, not the record, and that clone() is your «Clone» button. In task 3, every renewal includes a support plan, and that plan has to be born complete, with no forgotten fields.",
+      es: "Ya sabes que una variable de objeto es una pestaña al registro, no el registro, y que clone() es tu botón «Clonar». Este clone() reaparece en la entrega del presupuesto. En la tarea 3, el presupuesto incluye un plan de soporte, y ese plan tiene que nacer completo, sin campos olvidados.",
+      en: "You now know an object variable is a tab onto the record, not the record, and that clone() is your «Clone» button. This clone() comes back when the quote is delivered. In task 3 the quote includes a support plan, and that plan has to be born complete, with no forgotten fields.",
     },
     voice: "otter",
   },
