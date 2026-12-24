@@ -231,8 +231,8 @@ System.debug(total);   // 50`,
     {
       type: "p",
       text: {
-        es: "Podrías escribir el scoring con un bucle y una cadena de if: si es la regla del sector, haz esto; si es la del origen, esto otro. Funciona el primer trimestre. El segundo, Marketing añade dos reglas y alguien tiene que abrir el bucle, añadir ramas y volver a probarlo todo, arriesgando las reglas que ya funcionaban. Con la interfaz, añadir una regla es escribir una clase nueva y meterla en la lista: el bucle que calcula el total no se toca nunca. Es el mismo razonamiento que en el Módulo 7 llevó las reglas de casos a clases de servicio: lo que cambia a menudo se aísla de lo que no debería cambiar.",
-        en: "You could write the scoring with a loop and a chain of ifs: if it is the industry rule, do this; if it is the source rule, that. It works the first quarter. The second, Marketing adds two rules and someone has to open the loop, add branches and retest everything, risking the rules that already worked. With the interface, adding a rule means writing a new class and putting it in the list: the loop that computes the total is never touched. It is the same reasoning that in Module 7 moved the case rules into service classes: what changes often is isolated from what should not change.",
+        es: "Podrías escribir el scoring con un bucle y una cadena de if: si es la regla del sector, haz esto; si es la del origen, esto otro. Funciona el primer trimestre. El segundo, Marketing añade dos reglas y alguien tiene que abrir el bucle, añadir ramas y volver a probarlo todo, arriesgando las reglas que ya funcionaban. Con la interfaz, añadir una regla es escribir una clase nueva y meterla en la lista: el bucle que calcula el total no se toca nunca. Es el mismo razonamiento que, en el Módulo 7, llevará las reglas de casos a clases de servicio: lo que cambia a menudo se aísla de lo que no debería cambiar.",
+        en: "You could write the scoring with a loop and a chain of ifs: if it is the industry rule, do this; if it is the source rule, that. It works the first quarter. The second, Marketing adds two rules and someone has to open the loop, add branches and retest everything, risking the rules that already worked. With the interface, adding a rule means writing a new class and putting it in the list: the loop that computes the total is never touched. It is the same reasoning that, in Module 7, will move the case rules into service classes: what changes often is isolated from what should not change.",
       },
     },
     {
@@ -447,249 +447,418 @@ for (LeadScoringRule rule : rules) {
 
   exercise: {
     prompt: {
-      es: "TAREA 10 DE 12 · Mientras se renueva la cartera, Marketing busca clientes nuevos. Marketing quiere puntuar los leads con reglas que irán cambiando cada trimestre. Diseña el scoring para que añadir o quitar una regla no obligue a tocar el cálculo del total.",
-      en: "TASK 10 OF 12 · While the portfolio renews, Marketing hunts new customers. Marketing wants to score leads with rules that will change every quarter. Design the scoring so that adding or removing a rule never forces a change to the total calculation.",
+      es: "TAREA 10 DE 12 · El presupuesto cobra cosas muy distintas: horas de implantación (WorkTicket) y planes de soporte (SupportPlan, también los Premium). Finanzas quiere sumarlas en un único bucle que no sepa qué hay detrás, para que mañana se pueda cobrar algo nuevo, como una formación, sin tocarlo. Las dos clases no se parecen en nada salvo en una cosa: las dos saben decir cuánto cuestan a una tarifa por hora.",
+      en: "TASK 10 OF 12 · The quote charges for very different things: implementation hours (WorkTicket) and support plans (SupportPlan, Premium ones too). Finance wants them added up in a single loop that does not know what is behind them, so that tomorrow something new, like a training course, can be charged without touching it. The two classes have nothing in common except one thing: both can say what they cost at an hourly rate.",
     },
     brief: [
       {
-        es: "Interfaz LeadScoringRule con un método score que reciba un Lead y devuelva un Integer.",
-        en: "Interface LeadScoringRule with a score method that takes a Lead and returns an Integer.",
+        es: "Una interfaz Billable con un solo método: Decimal cost(Decimal hourlyRate).",
+        en: "An interface Billable with a single method: Decimal cost(Decimal hourlyRate).",
       },
       {
-        es: "IndustryRule: 20 puntos si Industry es 'Technology', 0 si no.",
-        en: "IndustryRule: 20 points if Industry is 'Technology', 0 otherwise.",
+        es: "WorkTicket cumple el contrato: ya tiene ese método, solo le falta declararlo.",
+        en: "WorkTicket meets the contract: it already has that method, it only needs to declare it.",
       },
       {
-        es: "SourceRule: 25 puntos si LeadSource es 'Partner Referral', 0 si no.",
-        en: "SourceRule: 25 points if LeadSource is 'Partner Referral', 0 otherwise.",
+        es: "SupportPlan también lo cumple: su coste son las horas incluidas por la tarifa.",
+        en: "SupportPlan meets it too: its cost is the hours included times the rate.",
       },
       {
-        es: "Debajo: una List<LeadScoringRule> con las dos reglas, un lead de Technology que venga de 'Partner Referral', y un bucle que sume en totalScore lo que da cada regla.",
-        en: "Below: a List<LeadScoringRule> with both rules, a Technology lead coming from 'Partner Referral', and a loop that adds up into totalScore what each rule gives.",
+        es: "Debajo: una List<Billable> con un parte facturable de 8 horas y un plan Premium, y un bucle que acumule en subtotal su coste a 95 la hora.",
+        en: "Below: a List<Billable> with a billable 8-hour ticket and a Premium plan, and a loop that adds up their cost at 95 an hour in subtotal.",
       },
     ],
     starter: {
-      es: `// CASO: el motor comercial de Northwind Trading
-// Tarea 10 de 12: reglas de puntuación que se añaden sin tocar el cálculo.
+      es: `// CASO: el presupuesto de renovación de Northwind Trading
+// Ya resuelto (tareas 1-9): renovación, precios, RenewalQuote, descuentos y MoneyFormatter.
+// PremiumSupportPlan (tarea 7) sigue en su archivo, sin cambios.
+// Tarea 10 de 12: todo lo que se cobra, sumado en un solo bucle.
 
-// 1. La interfaz.
+// 1. La interfaz Billable.
 
 
-// 2. Las dos reglas.
+// 2. El parte de trabajo de la tarea 1 (en su archivo).
+public class WorkTicket {
+    public String subject;
+    public Decimal hoursSpent;
+    public Boolean isBillable;
 
+    public Decimal cost(Decimal hourlyRate) {
+        if (isBillable != true || hoursSpent == null) {
+            return 0;
+        }
+        return hoursSpent * hourlyRate;
+    }
+}
 
-// 3. Uso: lista de reglas, lead y bucle.
+// 3. El plan de soporte de la tarea 9 (en su archivo).
+public virtual class SupportPlan {
+    public String level;
+    public Integer hoursIncluded;
+    protected Date startDate;
+    public List<String> contacts;
+
+    public SupportPlan(String level) {
+        this.level = level;
+        this.startDate = Date.today();
+        this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
+    }
+
+    public SupportPlan() {
+        this('Basic');
+    }
+
+    public virtual String describe() {
+        return 'Soporte ' + level + ' · ' + hoursIncluded + ' h';
+    }
+}
+
+// 4. Uso: la lista, el bucle y el subtotal.
 `,
-      en: `// CASE: Northwind Trading's commercial engine
-// Task 10 of 12: scoring rules added without touching the calculation.
+      en: `// CASE: Northwind Trading's renewal quote
+// Already solved (tasks 1-9): renewal, prices, RenewalQuote, discounts and MoneyFormatter.
+// PremiumSupportPlan (task 7) stays in its own file, unchanged.
+// Task 10 of 12: everything that is charged, added up in a single loop.
 
-// 1. The interface.
+// 1. The Billable interface.
 
 
-// 2. The two rules.
+// 2. The work ticket from task 1 (in its own file).
+public class WorkTicket {
+    public String subject;
+    public Decimal hoursSpent;
+    public Boolean isBillable;
 
+    public Decimal cost(Decimal hourlyRate) {
+        if (isBillable != true || hoursSpent == null) {
+            return 0;
+        }
+        return hoursSpent * hourlyRate;
+    }
+}
 
-// 3. Usage: list of rules, lead and loop.
+// 3. The support plan from task 9 (in its own file).
+public virtual class SupportPlan {
+    public String level;
+    public Integer hoursIncluded;
+    protected Date startDate;
+    public List<String> contacts;
+
+    public SupportPlan(String level) {
+        this.level = level;
+        this.startDate = Date.today();
+        this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
+    }
+
+    public SupportPlan() {
+        this('Basic');
+    }
+
+    public virtual String describe() {
+        return 'Support ' + level + ' · ' + hoursIncluded + ' h';
+    }
+}
+
+// 4. Usage: the list, the loop and the subtotal.
 `,
     },
     hints: [
       {
-        es: "Yo lo montaría como un flow con subflows intercambiables: un contrato con una sola firma, dos clases que lo cumplen y un bucle que solo conoce el contrato. El bucle no debería mencionar IndustryRule ni SourceRule.",
-        en: "I would build it like a flow with interchangeable subflows: a contract with a single signature, two classes that fulfil it and a loop that only knows the contract. The loop should not mention IndustryRule or SourceRule.",
+        es: "Yo pensaría en Schedule Apex: a Salesforce no le importa qué hace tu clase, solo que cumpla el contrato. Aquí el contrato es «sé decir cuánto cuesto a una tarifa por hora», y WorkTicket ya lo sabe hacer.",
+        en: "I would think of Schedule Apex: Salesforce does not care what your class does, only that it meets the contract. Here the contract is «I can say what I cost at an hourly rate», and WorkTicket already knows how.",
       },
       {
-        es: "Lo que me ayudó: public interface LeadScoringRule { Integer score(Lead candidate); } · public class IndustryRule implements LeadScoringRule { public Integer score(Lead candidate) { … } }. El bucle es for (LeadScoringRule rule : rules).",
-        en: "What helped me: public interface LeadScoringRule { Integer score(Lead candidate); } — public class IndustryRule implements LeadScoringRule { public Integer score(Lead candidate) { … } } — the loop is for (LeadScoringRule rule : rules).",
+        es: "Lo que me ayudó: la interfaz solo lleva la firma, sin cuerpo. Cada clase añade implements Billable en su cabecera; a WorkTicket no le falta nada más, y SupportPlan necesita su propio cost(). PremiumSupportPlan no se toca: hereda el contrato de su padre.",
+        en: "What helped me: the interface only carries the signature, with no body. Each class adds implements Billable to its header; WorkTicket needs nothing else, and SupportPlan needs its own cost(). PremiumSupportPlan is not touched: it inherits the contract from its parent.",
       },
       {
-        es: "Te dejo el uso: List<LeadScoringRule> rules = new List<LeadScoringRule>{ new IndustryRule(), new SourceRule() }; Lead l = new Lead(…, Industry = 'Technology', LeadSource = 'Partner Referral'); Integer totalScore = 0; para cada rule → totalScore += rule.score(l);",
-        en: "Here is the usage: List<LeadScoringRule> rules = new List<LeadScoringRule>{ new IndustryRule(), new SourceRule() }; Lead l = new Lead(…, Industry = 'Technology', LeadSource = 'Partner Referral'); Integer totalScore = 0; for each rule → totalScore += rule.score(l);",
+        es: "Te dejo el esquema: public interface Billable { Decimal cost(Decimal hourlyRate); } … public class WorkTicket implements Billable { … } … public virtual class SupportPlan implements Billable { … public Decimal cost(Decimal hourlyRate) { return hoursIncluded * hourlyRate; } } … for (Billable item : items) { subtotal += item.cost(95); }",
+        en: "Here is the outline: public interface Billable { Decimal cost(Decimal hourlyRate); } … public class WorkTicket implements Billable { … } … public virtual class SupportPlan implements Billable { … public Decimal cost(Decimal hourlyRate) { return hoursIncluded * hourlyRate; } } … for (Billable item : items) { subtotal += item.cost(95); }",
       },
     ],
     solution: {
-      es: `public interface LeadScoringRule {
-    Integer score(Lead candidate);
+      es: `public interface Billable {
+    Decimal cost(Decimal hourlyRate);
 }
 
-public class IndustryRule implements LeadScoringRule {
-    public Integer score(Lead candidate) {
-        return candidate.Industry == 'Technology' ? 20 : 0;
+public class WorkTicket implements Billable {
+    public String subject;
+    public Decimal hoursSpent;
+    public Boolean isBillable;
+
+    public Decimal cost(Decimal hourlyRate) {
+        if (isBillable != true || hoursSpent == null) {
+            return 0;
+        }
+        return hoursSpent * hourlyRate;
     }
 }
 
-public class SourceRule implements LeadScoringRule {
-    public Integer score(Lead candidate) {
-        return candidate.LeadSource == 'Partner Referral' ? 25 : 0;
+public virtual class SupportPlan implements Billable {
+    public String level;
+    public Integer hoursIncluded;
+    protected Date startDate;
+    public List<String> contacts;
+
+    public SupportPlan(String level) {
+        this.level = level;
+        this.startDate = Date.today();
+        this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
+    }
+
+    public SupportPlan() {
+        this('Basic');
+    }
+
+    public virtual String describe() {
+        return 'Soporte ' + level + ' · ' + hoursIncluded + ' h';
+    }
+
+    public Decimal cost(Decimal hourlyRate) {
+        return hoursIncluded * hourlyRate;
     }
 }
 
 // Uso
-List<LeadScoringRule> rules = new List<LeadScoringRule>{
-    new IndustryRule(),
-    new SourceRule()
+WorkTicket setup = new WorkTicket();
+setup.subject = 'Configuración de CPQ';
+setup.hoursSpent = 8;
+setup.isBillable = true;
+
+List<Billable> items = new List<Billable>{
+    setup,
+    new PremiumSupportPlan('Laura Gómez')
 };
-Lead candidate = new Lead(LastName = 'Kim', Company = 'Globex',
-                          Industry = 'Technology', LeadSource = 'Partner Referral');
-Integer totalScore = 0;
-for (LeadScoringRule rule : rules) {
-    totalScore += rule.score(candidate);
+Decimal subtotal = 0;
+for (Billable item : items) {
+    subtotal += item.cost(95);
 }
-System.debug(totalScore);   // 45`,
-      en: `public interface LeadScoringRule {
-    Integer score(Lead candidate);
+System.debug(subtotal);   // 4560: 760 de horas + 3800 del plan Premium`,
+      en: `public interface Billable {
+    Decimal cost(Decimal hourlyRate);
 }
 
-public class IndustryRule implements LeadScoringRule {
-    public Integer score(Lead candidate) {
-        return candidate.Industry == 'Technology' ? 20 : 0;
+public class WorkTicket implements Billable {
+    public String subject;
+    public Decimal hoursSpent;
+    public Boolean isBillable;
+
+    public Decimal cost(Decimal hourlyRate) {
+        if (isBillable != true || hoursSpent == null) {
+            return 0;
+        }
+        return hoursSpent * hourlyRate;
     }
 }
 
-public class SourceRule implements LeadScoringRule {
-    public Integer score(Lead candidate) {
-        return candidate.LeadSource == 'Partner Referral' ? 25 : 0;
+public virtual class SupportPlan implements Billable {
+    public String level;
+    public Integer hoursIncluded;
+    protected Date startDate;
+    public List<String> contacts;
+
+    public SupportPlan(String level) {
+        this.level = level;
+        this.startDate = Date.today();
+        this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
+    }
+
+    public SupportPlan() {
+        this('Basic');
+    }
+
+    public virtual String describe() {
+        return 'Support ' + level + ' · ' + hoursIncluded + ' h';
+    }
+
+    public Decimal cost(Decimal hourlyRate) {
+        return hoursIncluded * hourlyRate;
     }
 }
 
 // Usage
-List<LeadScoringRule> rules = new List<LeadScoringRule>{
-    new IndustryRule(),
-    new SourceRule()
+WorkTicket setup = new WorkTicket();
+setup.subject = 'CPQ setup';
+setup.hoursSpent = 8;
+setup.isBillable = true;
+
+List<Billable> items = new List<Billable>{
+    setup,
+    new PremiumSupportPlan('Laura Gómez')
 };
-Lead candidate = new Lead(LastName = 'Kim', Company = 'Globex',
-                          Industry = 'Technology', LeadSource = 'Partner Referral');
-Integer totalScore = 0;
-for (LeadScoringRule rule : rules) {
-    totalScore += rule.score(candidate);
+Decimal subtotal = 0;
+for (Billable item : items) {
+    subtotal += item.cost(95);
 }
-System.debug(totalScore);   // 45`,
+System.debug(subtotal);   // 4560: 760 for the hours + 3800 for the Premium plan`,
     },
     checks: [
       {
         id: "m05-l10-c1",
         label: {
-          es: "La interfaz declara Integer score(Lead …) sin cuerpo",
-          en: "The interface declares Integer score(Lead …) with no body",
+          es: "La interfaz Billable declara Decimal cost(Decimal …) sin cuerpo",
+          en: "The Billable interface declares Decimal cost(Decimal …) with no body",
         },
         rule: {
           op: "match",
-          pattern: "public\\s+interface\\s+LeadScoringRule\\s*\\{\\s*Integer\\s+score\\s*\\(\\s*Lead\\s+\\w+\\s*\\)\\s*;\\s*\\}",
+          pattern: "public\\s+interface\\s+Billable\\s*\\{\\s*Decimal\\s+cost\\s*\\(\\s*Decimal\\s+\\w+\\s*\\)\\s*;\\s*\\}",
         },
         onFail: {
-          es: "public interface LeadScoringRule { Integer score(Lead candidate); }. Solo la firma, terminada en punto y coma.",
-          en: "public interface LeadScoringRule { Integer score(Lead candidate); } — signature only, ending in a semicolon.",
+          es: "public interface Billable { Decimal cost(Decimal hourlyRate); }. Solo la firma, terminada en punto y coma.",
+          en: "public interface Billable { Decimal cost(Decimal hourlyRate); }. Just the signature, ending in a semicolon.",
         },
         otter: {
-          es: "La interfaz es el contrato del subflow: solo dice qué entra y qué sale. public interface LeadScoringRule { Integer score(Lead candidate); }, solo la firma, terminada en punto y coma.",
-          en: "The interface is the subflow's contract: it only says what goes in and what comes out. public interface LeadScoringRule { Integer score(Lead candidate); }, just the signature, ending in a semicolon.",
+          es: "Es el contrato de entradas y salidas, como las variables de un subflow: public interface Billable { Decimal cost(Decimal hourlyRate); }, sin cuerpo.",
+          en: "It is the inputs-and-outputs contract, like a subflow's variables: public interface Billable { Decimal cost(Decimal hourlyRate); }, with no body.",
         },
       },
       {
         id: "m05-l10-c2",
         label: {
-          es: "IndustryRule y SourceRule implementan la interfaz",
-          en: "IndustryRule and SourceRule implement the interface",
+          es: "WorkTicket y SupportPlan implementan Billable",
+          en: "WorkTicket and SupportPlan implement Billable",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "public\\s+class\\s+IndustryRule\\s+implements\\s+LeadScoringRule\\s*\\{" },
-            { op: "match", pattern: "public\\s+class\\s+SourceRule\\s+implements\\s+LeadScoringRule\\s*\\{" },
-            { op: "count", pattern: "public\\s+Integer\\s+score\\s*\\(\\s*Lead\\s+\\w+\\s*\\)\\s*\\{", min: 2 },
+            { op: "match", pattern: "public\\s+class\\s+WorkTicket\\s+implements\\s+Billable\\s*\\{" },
+            { op: "match", pattern: "public\\s+virtual\\s+class\\s+SupportPlan\\s+implements\\s+Billable\\s*\\{" },
           ],
         },
         onFail: {
-          es: "public class IndustryRule implements LeadScoringRule { public Integer score(Lead candidate) { … } }. Y lo mismo con SourceRule.",
-          en: "public class IndustryRule implements LeadScoringRule { public Integer score(Lead candidate) { … } } — and the same for SourceRule.",
+          es: "Cada clase lo declara en su cabecera: public class WorkTicket implements Billable y public virtual class SupportPlan implements Billable.",
+          en: "Each class declares it in its header: public class WorkTicket implements Billable and public virtual class SupportPlan implements Billable.",
         },
         otter: {
-          es: "Cada regla es un subflow que cumple el contrato: public class IndustryRule implements LeadScoringRule { public Integer score(Lead candidate) { … } }, y lo mismo con SourceRule.",
-          en: "Each rule is a subflow fulfilling the contract: public class IndustryRule implements LeadScoringRule { public Integer score(Lead candidate) { … } }, and the same with SourceRule.",
+          es: "Cumplir el contrato hay que declararlo, aunque ya tengas el método: public class WorkTicket implements Billable y public virtual class SupportPlan implements Billable.",
+          en: "Meeting the contract has to be declared, even if you already have the method: public class WorkTicket implements Billable and public virtual class SupportPlan implements Billable.",
         },
       },
       {
         id: "m05-l10-c3",
         label: {
-          es: "Cada regla da sus puntos: 20 por Technology y 25 por Partner Referral",
-          en: "Each rule gives its points: 20 for Technology and 25 for Partner Referral",
+          es: "SupportPlan calcula su coste: horas incluidas por la tarifa",
+          en: "SupportPlan works out its cost: hours included times the rate",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "Industry\\s*==\\s*'Technology'[^;]*20" },
-            { op: "match", pattern: "LeadSource\\s*==\\s*'Partner Referral'[^;]*25" },
+            { op: "count", pattern: "public\\s+Decimal\\s+cost\\s*\\(\\s*Decimal\\s+\\w+\\s*\\)", min: 2 },
+            { op: "match", pattern: "return\\s+([\\w.]*hoursIncluded\\s*\\*\\s*[\\w.]+|[\\w.]+\\s*\\*\\s*[\\w.]*hoursIncluded)\\s*;" },
           ],
         },
         onFail: {
-          es: "IndustryRule: return candidate.Industry == 'Technology' ? 20 : 0; SourceRule: return candidate.LeadSource == 'Partner Referral' ? 25 : 0;",
-          en: "IndustryRule: return candidate.Industry == 'Technology' ? 20 : 0; — SourceRule: return candidate.LeadSource == 'Partner Referral' ? 25 : 0;",
+          es: "En SupportPlan: public Decimal cost(Decimal hourlyRate) { return hoursIncluded * hourlyRate; }. Y WorkTicket conserva el suyo.",
+          en: "In SupportPlan: public Decimal cost(Decimal hourlyRate) { return hoursIncluded * hourlyRate; }. And WorkTicket keeps its own.",
         },
         otter: {
-          es: "Cada regla da sus puntos, como un IF() de fórmula: IndustryRule, return candidate.Industry == 'Technology' ? 20 : 0; y SourceRule, return candidate.LeadSource == 'Partner Referral' ? 25 : 0;",
-          en: "Each rule gives its points, like a formula IF(): IndustryRule, return candidate.Industry == 'Technology' ? 20 : 0; and SourceRule, return candidate.LeadSource == 'Partner Referral' ? 25 : 0;",
+          es: "SupportPlan también tiene que saber cuánto cuesta: public Decimal cost(Decimal hourlyRate) { return hoursIncluded * hourlyRate; }. El de WorkTicket ya estaba hecho.",
+          en: "SupportPlan also has to know what it costs: public Decimal cost(Decimal hourlyRate) { return hoursIncluded * hourlyRate; }. WorkTicket's was already done.",
         },
       },
       {
         id: "m05-l10-c4",
         label: {
-          es: "Una List<LeadScoringRule> con las dos reglas",
-          en: "A List<LeadScoringRule> holding both rules",
+          es: "Una List<Billable> con un parte de trabajo y un plan Premium",
+          en: "A List<Billable> with a work ticket and a Premium plan",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "List<LeadScoringRule>\\s+\\w+\\s*=\\s*new\\s+List<LeadScoringRule>" },
-            { op: "match", pattern: "new\\s+IndustryRule\\s*\\(\\s*\\)" },
-            { op: "match", pattern: "new\\s+SourceRule\\s*\\(\\s*\\)" },
+            { op: "match", pattern: "List<\\s*Billable\\s*>\\s+\\w+\\s*=\\s*new\\s+List<\\s*Billable\\s*>" },
+            { op: "match", pattern: "new\\s+WorkTicket\\s*\\(\\s*\\)" },
+            { op: "match", pattern: "new\\s+PremiumSupportPlan\\s*\\(" },
           ],
         },
         onFail: {
-          es: "List<LeadScoringRule> rules = new List<LeadScoringRule>{ new IndustryRule(), new SourceRule() };",
-          en: "List<LeadScoringRule> rules = new List<LeadScoringRule>{ new IndustryRule(), new SourceRule() };",
+          es: "List<Billable> items = new List<Billable>{ setup, new PremiumSupportPlan('Laura Gómez') };, con setup, un WorkTicket facturable de 8 horas.",
+          en: "List<Billable> items = new List<Billable>{ setup, new PremiumSupportPlan('Laura Gómez') };, with setup being a billable 8-hour WorkTicket.",
         },
         otter: {
-          es: "La lista de reglas es tu colección de subflows intercambiables: List<LeadScoringRule> rules = new List<LeadScoringRule>{ new IndustryRule(), new SourceRule() };",
-          en: "The list of rules is your collection of interchangeable subflows: List<LeadScoringRule> rules = new List<LeadScoringRule>{ new IndustryRule(), new SourceRule() };",
+          es: "La lista solo conoce el contrato, como el flow que llama a un subflow solo conoce sus variables: List<Billable> items = new List<Billable>{ setup, new PremiumSupportPlan('Laura Gómez') };",
+          en: "The list only knows the contract, just as the flow calling a subflow only knows its variables: List<Billable> items = new List<Billable>{ setup, new PremiumSupportPlan('Laura Gómez') };",
         },
       },
       {
         id: "m05-l10-c5",
         label: {
-          es: "El bucle solo conoce el contrato y acumula en totalScore",
-          en: "The loop only knows the contract and accumulates into totalScore",
+          es: "El bucle solo conoce el contrato y acumula en subtotal",
+          en: "The loop only knows the contract and adds up in subtotal",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "Integer\\s+totalScore\\s*=\\s*0\\s*;" },
-            { op: "match", pattern: "for\\s*\\(\\s*LeadScoringRule\\s+\\w+\\s*:\\s*\\w+\\s*\\)" },
-            { op: "match", pattern: "totalScore\\s*(\\+=|=\\s*totalScore\\s*\\+)\\s*\\w+\\.score\\(\\s*\\w+\\s*\\)" },
+            { op: "match", pattern: "for\\s*\\(\\s*Billable\\s+(\\w+)\\s*:\\s*\\w+\\s*\\)\\s*\\{[\\s\\S]*?subtotal\\s*\\+=\\s*\\1\\.cost\\s*\\(\\s*95\\s*\\)" },
             { op: "absent", pattern: "instanceof" },
           ],
         },
         onFail: {
-          es: "Integer totalScore = 0; for (LeadScoringRule rule : rules) { totalScore += rule.score(candidate); }. Sin preguntar de qué clase es cada regla.",
-          en: "Integer totalScore = 0; for (LeadScoringRule rule : rules) { totalScore += rule.score(candidate); } — without asking which class each rule is.",
+          es: "for (Billable item : items) { subtotal += item.cost(95); }. Sin preguntar qué clase es cada uno.",
+          en: "for (Billable item : items) { subtotal += item.cost(95); }. Without asking which class each one is.",
         },
         otter: {
-          es: "El bucle es el flow principal: solo conoce el contrato. Integer totalScore = 0; for (LeadScoringRule rule : rules) { totalScore += rule.score(candidate); }, sin preguntar de qué clase es cada regla.",
-          en: "The loop is the main flow: it only knows the contract. Integer totalScore = 0; for (LeadScoringRule rule : rules) { totalScore += rule.score(candidate); }, without asking which class each rule is.",
+          es: "El bucle no pregunta qué es cada cosa: for (Billable item : items) { subtotal += item.cost(95); }. Cada pieza responde a su manera.",
+          en: "The loop does not ask what each thing is: for (Billable item : items) { subtotal += item.cost(95); }. Each piece answers its own way.",
         },
         onPass: {
-          es: "Una regla nueva el próximo trimestre es una clase más y una línea en la lista. El cálculo del total no se vuelve a tocar.",
-          en: "A new rule next quarter is one more class and one line in the list. The total calculation is never touched again.",
+          es: "El Premium entra en la lista sin escribir implements: lo heredó de SupportPlan. Para cobrar una formación mañana bastan una clase nueva y una línea en la lista.",
+          en: "The Premium plan joins the list without writing implements: it inherited it from SupportPlan. To charge for a training course tomorrow, a new class and one line in the list are enough.",
         },
       },
     ],
     rubric: [
       {
-        es: "Añade mentalmente una SizeRule. ¿Cuántas líneas del bucle cambian? Si la respuesta no es cero, revisa el diseño.",
-        en: "Add a SizeRule in your head. How many lines of the loop change? If the answer is not zero, revisit the design.",
+        es: "¿Por qué una interfaz y no una clase abstracta Billable? ¿Qué comparten de verdad WorkTicket y SupportPlan?",
+        en: "Why an interface and not an abstract Billable class? What do WorkTicket and SupportPlan really share?",
       },
     ],
     outro: {
-      es: "Ya diseñas con interfaces: un contrato que el código usa sin saber qué clase hay detrás, como un flow que llama a subflows. En la tarea 11, Soporte también forma parte del motor, y quiere dejar de repartir los casos comparando textos.",
-      en: "You can now design with interfaces: a contract the code uses without knowing which class is behind it, like a flow calling subflows. In task 11, Support is part of the engine too, and wants to stop routing cases by comparing text.",
+      es: "Ya haces que clases que no se parecen cumplan un mismo contrato y las tratas igual en un bucle. En la tarea 11 volvemos al presupuesto de la tarea 6: un sí o no para «enviado» ya no basta, y Finanzas quiere ver cada línea.",
+      en: "You can now make classes that look nothing alike meet the same contract and treat them the same way in a loop. In task 11 we go back to task 6's quote: a yes or no for «sent» is no longer enough, and Finance wants to see every line.",
     },
     voice: "otter",
   },

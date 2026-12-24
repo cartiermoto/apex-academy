@@ -169,8 +169,8 @@ export const l04This: Lesson = {
     {
       type: "p",
       text: {
-        es: "this no solo sirve para distinguir un atributo de un parámetro. También puedes pasarlo como argumento, cuando un objeto necesita entregarse a sí mismo a otro código: «apúntame en el registro de auditoría», «añádeme a esta lista». Y un método puede devolver this al terminar, para que se puedan encadenar llamadas sobre el mismo objeto, como encadenabas métodos de String en el Módulo 1. Lo verás mucho en el Módulo 10, en las clases que fabrican datos de prueba.",
-        en: "this is not only for telling an attribute from a parameter. You can also pass it as an argument, when an object needs to hand itself over to other code: “log me in the audit trail”, “add me to this list”. And a method can return this when it finishes, so calls on the same object can be chained, as you chained String methods in Module 1. You will see it a lot in Module 10, in the classes that build test data.",
+        es: "this no solo sirve para distinguir un atributo de un parámetro. También puedes pasarlo como argumento, cuando un objeto necesita entregarse a sí mismo a otro código: «apúntame en el registro de auditoría», «añádeme a esta lista». Y un método puede devolver this al terminar, para que se puedan encadenar llamadas sobre el mismo objeto, como encadenabas métodos de String en el Módulo 1. Es un estilo habitual en las clases que fabrican datos de prueba.",
+        en: "this is not only for telling an attribute from a parameter. You can also pass it as an argument, when an object needs to hand itself over to other code: “log me in the audit trail”, “add me to this list”. And a method can return this when it finishes, so calls on the same object can be chained, as you chained String methods in Module 1. It is a common style in classes that build test data.",
       },
     },
     {
@@ -403,8 +403,8 @@ System.debug(r.code);`,
 
   exercise: {
     prompt: {
-      es: "TAREA 4 DE 12 · El plan de soporte de la tarea 3 funciona, pero con nombres forzados y código repetido. Mejora la clase SupportPlan de la lección anterior: el parámetro del constructor debe llamarse igual que el atributo, y tiene que existir un plan 'Basic' por defecto sin repetir la lógica del constructor principal.",
-      en: "TASK 4 OF 12 · Task 3's support plan works, but with forced names and repeated code. Improve the SupportPlan class from the previous lesson: the constructor's parameter must share the attribute's name, and there must be a default 'Basic' plan without repeating the main constructor's logic.",
+      es: "TAREA 4 DE 12 · El plan de soporte de la tarea 3 funciona, pero su parámetro se llama planLevel solo para no chocar con el atributo, y Customer Success quiere además un plan 'Basic' por defecto. Mejora la clase: el parámetro debe llamarse igual que el atributo, y el plan Basic no puede repetir la lógica del constructor principal.",
+      en: "TASK 4 OF 12 · Task 3's support plan works, but its parameter is called planLevel only to avoid clashing with the attribute, and Customer Success also wants a default 'Basic' plan. Improve the class: the parameter must share the attribute's name, and the Basic plan must not repeat the main constructor's logic.",
     },
     brief: [
       {
@@ -412,8 +412,8 @@ System.debug(r.code);`,
         en: "The main constructor takes String level (not planLevel) and assigns it to the attribute with this.",
       },
       {
-        es: "Sigue fijando startDate a hoy y contacts a una lista vacía, también con this.",
-        en: "It still sets startDate to today and contacts to an empty list, also with this.",
+        es: "Todo lo demás sigue igual: la fecha de hoy, la lista vacía y las horas según el nivel.",
+        en: "Everything else stays the same: today's date, the empty list and the hours for each level.",
       },
       {
         es: "Añade un constructor sin parámetros que delegue en el principal con el nivel 'Basic'.",
@@ -425,11 +425,13 @@ System.debug(r.code);`,
       },
     ],
     starter: {
-      es: `// CASO: el motor comercial de Northwind Trading
+      es: `// CASO: el presupuesto de renovación de Northwind Trading
+// Ya resuelto (tareas 1-3): las horas, la oportunidad de renovación y este plan de soporte.
 // Tarea 4 de 12: el mismo plan de soporte, limpio.
 
 public class SupportPlan {
     public String level;
+    public Integer hoursIncluded;
     public Date startDate;
     public List<String> contacts;
 
@@ -437,16 +439,29 @@ public class SupportPlan {
         level = planLevel;
         startDate = Date.today();
         contacts = new List<String>();
+        switch on planLevel {
+            when 'Gold' {
+                hoursIncluded = 40;
+            }
+            when 'Silver' {
+                hoursIncluded = 20;
+            }
+            when else {
+                hoursIncluded = 5;
+            }
+        }
     }
 }
 
 // Uso: crea basicPlan sin pasar ningún nivel.
 `,
-      en: `// CASE: Northwind Trading's commercial engine
+      en: `// CASE: Northwind Trading's renewal quote
+// Already solved (tasks 1-3): the hours, the renewal opportunity and this support plan.
 // Task 4 of 12: the same support plan, cleaned up.
 
 public class SupportPlan {
     public String level;
+    public Integer hoursIncluded;
     public Date startDate;
     public List<String> contacts;
 
@@ -454,6 +469,17 @@ public class SupportPlan {
         level = planLevel;
         startDate = Date.today();
         contacts = new List<String>();
+        switch on planLevel {
+            when 'Gold' {
+                hoursIncluded = 40;
+            }
+            when 'Silver' {
+                hoursIncluded = 20;
+            }
+            when else {
+                hoursIncluded = 5;
+            }
+        }
     }
 }
 
@@ -462,21 +488,22 @@ public class SupportPlan {
     },
     hints: [
       {
-        es: "Yo miraría qué pasa al renombrar planLevel a level: la línea level = level; dejaría el atributo en null sin avisar. Y el constructor nuevo no debe copiar las tres líneas.",
-        en: "I would look at what happens when you rename planLevel to level: the line level = level; would leave the attribute null without warning. And the new constructor must not copy the three lines.",
+        es: "Yo miraría qué pasa al renombrar planLevel a level: la línea level = level; dejaría el atributo en null sin avisar, y el switch también usa el parámetro. Y el constructor nuevo no debe copiar nada del principal.",
+        en: "I would look at what happens when you rename planLevel to level: the line level = level; would leave the attribute null without warning, and the switch uses the parameter too. And the new constructor must not copy anything from the main one.",
       },
       {
         es: "Lo que me ayudó: this.level es tu $Record.level, el atributo del objeto actual; level a secas es el parámetro. En el constructor sin parámetros, la primera y única línea es this('Basic');",
         en: "What helped me: this.level is your $Record.level, the current object's attribute; plain level is the parameter. In the parameterless constructor, the first and only line is this('Basic');",
       },
       {
-        es: "Te dejo el esquema: public SupportPlan(String level) { this.level = level; this.startDate = Date.today(); this.contacts = new List<String>(); } public SupportPlan() { this('Basic'); }. SupportPlan basicPlan = new SupportPlan();",
-        en: "Here is the outline: public SupportPlan(String level) { this.level = level; this.startDate = Date.today(); this.contacts = new List<String>(); } public SupportPlan() { this('Basic'); } — SupportPlan basicPlan = new SupportPlan();",
+        es: "Te dejo el esquema: public SupportPlan(String level) { this.level = level; this.startDate = Date.today(); this.contacts = new List<String>(); switch on level { … this.hoursIncluded = 40; … } } public SupportPlan() { this('Basic'); }. SupportPlan basicPlan = new SupportPlan();",
+        en: "Here is the outline: public SupportPlan(String level) { this.level = level; this.startDate = Date.today(); this.contacts = new List<String>(); switch on level { … this.hoursIncluded = 40; … } } public SupportPlan() { this('Basic'); }. SupportPlan basicPlan = new SupportPlan();",
       },
     ],
     solution: {
       es: `public class SupportPlan {
     public String level;
+    public Integer hoursIncluded;
     public Date startDate;
     public List<String> contacts;
 
@@ -484,6 +511,17 @@ public class SupportPlan {
         this.level = level;
         this.startDate = Date.today();
         this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
     }
 
     public SupportPlan() {
@@ -493,9 +531,10 @@ public class SupportPlan {
 
 // Uso
 SupportPlan basicPlan = new SupportPlan();
-System.debug(basicPlan.level);   // Basic`,
+System.debug(basicPlan.level + ' · ' + basicPlan.hoursIncluded + ' h');   // Basic · 5 h`,
       en: `public class SupportPlan {
     public String level;
+    public Integer hoursIncluded;
     public Date startDate;
     public List<String> contacts;
 
@@ -503,6 +542,17 @@ System.debug(basicPlan.level);   // Basic`,
         this.level = level;
         this.startDate = Date.today();
         this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
     }
 
     public SupportPlan() {
@@ -512,7 +562,7 @@ System.debug(basicPlan.level);   // Basic`,
 
 // Usage
 SupportPlan basicPlan = new SupportPlan();
-System.debug(basicPlan.level);   // Basic`,
+System.debug(basicPlan.level + ' · ' + basicPlan.hoursIncluded + ' h');   // Basic · 5 h`,
     },
     checks: [
       {
@@ -521,14 +571,20 @@ System.debug(basicPlan.level);   // Basic`,
           es: "El constructor principal recibe String level",
           en: "The main constructor takes String level",
         },
-        rule: { op: "match", pattern: "public\\s+SupportPlan\\s*\\(\\s*String\\s+level\\s*\\)\\s*\\{" },
+        rule: {
+          op: "all",
+          of: [
+            { op: "match", pattern: "public\\s+SupportPlan\\s*\\(\\s*String\\s+level\\s*\\)\\s*\\{" },
+            { op: "absent", pattern: "planLevel" },
+          ],
+        },
         onFail: {
-          es: "Renombra el parámetro: public SupportPlan(String level) { … }",
-          en: "Rename the parameter: public SupportPlan(String level) { … }",
+          es: "Renombra el parámetro en la firma y también en el switch: public SupportPlan(String level) { … switch on level { … } }. No debe quedar ningún planLevel.",
+          en: "Rename the parameter in the signature and in the switch too: public SupportPlan(String level) { … switch on level { … } }. No planLevel should be left.",
         },
         otter: {
-          es: "Renombra el parámetro para que se llame como el atributo: public SupportPlan(String level) { … }",
-          en: "Rename the parameter so it has the attribute's name: public SupportPlan(String level) { … }",
+          es: "Renombra el parámetro para que se llame como el atributo: public SupportPlan(String level) { … }. Ojo con el switch: también decía planLevel.",
+          en: "Rename the parameter so it has the attribute's name: public SupportPlan(String level) { … }. Watch the switch: it said planLevel too.",
         },
       },
       {
@@ -556,23 +612,26 @@ System.debug(basicPlan.level);   // Basic`,
       {
         id: "m05-l04-c3",
         label: {
-          es: "La fecha y la lista siguen inicializándose",
-          en: "The date and the list are still initialised",
+          es: "La fecha, la lista y las horas siguen inicializándose",
+          en: "The date, the list and the hours are still initialised",
         },
         rule: {
           op: "all",
           of: [
             { op: "match", pattern: "(this\\.)?startDate\\s*=\\s*Date\\.today\\(\\s*\\)\\s*;" },
             { op: "match", pattern: "(this\\.)?contacts\\s*=\\s*new\\s+List<String>\\s*\\(\\s*\\)\\s*;" },
+            { op: "match", pattern: "switch\\s+on\\s+level" },
+            { op: "match", pattern: "hoursIncluded\\s*=\\s*40\\s*;" },
+            { op: "match", pattern: "hoursIncluded\\s*=\\s*5\\s*;" },
           ],
         },
         onFail: {
-          es: "No pierdas las otras dos líneas del constructor principal: this.startDate = Date.today(); this.contacts = new List<String>();",
-          en: "Do not lose the main constructor's other two lines: this.startDate = Date.today(); this.contacts = new List<String>();",
+          es: "No pierdas nada del constructor principal: this.startDate = Date.today(); this.contacts = new List<String>(); y el switch on level que reparte las horas (40, 20 o 5).",
+          en: "Do not lose anything from the main constructor: this.startDate = Date.today(); this.contacts = new List<String>(); and the switch on level that hands out the hours (40, 20 or 5).",
         },
         otter: {
-          es: "No pierdas los otros dos valores por defecto del constructor principal: this.startDate = Date.today(); this.contacts = new List<String>();",
-          en: "Do not lose the main constructor's other two default values: this.startDate = Date.today(); this.contacts = new List<String>();",
+          es: "No pierdas los otros valores por defecto del constructor principal: la fecha de hoy, la lista vacía y el switch on level con las horas de cada nivel.",
+          en: "Do not lose the main constructor's other default values: today's date, the empty list and the switch on level with each level's hours.",
         },
       },
       {
@@ -587,15 +646,15 @@ System.debug(basicPlan.level);   // Basic`,
         },
         onFail: {
           es: "public SupportPlan() { this('Basic'); }. Una sola línea que reutiliza el constructor principal.",
-          en: "public SupportPlan() { this('Basic'); } — a single line reusing the main constructor.",
+          en: "public SupportPlan() { this('Basic'); }: a single line reusing the main constructor.",
         },
         otter: {
           es: "El plan Basic es otra acción rápida que reutiliza la principal en lugar de copiarla: public SupportPlan() { this('Basic'); }",
           en: "The Basic plan is another quick action that reuses the main one instead of copying it: public SupportPlan() { this('Basic'); }",
         },
         onPass: {
-          es: "La lógica de creación vive en un solo sitio: si mañana cambia, se toca un constructor.",
-          en: "The creation logic lives in one place: if it changes tomorrow, one constructor is touched.",
+          es: "La lógica de creación vive en un solo sitio: el plan Basic recibe sus 5 horas del switch, sin copiarlo.",
+          en: "The creation logic lives in one place: the Basic plan gets its 5 hours from the switch, without copying it.",
         },
       },
       {
@@ -622,8 +681,8 @@ System.debug(basicPlan.level);   // Basic`,
       },
     ],
     outro: {
-      es: "Ya distingues el atributo del parámetro con this y haces que un constructor reutilice otro. En la tarea 5, el motor ya tiene piezas, y ahora hace falta que todas calculen los precios de la misma manera.",
-      en: "You can now tell the attribute from the parameter with this and make one constructor reuse another. In task 5 the engine already has pieces, and now they all need to calculate prices the same way.",
+      es: "Ya distingues el atributo del parámetro con this y haces que un constructor reutilice otro. En la tarea 5, el presupuesto necesita precios, y todo el código tiene que calcularlos de la misma manera.",
+      en: "You can now tell the attribute from the parameter with this and make one constructor reuse another. In task 5 the quote needs prices, and all the code has to calculate them the same way.",
     },
     voice: "otter",
   },

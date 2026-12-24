@@ -428,8 +428,8 @@ System.debug(d.apply(150) + ' · ' + d.describe());`,
 
   exercise: {
     prompt: {
-      es: "TAREA 8 DE 12 · Los descuentos que se aplican a las renovaciones. El equipo de pricing tiene dos tipos de descuento: por porcentaje y de importe fijo. Todos tienen una etiqueta y se aplican sobre un importe, pero cada uno a su manera, y nadie debe poder crear un «descuento» genérico.",
-      en: "TASK 8 OF 12 · The discounts applied to renewals. The pricing team has two kinds of discount: percentage and fixed amount. They all have a label and are applied to an amount, but each in its own way, and nobody should be able to create a generic “discount”.",
+      es: "TAREA 8 DE 12 · Los descuentos del presupuesto. El equipo de pricing tiene dos tipos: por porcentaje y de importe fijo. Todos tienen una etiqueta y se aplican sobre un importe, pero cada uno a su manera, y nadie debe poder crear un «descuento» genérico.",
+      en: "TASK 8 OF 12 · The quote's discounts. The pricing team has two kinds: percentage and fixed amount. They all have a label and are applied to an amount, but each in its own way, and nobody should be able to create a generic “discount”.",
     },
     brief: [
       {
@@ -450,7 +450,8 @@ System.debug(d.apply(150) + ' · ' + d.describe());`,
       },
     ],
     starter: {
-      es: `// CASO: el motor comercial de Northwind Trading
+      es: `// CASO: el presupuesto de renovación de Northwind Trading
+// Ya resuelto (tareas 1-7): horas, renovación, precios, RenewalQuote y planes de soporte (también Premium).
 // Tarea 8 de 12: los descuentos, con lo común arriba y lo concreto abajo.
 
 // 1. Clase abstracta Discount.
@@ -461,7 +462,8 @@ System.debug(d.apply(150) + ' · ' + d.describe());`,
 
 // 3. Uso.
 `,
-      en: `// CASE: Northwind Trading's commercial engine
+      en: `// CASE: Northwind Trading's renewal quote
+// Already solved (tasks 1-7): hours, renewal, prices, RenewalQuote and support plans (Premium too).
 // Task 8 of 12: discounts, with the common part above and the specific part below.
 
 // 1. Abstract class Discount.
@@ -714,8 +716,8 @@ System.debug(spring.apply(200) + ' · ' + welcome.describe());`,
       },
     ],
     outro: {
-      es: "Ya distingues lo obligatorio (abstract), lo que se puede cambiar (virtual) y cómo cambiarlo (override). En la tarea 9, Finanzas quiere ver las cifras del motor siempre con el mismo formato, y cada informe con su título.",
-      en: "You can now tell what is mandatory (abstract), what can be changed (virtual) and how to change it (override). In task 9, Finance wants the engine's figures always in the same format, and each report with its own title.",
+      es: "Ya distingues lo obligatorio (abstract), lo que se puede cambiar (virtual) y cómo cambiarlo (override). En la tarea 9, Finanzas quiere las cifras del presupuesto siempre con el mismo formato, y cada plan de soporte descrito en una línea, el Premium con su gestor.",
+      en: "You can now tell what is mandatory (abstract), what can be changed (virtual) and how to change it (override). In task 9, Finance wants the quote's figures always in the same format, and every support plan described in one line, the Premium one with its manager.",
     },
     voice: "otter",
   },

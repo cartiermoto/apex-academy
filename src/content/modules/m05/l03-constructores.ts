@@ -45,8 +45,8 @@ export const l03Constructores: Lesson = {
     {
       type: "lead",
       text: {
-        es: "En la lección anterior fabricabas un WorkTicket vacío y después rellenabas sus campos uno a uno. Si olvidabas uno, quedaba en null y un método podía fallar más tarde. Un constructor resuelve eso: es el código que se ejecuta automáticamente al hacer new, y su trabajo es entregar una instancia lista para usar.",
-        en: "In the previous lesson you made an empty WorkTicket and then filled in its fields one by one. Forget one and it stayed null, and a method could fail later. A constructor solves that: it is the code that runs automatically on new, and its job is to hand over an instance ready to use.",
+        es: "En la lección 1 fabricabas un WorkTicket vacío y después rellenabas sus campos uno a uno. Si olvidabas uno, quedaba en null y un método podía fallar más tarde. Un constructor resuelve eso: es el código que se ejecuta automáticamente al hacer new, y su trabajo es entregar una instancia lista para usar.",
+        en: "In lesson 1 you made an empty WorkTicket and then filled in its fields one by one. Forget one and it stayed null, and a method could fail later. A constructor solves that: it is the code that runs automatically on new, and its job is to hand over an instance ready to use.",
       },
     },
     {
@@ -434,8 +434,8 @@ Plan b = new Plan('gold');`,
 
   exercise: {
     prompt: {
-      es: "TAREA 3 DE 12 · Toda renovación incluye un plan de soporte. Customer Success vende planes de soporte. Cada plan debe nacer ya completo: con su nivel, las horas incluidas según el nivel, la fecha de inicio de hoy y una lista vacía de contactos autorizados. Escribe la clase con su constructor y úsala.",
-      en: "TASK 3 OF 12 · Every renewal includes a support plan. Customer Success sells support plans. Each plan must be born complete: with its level, the hours included for that level, today's start date and an empty list of authorised contacts. Write the class with its constructor and use it.",
+      es: "TAREA 3 DE 12 · Todo presupuesto de renovación incluye un plan de soporte. Customer Success quiere que cada plan nazca ya completo: con su nivel, las horas incluidas según el nivel, la fecha de inicio de hoy y una lista vacía de contactos autorizados. Escribe la clase con su constructor y úsala.",
+      en: "TASK 3 OF 12 · Every renewal quote includes a support plan. Customer Success wants each plan to be born complete: with its level, the hours included for that level, today's start date and an empty list of authorised contacts. Write the class with its constructor and use it.",
     },
     brief: [
       {
@@ -452,7 +452,8 @@ Plan b = new Plan('gold');`,
       },
     ],
     starter: {
-      es: `// CASO: el motor comercial de Northwind Trading
+      es: `// CASO: el presupuesto de renovación de Northwind Trading
+// Ya resuelto (tareas 1-2): el coste de las horas y la oportunidad de renovación.
 // Tarea 3 de 12: el plan de soporte, completo desde el new.
 
 // 1. Clase SupportPlan con su constructor.
@@ -460,7 +461,8 @@ Plan b = new Plan('gold');`,
 
 // 2. Uso: crea goldPlan y añade un contacto.
 `,
-      en: `// CASE: Northwind Trading's commercial engine
+      en: `// CASE: Northwind Trading's renewal quote
+// Already solved (tasks 1-2): the cost of the hours and the renewal opportunity.
 // Task 3 of 12: the support plan, complete from new.
 
 // 1. SupportPlan class with its constructor.
@@ -669,8 +671,8 @@ System.debug(goldPlan.hoursIncluded);   // 40`,
       },
     ],
     outro: {
-      es: "Ya haces que tus objetos nazcan completos con un constructor, como los valores por defecto al pulsar New. En la tarea 4, el plan funciona, pero sus parámetros tienen nombres forzados y dos constructores repiten código: toca limpiarlo.",
-      en: "You can now make your objects start out complete with a constructor, like the default values when you click New. In task 4 the plan works, but its parameters have forced names and two constructors repeat code: time to clean it up.",
+      es: "Ya haces que tus objetos nazcan completos con un constructor, como los valores por defecto al pulsar New. En la tarea 4, el plan funciona, pero su parámetro tiene un nombre forzado y falta un plan Basic por defecto que no copie el constructor: toca limpiarlo.",
+      en: "You can now make your objects start out complete with a constructor, like the default values when you click New. In task 4 the plan works, but its parameter has a forced name and a default Basic plan that does not copy the constructor is missing: time to clean it up.",
     },
     voice: "otter",
   },

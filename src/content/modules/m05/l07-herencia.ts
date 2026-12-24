@@ -8,7 +8,7 @@ export const l07Herencia: Lesson = {
   minutes: 22,
   warmup: {
     title: { es: "¿Te acuerdas? · Repaso de la lección 6", en: "Remember? · Review of lesson 6" },
-    prompt: { es: "Una propiedad public Decimal spent { get; private set; }, ¿quién puede cambiarla?", en: "A property public Decimal spent { get; private set; }: who can change it?" },
+    prompt: { es: "Una propiedad public Decimal subtotal { get; private set; }, ¿quién puede cambiarla?", en: "A property public Decimal subtotal { get; private set; }: who can change it?" },
     options: [
       { es: "Cualquier clase", en: "Any class" },
       { es: "Solo el código de su propia clase", en: "Only the code in its own class" },
@@ -402,50 +402,104 @@ System.debug(r.preview() + ' · ' + r.isOverdue());`,
 
   exercise: {
     prompt: {
-      es: "TAREA 7 DE 12 · El motor tiene que avisar: de las renovaciones que vencen, de las tareas pendientes. Soporte quiere recordatorios de tareas que, además de todo lo que tiene una notificación, sepan si están vencidos. Escribe la clase padre, la hija y úsalas.",
-      en: "TASK 7 OF 12 · The engine has to notify: about renewals falling due, about pending tasks. Support wants task reminders that, on top of everything a notification has, know whether they are overdue. Write the parent class, the child and use them.",
+      es: "TAREA 7 DE 12 · Acme quiere el soporte Premium para su renovación. Un plan Premium es un plan Gold con todo lo que tiene cualquier plan de soporte, más un gestor de cuenta dedicado que hace una revisión con el cliente a los tres meses del inicio. No copies SupportPlan: amplíalo.",
+      en: "TASK 7 OF 12 · Acme wants Premium support for its renewal. A Premium plan is a Gold plan with everything any support plan has, plus a dedicated account manager who holds a review with the customer three months after the start. Do not copy SupportPlan: extend it.",
     },
     brief: [
       {
-        es: "Clase padre Notification que se pueda heredar, con recipient (String, visible solo para la familia) y subject (String, público).",
-        en: "Parent class Notification that can be inherited from, with recipient (String, visible to the family only) and subject (String, public).",
+        es: "Marca SupportPlan para que se pueda heredar, y cambia startDate a protected: el resto de la org ya no la toca, pero las hijas sí la pueden leer.",
+        en: "Mark SupportPlan so it can be inherited, and change startDate to protected: the rest of the org no longer touches it, but child classes can read it.",
       },
       {
-        es: "Su constructor recibe recipient y subject. Tiene un método público preview() que devuelve subject + ' → ' + recipient.",
-        en: "Its constructor takes recipient and subject. It has a public method preview() that returns subject + ' → ' + recipient.",
+        es: "PremiumSupportPlan hereda de SupportPlan y añade un atributo público accountManager (texto).",
+        en: "PremiumSupportPlan inherits from SupportPlan and adds a public attribute accountManager (text).",
       },
       {
-        es: "Clase hija TaskReminder que herede de Notification, con dueDate (Date). Su constructor recibe los tres datos y delega los dos primeros en el padre.",
-        en: "Child class TaskReminder inheriting from Notification, with dueDate (Date). Its constructor takes all three values and delegates the first two to the parent.",
+        es: "Su constructor recibe el gestor, deja que el padre monte un plan 'Gold' y después guarda el gestor.",
+        en: "Its constructor takes the manager, lets the parent build a 'Gold' plan and then stores the manager.",
       },
       {
-        es: "Un método público isOverdue() que devuelva true si dueDate es anterior a hoy.",
-        en: "A public method isOverdue() returning true if dueDate is before today.",
+        es: "Un método firstReviewDate() que devuelva la fecha de inicio más tres meses.",
+        en: "A method firstReviewDate() that returns the start date plus three months.",
       },
       {
-        es: "Debajo: crea un TaskReminder vencido ayer y guarda su preview() en previewText.",
-        en: "Below: create a TaskReminder that fell due yesterday and store its preview() in previewText.",
+        es: "Debajo: crea acmePremium con su gestora, Laura Gómez, y muestra sus horas (heredadas) y la fecha de su primera revisión.",
+        en: "Below: create acmePremium with its manager, Laura Gómez, and show its hours (inherited) and the date of its first review.",
       },
     ],
     starter: {
-      es: `// CASO: el motor comercial de Northwind Trading
-// Tarea 7 de 12: avisos que comparten lo común.
+      es: `// CASO: el presupuesto de renovación de Northwind Trading
+// Ya resuelto (tareas 1-6): horas, renovación, precios, RenewalQuote y este plan de soporte.
+// Tarea 7 de 12: el soporte Premium, sin copiar el plan de soporte.
 
-// 1. Clase padre Notification.
+// 1. El plan de soporte de la tarea 4 (en tu org, en su propio archivo).
+public class SupportPlan {
+    public String level;
+    public Integer hoursIncluded;
+    public Date startDate;
+    public List<String> contacts;
 
+    public SupportPlan(String level) {
+        this.level = level;
+        this.startDate = Date.today();
+        this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
+    }
 
-// 2. Clase hija TaskReminder.
+    public SupportPlan() {
+        this('Basic');
+    }
+}
+
+// 2. La clase hija PremiumSupportPlan.
 
 
 // 3. Uso.
 `,
-      en: `// CASE: Northwind Trading's commercial engine
-// Task 7 of 12: notices that share the common part.
+      en: `// CASE: Northwind Trading's renewal quote
+// Already solved (tasks 1-6): hours, renewal, prices, RenewalQuote and this support plan.
+// Task 7 of 12: Premium support, without copying the support plan.
 
-// 1. Parent class Notification.
+// 1. The support plan from task 4 (in your org, in its own file).
+public class SupportPlan {
+    public String level;
+    public Integer hoursIncluded;
+    public Date startDate;
+    public List<String> contacts;
 
+    public SupportPlan(String level) {
+        this.level = level;
+        this.startDate = Date.today();
+        this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
+    }
 
-// 2. Child class TaskReminder.
+    public SupportPlan() {
+        this('Basic');
+    }
+}
+
+// 2. The child class PremiumSupportPlan.
 
 
 // 3. Usage.
@@ -453,212 +507,239 @@ System.debug(r.preview() + ' · ' + r.isOverdue());`,
     },
     hints: [
       {
-        es: "Yo buscaría las tres palabras clave que hacen que esto funcione, como el perfil base y lo que se suma encima: una en la cabecera del padre, otra en la cabecera de la hija y otra en la primera línea del constructor de la hija. Y una más para el acceso «de familia».",
-        en: "I would look for the three keywords that make this work, like the base profile and what is added on top: one in the parent's header, another in the child's header and another on the first line of the child's constructor. And one more for «family» access.",
+        es: "Yo empezaría por el padre: en Apex una clase no se puede heredar si no lo permite, y la fecha que la hija necesita leer tiene que estar a la vista de la familia, pero no del resto de la org.",
+        en: "I would start with the parent: in Apex a class cannot be inherited unless it allows it, and the date the child needs to read has to be visible to the family, but not to the rest of the org.",
       },
       {
-        es: "Lo que me ayudó: public virtual class Notification { protected String recipient; … } · public class TaskReminder extends Notification { … }. Y en su constructor, super(recipient, subject); antes que nada.",
-        en: "What helped me: public virtual class Notification { protected String recipient; … } — public class TaskReminder extends Notification { … } — and in its constructor, super(recipient, subject); before anything else.",
+        es: "Lo que me ayudó: virtual en la cabecera del padre, protected delante de startDate, extends en la hija y super('Gold') como primera línea de su constructor. Las 40 horas no las escribes: llegan con el plan Gold.",
+        en: "What helped me: virtual in the parent's header, protected in front of startDate, extends in the child and super('Gold') as the first line of its constructor. You do not write the 40 hours: they come with the Gold plan.",
       },
       {
-        es: "Te dejo el esquema: isOverdue() → return dueDate < Date.today(); Uso: TaskReminder r = new TaskReminder('…', '…', Date.today().addDays(-1)); String previewText = r.preview();",
-        en: "Here is the outline: isOverdue() → return dueDate < Date.today(); — Usage: TaskReminder r = new TaskReminder('…', '…', Date.today().addDays(-1)); String previewText = r.preview();",
+        es: "Te dejo el esquema: public virtual class SupportPlan { … protected Date startDate; … } public class PremiumSupportPlan extends SupportPlan { public String accountManager; public PremiumSupportPlan(String accountManager) { super('Gold'); this.accountManager = accountManager; } public Date firstReviewDate() { return startDate.addMonths(3); } }",
+        en: "Here is the outline: public virtual class SupportPlan { … protected Date startDate; … } public class PremiumSupportPlan extends SupportPlan { public String accountManager; public PremiumSupportPlan(String accountManager) { super('Gold'); this.accountManager = accountManager; } public Date firstReviewDate() { return startDate.addMonths(3); } }",
       },
     ],
     solution: {
-      es: `public virtual class Notification {
-    protected String recipient;
-    public String subject;
+      es: `public virtual class SupportPlan {
+    public String level;
+    public Integer hoursIncluded;
+    protected Date startDate;
+    public List<String> contacts;
 
-    public Notification(String recipient, String subject) {
-        this.recipient = recipient;
-        this.subject = subject;
+    public SupportPlan(String level) {
+        this.level = level;
+        this.startDate = Date.today();
+        this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
     }
 
-    public String preview() {
-        return subject + ' → ' + recipient;
+    public SupportPlan() {
+        this('Basic');
     }
 }
 
-public class TaskReminder extends Notification {
-    public Date dueDate;
+public class PremiumSupportPlan extends SupportPlan {
+    public String accountManager;
 
-    public TaskReminder(String recipient, String subject, Date dueDate) {
-        super(recipient, subject);
-        this.dueDate = dueDate;
+    public PremiumSupportPlan(String accountManager) {
+        super('Gold');
+        this.accountManager = accountManager;
     }
 
-    public Boolean isOverdue() {
-        return dueDate < Date.today();
+    public Date firstReviewDate() {
+        return startDate.addMonths(3);
     }
 }
 
 // Uso
-TaskReminder reminder = new TaskReminder('ana@acme.com', 'Renovar contrato', Date.today().addDays(-1));
-String previewText = reminder.preview();
-System.debug(previewText + ' · vencido: ' + reminder.isOverdue());`,
-      en: `public virtual class Notification {
-    protected String recipient;
-    public String subject;
+PremiumSupportPlan acmePremium = new PremiumSupportPlan('Laura Gómez');
+System.debug(acmePremium.hoursIncluded + ' h · revisión: ' + acmePremium.firstReviewDate());
+SupportPlan anyPlan = acmePremium;   // un Premium ES un plan de soporte`,
+      en: `public virtual class SupportPlan {
+    public String level;
+    public Integer hoursIncluded;
+    protected Date startDate;
+    public List<String> contacts;
 
-    public Notification(String recipient, String subject) {
-        this.recipient = recipient;
-        this.subject = subject;
+    public SupportPlan(String level) {
+        this.level = level;
+        this.startDate = Date.today();
+        this.contacts = new List<String>();
+        switch on level {
+            when 'Gold' {
+                this.hoursIncluded = 40;
+            }
+            when 'Silver' {
+                this.hoursIncluded = 20;
+            }
+            when else {
+                this.hoursIncluded = 5;
+            }
+        }
     }
 
-    public String preview() {
-        return subject + ' → ' + recipient;
+    public SupportPlan() {
+        this('Basic');
     }
 }
 
-public class TaskReminder extends Notification {
-    public Date dueDate;
+public class PremiumSupportPlan extends SupportPlan {
+    public String accountManager;
 
-    public TaskReminder(String recipient, String subject, Date dueDate) {
-        super(recipient, subject);
-        this.dueDate = dueDate;
+    public PremiumSupportPlan(String accountManager) {
+        super('Gold');
+        this.accountManager = accountManager;
     }
 
-    public Boolean isOverdue() {
-        return dueDate < Date.today();
+    public Date firstReviewDate() {
+        return startDate.addMonths(3);
     }
 }
 
 // Usage
-TaskReminder reminder = new TaskReminder('ana@acme.com', 'Renew contract', Date.today().addDays(-1));
-String previewText = reminder.preview();
-System.debug(previewText + ' · overdue: ' + reminder.isOverdue());`,
+PremiumSupportPlan acmePremium = new PremiumSupportPlan('Laura Gómez');
+System.debug(acmePremium.hoursIncluded + ' h · review: ' + acmePremium.firstReviewDate());
+SupportPlan anyPlan = acmePremium;   // a Premium plan IS a support plan`,
     },
     checks: [
       {
         id: "m05-l07-c1",
         label: {
-          es: "Notification es virtual, con recipient protected y subject public",
-          en: "Notification is virtual, with a protected recipient and a public subject",
+          es: "SupportPlan es virtual y startDate pasa a protected",
+          en: "SupportPlan is virtual and startDate becomes protected",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "public\\s+virtual\\s+class\\s+Notification\\s*\\{" },
-            { op: "match", pattern: "protected\\s+String\\s+recipient\\s*;" },
-            { op: "match", pattern: "public\\s+String\\s+subject\\s*;" },
+            { op: "match", pattern: "public\\s+virtual\\s+class\\s+SupportPlan\\s*\\{" },
+            { op: "match", pattern: "protected\\s+Date\\s+startDate\\s*;" },
+            { op: "absent", pattern: "public\\s+Date\\s+startDate" },
           ],
         },
         onFail: {
-          es: "public virtual class Notification { protected String recipient; public String subject; … }. Sin virtual no se puede heredar.",
-          en: "public virtual class Notification { protected String recipient; public String subject; … } — without virtual it cannot be inherited from.",
+          es: "En Apex el padre da permiso para ser heredado: public virtual class SupportPlan { … }. Y protected Date startDate; deja la fecha a la vista solo de la familia.",
+          en: "In Apex the parent gives permission to be inherited: public virtual class SupportPlan { … }. And protected Date startDate; keeps the date visible to the family only.",
         },
         otter: {
-          es: "El padre tiene que dejarse heredar, como un perfil base pensado para que se le sume algo: public virtual class Notification { protected String recipient; public String subject; … }. Sin virtual no se puede heredar.",
-          en: "The parent has to allow inheritance, like a base profile meant to have things added on top: public virtual class Notification { protected String recipient; public String subject; … }. Without virtual it cannot be inherited.",
+          es: "El padre tiene que dar permiso para tener hijas: public virtual class SupportPlan. Y protected Date startDate; es un campo visible solo para la «familia» de perfiles, no para toda la org.",
+          en: "The parent has to give permission to have children: public virtual class SupportPlan. And protected Date startDate; is a field visible only to the «family» of profiles, not to the whole org.",
         },
       },
       {
         id: "m05-l07-c2",
         label: {
-          es: "El padre tiene su constructor y preview()",
-          en: "The parent has its constructor and preview()",
+          es: "El padre conserva sus dos constructores",
+          en: "The parent keeps its two constructors",
         },
         rule: {
           op: "all",
           of: [
-            {
-              op: "match",
-              pattern: "public\\s+Notification\\s*\\(\\s*String\\s+\\w+\\s*,\\s*String\\s+\\w+\\s*\\)\\s*\\{",
-            },
-            { op: "match", pattern: "public\\s+String\\s+preview\\s*\\(\\s*\\)\\s*\\{" },
-            { op: "match", pattern: "return\\s+subject\\s*\\+\\s*' → '\\s*\\+\\s*recipient\\s*;" },
+            { op: "match", pattern: "public\\s+SupportPlan\\s*\\(\\s*String\\s+level\\s*\\)" },
+            { op: "match", pattern: "this\\.level\\s*=\\s*level\\s*;" },
+            { op: "match", pattern: "public\\s+SupportPlan\\s*\\(\\s*\\)\\s*\\{\\s*this\\(\\s*'Basic'\\s*\\)\\s*;\\s*\\}" },
           ],
         },
         onFail: {
-          es: "public Notification(String recipient, String subject) { … } y public String preview() { return subject + ' → ' + recipient; }",
-          en: "public Notification(String recipient, String subject) { … } and public String preview() { return subject + ' → ' + recipient; }",
+          es: "No toques lo que ya funcionaba: SupportPlan sigue con su constructor principal (this.level = level; …) y con el de this('Basic').",
+          en: "Do not touch what already worked: SupportPlan keeps its main constructor (this.level = level; …) and the this('Basic') one.",
         },
         otter: {
-          es: "Lo común se escribe una vez en el padre: public Notification(String recipient, String subject) { … } y public String preview() { return subject + ' → ' + recipient; }",
-          en: "The common part is written once in the parent: public Notification(String recipient, String subject) { … } and public String preview() { return subject + ' → ' + recipient; }",
+          es: "Lo que ya funcionaba se queda igual: el constructor principal y el del plan Basic con this('Basic'). En el padre solo cambian la cabecera y la fecha.",
+          en: "What already worked stays the same: the main constructor and the Basic plan's one with this('Basic'). In the parent only the header and the date change.",
         },
       },
       {
         id: "m05-l07-c3",
         label: {
-          es: "TaskReminder hereda de Notification",
-          en: "TaskReminder inherits from Notification",
+          es: "PremiumSupportPlan hereda de SupportPlan y añade su gestor",
+          en: "PremiumSupportPlan inherits from SupportPlan and adds its manager",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "public\\s+class\\s+TaskReminder\\s+extends\\s+Notification\\s*\\{" },
-            { op: "match", pattern: "public\\s+Date\\s+dueDate\\s*;" },
+            { op: "match", pattern: "public\\s+class\\s+PremiumSupportPlan\\s+extends\\s+SupportPlan\\s*\\{" },
+            { op: "match", pattern: "public\\s+String\\s+accountManager\\s*;" },
           ],
         },
         onFail: {
-          es: "public class TaskReminder extends Notification { public Date dueDate; … }",
-          en: "public class TaskReminder extends Notification { public Date dueDate; … }",
+          es: "public class PremiumSupportPlan extends SupportPlan { public String accountManager; … }",
+          en: "public class PremiumSupportPlan extends SupportPlan { public String accountManager; … }",
         },
         otter: {
-          es: "La hija recibe todo lo del padre y añade lo suyo, como los campos estándar más los tuyos: public class TaskReminder extends Notification { public Date dueDate; … }",
-          en: "The child gets everything from the parent and adds its own, like the standard fields plus yours: public class TaskReminder extends Notification { public Date dueDate; … }",
+          es: "Como un objeto nuevo que ya trae los campos estándar: public class PremiumSupportPlan extends SupportPlan, y tú solo añades lo suyo, public String accountManager;",
+          en: "Like a new object that already comes with the standard fields: public class PremiumSupportPlan extends SupportPlan, and you only add its own, public String accountManager;",
         },
       },
       {
         id: "m05-l07-c4",
         label: {
-          es: "El constructor de la hija delega en el padre con super(…) en la primera línea",
-          en: "The child's constructor delegates to the parent with super(…) on the first line",
+          es: "El constructor de la hija llama a super('Gold') en la primera línea",
+          en: "The child's constructor calls super('Gold') on its first line",
         },
         rule: {
-          op: "match",
-          pattern:
-            "public\\s+TaskReminder\\s*\\(\\s*String\\s+\\w+\\s*,\\s*String\\s+\\w+\\s*,\\s*Date\\s+\\w+\\s*\\)\\s*\\{\\s*super\\(\\s*\\w+\\s*,\\s*\\w+\\s*\\)\\s*;",
+          op: "all",
+          of: [
+            { op: "match", pattern: "public\\s+PremiumSupportPlan\\s*\\(\\s*String\\s+accountManager\\s*\\)\\s*\\{\\s*super\\s*\\(\\s*'Gold'\\s*\\)\\s*;" },
+            { op: "match", pattern: "this\\.accountManager\\s*=\\s*accountManager\\s*;" },
+          ],
         },
         onFail: {
-          es: "public TaskReminder(String recipient, String subject, Date dueDate) { super(recipient, subject); this.dueDate = dueDate; }",
-          en: "public TaskReminder(String recipient, String subject, Date dueDate) { super(recipient, subject); this.dueDate = dueDate; }",
+          es: "Primero el padre monta el plan Gold y después la hija guarda lo suyo: super('Gold'); y luego this.accountManager = accountManager;",
+          en: "First the parent builds the Gold plan and then the child stores its own part: super('Gold'); and then this.accountManager = accountManager;",
         },
         otter: {
-          es: "Antes de rellenar lo suyo, la hija deja que el padre rellene lo común: public TaskReminder(String recipient, String subject, Date dueDate) { super(recipient, subject); this.dueDate = dueDate; }",
-          en: "Before filling in its own part, the child lets the parent fill in the common one: public TaskReminder(String recipient, String subject, Date dueDate) { super(recipient, subject); this.dueDate = dueDate; }",
-        },
-        onPass: {
-          es: "El padre se encarga de lo suyo: si mañana Notification valida el correo en su constructor, TaskReminder lo recibe gratis.",
-          en: "The parent handles its part: if tomorrow Notification validates the email in its constructor, TaskReminder gets it for free.",
+          es: "Primero se construye la parte de plan de soporte y luego la hija añade la suya: super('Gold'); como primera línea y después this.accountManager = accountManager;",
+          en: "First the support plan part is built and then the child adds its own: super('Gold'); as the first line and then this.accountManager = accountManager;",
         },
       },
       {
         id: "m05-l07-c5",
         label: {
-          es: "isOverdue() compara con hoy, y el uso prueba un recordatorio vencido",
-          en: "isOverdue() compares with today, and the usage tries an overdue reminder",
+          es: "firstReviewDate() usa la fecha heredada y el uso la prueba",
+          en: "firstReviewDate() uses the inherited date and the usage tries it",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "public\\s+Boolean\\s+isOverdue\\s*\\(\\s*\\)" },
-            { op: "match", pattern: "dueDate\\s*<\\s*Date\\.today\\(\\s*\\)|Date\\.today\\(\\s*\\)\\s*>\\s*dueDate" },
-            { op: "match", pattern: "new\\s+TaskReminder\\s*\\([^;]*Date\\.today\\(\\s*\\)\\.addDays\\(\\s*-\\s*1\\s*\\)" },
-            { op: "match", pattern: "String\\s+previewText\\s*=\\s*\\w+\\.preview\\(\\s*\\)\\s*;" },
+            { op: "match", pattern: "public\\s+Date\\s+firstReviewDate\\s*\\(\\s*\\)" },
+            { op: "match", pattern: "startDate\\.addMonths\\s*\\(\\s*3\\s*\\)" },
+            { op: "match", pattern: "PremiumSupportPlan\\s+acmePremium\\s*=\\s*new\\s+PremiumSupportPlan\\s*\\(\\s*'[^']+'\\s*\\)" },
+            { op: "match", pattern: "acmePremium\\.firstReviewDate\\s*\\(\\s*\\)" },
           ],
         },
         onFail: {
-          es: "isOverdue() devuelve dueDate < Date.today(). En el uso, crea el recordatorio con Date.today().addDays(-1) y guarda String previewText = r.preview();",
-          en: "isOverdue() returns dueDate < Date.today(). In the usage, create the reminder with Date.today().addDays(-1) and store String previewText = r.preview();",
+          es: "public Date firstReviewDate() { return startDate.addMonths(3); }. Y debajo: PremiumSupportPlan acmePremium = new PremiumSupportPlan('Laura Gómez'); y acmePremium.firstReviewDate();",
+          en: "public Date firstReviewDate() { return startDate.addMonths(3); }. And below: PremiumSupportPlan acmePremium = new PremiumSupportPlan('Laura Gómez'); and acmePremium.firstReviewDate();",
         },
         otter: {
-          es: "isOverdue() es una fórmula que compara con TODAY(): return dueDate < Date.today(). En el uso, crea el recordatorio con Date.today().addDays(-1) y guarda String previewText = r.preview();",
-          en: "isOverdue() is a formula comparing with TODAY(): return dueDate < Date.today(). In the usage, create the reminder with Date.today().addDays(-1) and keep String previewText = r.preview();",
+          es: "La hija lee la fecha que heredó, igual que una fórmula lee CreatedDate sin que tú lo hayas definido: return startDate.addMonths(3);. Después crea acmePremium con su gestora y pide su firstReviewDate().",
+          en: "The child reads the date it inherited, just as a formula reads CreatedDate without you defining it: return startDate.addMonths(3);. Then create acmePremium with its manager and ask for its firstReviewDate().",
+        },
+        onPass: {
+          es: "Un Premium tiene sus 40 horas sin haberlas escrito: las heredó del plan Gold.",
+          en: "A Premium plan has its 40 hours without writing them: it inherited them from the Gold plan.",
         },
       },
     ],
     rubric: [
       {
-        es: "Si Marketing pide mañana EmailNotification con una lista de adjuntos, ¿qué clase escribirías y qué no tendrías que tocar?",
-        en: "If Marketing asks tomorrow for an EmailNotification with a list of attachments, which class would you write and what would you not have to touch?",
+        es: "¿Por qué startDate es protected y no private? ¿Qué dejaría de compilar si fuera private?",
+        en: "Why is startDate protected and not private? What would stop compiling if it were private?",
       },
     ],
     outro: {
-      es: "Ya reutilizas lo común con herencia: virtual en el padre, extends en la hija y super para delegar. En la tarea 8 llegan los descuentos de la renovación: todos se aplican sobre un importe, pero cada uno a su manera, y no existe «un descuento» genérico.",
-      en: "You can now reuse the common part with inheritance: virtual in the parent, extends in the child and super to delegate. Task 8 brings the renewal discounts: they all apply to an amount, but each in its own way, and there is no generic «discount».",
+      es: "Ya amplías una clase sin copiarla: la hija hereda todo y añade lo suyo, con super() como primer paso. En la tarea 8 llegan los descuentos del presupuesto: todos se aplican, pero cada uno a su manera.",
+      en: "You can now extend a class without copying it: the child inherits everything and adds its own part, with super() as the first step. Task 8 brings the quote's discounts: they all get applied, but each in its own way.",
     },
     voice: "otter",
   },

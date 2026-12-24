@@ -19,8 +19,8 @@ export const l12Checkpoint: Lesson = {
   },
   title: { es: "Checkpoint del Módulo 5", en: "Module 5 Checkpoint" },
   summary: {
-    es: "Las once piezas de la programación orientada a objetos trabajando juntas en un sistema de comisiones, y tu primera clase guardada en una org real.",
-    en: "The eleven pieces of object-oriented programming working together in a commission system, and your first class saved in a real org.",
+    es: "Las once piezas de la programación orientada a objetos trabajando juntas en el presupuesto de renovación de Northwind, y tu primera clase guardada en una org real.",
+    en: "The eleven pieces of object-oriented programming working together in Northwind's renewal quote, and your first class saved in a real org.",
   },
   analogy: {
     es: "Diseñar un modelo de datos completo en Object Manager, pero con comportamiento",
@@ -32,8 +32,8 @@ export const l12Checkpoint: Lesson = {
       en: "Translate each OOP concept to its Admin equivalent and back.",
     },
     {
-      es: "Diseñar una pequeña jerarquía con interfaz, clase abstracta e hijas concretas.",
-      en: "Design a small hierarchy with an interface, an abstract class and concrete children.",
+      es: "Unir en una sola clase piezas hechas en tareas distintas: interfaz, clase abstracta, static, propiedades y enum.",
+      en: "Bring pieces built in different tasks together in a single class: interface, abstract class, static, properties and enum.",
     },
     {
       es: "Guardar y ejecutar una clase en una Developer Org de verdad.",
@@ -195,21 +195,21 @@ export const l12Checkpoint: Lesson = {
         [{ es: "Clase / objeto", en: "Class / object" }, { es: "Objeto de Object Manager / registro", en: "Object Manager object / record" }, { es: "Todo el código a partir de aquí", en: "All code from here on" }],
         [{ es: "Referencia", en: "Reference" }, { es: "El mismo contacto en dos related lists", en: "The same contact in two related lists" }, { es: "Cambiar registros dentro de bucles y servicios", en: "Changing records inside loops and services" }],
         [{ es: "Constructor", en: "Constructor" }, { es: "Acción rápida con valores predefinidos", en: "Quick action with predefined values" }, { es: "Objetos que nacen válidos", en: "Objects born valid" }],
-        [{ es: "this", en: "this" }, { es: "$Record en un flow", en: "$Record in a flow" }, { es: "Constructores y clases de datos de prueba (M10)", en: "Constructors and test-data classes (M10)" }],
+        [{ es: "this", en: "this" }, { es: "$Record en un flow", en: "$Record in a flow" }, { es: "Constructores de los procesos asíncronos (M9)", en: "Constructors of asynchronous jobs (M9)" }],
         [{ es: "static", en: "static" }, { es: "Custom Setting de toda la org", en: "Org-wide custom setting" }, { es: "Servicios y guardias de triggers (M7)", en: "Services and trigger guards (M7)" }],
         [{ es: "private / get; private set;", en: "private / get; private set;" }, { es: "Field-Level Security y reglas de validación", en: "Field-level security and validation rules" }, { es: "Clases que no se pueden usar mal", en: "Classes that cannot be misused" }],
-        [{ es: "Herencia / abstract", en: "Inheritance / abstract" }, { es: "Activity → Task y Event", en: "Activity → Task and Event" }, { es: "Frameworks de triggers (M7)", en: "Trigger frameworks (M7)" }],
+        [{ es: "Herencia / abstract", en: "Inheritance / abstract" }, { es: "Activity → Task y Event", en: "Activity → Task and Event" }, { es: "Excepciones personalizadas (M8)", en: "Custom exceptions (M8)" }],
         [{ es: "Interfaz", en: "Interface" }, { es: "El contrato de un subflow", en: "A subflow's contract" }, { es: "Schedulable, Queueable, Batchable (M9)", en: "Schedulable, Queueable, Batchable (M9)" }],
-        [{ es: "Enum / wrapper", en: "Enum / wrapper" }, { es: "Picklist restringido / fila de informe", en: "Restricted picklist / report row" }, { es: "Pantallas y resultados de servicios", en: "Screens and service results" }],
+        [{ es: "Enum / wrapper", en: "Enum / wrapper" }, { es: "Picklist restringido / fila de informe", en: "Restricted picklist / report row" }, { es: "Resultados de servicios y moldes de JSON (M11)", en: "Service results and JSON moulds (M11)" }],
       ],
     },
     {
       type: "callout",
       variant: "admin",
-      title: { es: "¿Y por qué no un Flow? Porque las comisiones van a cambiar", en: "Why not a Flow? Because commissions are going to change" },
+      title: { es: "¿Y por qué no un Flow? Porque el presupuesto crece por piezas", en: "Why not a Flow? Because the quote grows piece by piece" },
       text: {
-        es: "En Flow, cada tipo de oportunidad sería una rama de una Decision con su fórmula de comisión, y cada concepto nuevo que invente Ventas, otra rama más en un flow que al final nadie se atreve a tocar. Con Commissionable, un concepto nuevo es una clase nueva que cumple el contrato, y el bucle que suma las comisiones no cambia ni una línea.",
-        en: "In Flow, each opportunity type would be a branch of a Decision with its commission formula, and every new concept Sales invents, one more branch in a flow that in the end nobody dares to touch. With Commissionable, a new concept is a new class that meets the contract, and the loop that adds up the commissions does not change a single line.",
+        es: "En Flow podrías calcular un presupuesto sencillo: una fórmula para el IVA y un Decision para cada tipo de descuento. El problema llega con las piezas nuevas: cada cosa que se cobre (formación, licencias) y cada descuento que invente Ventas sería otra rama en un flow que al final nadie se atreve a tocar. Con Billable y Discount, una pieza nueva es una clase nueva que cumple el contrato, y RenewalQuote no cambia ni una línea.",
+        en: "In Flow you could work out a simple quote: a formula for VAT and a Decision for each kind of discount. The trouble comes with new pieces: everything new that gets charged (training, licences) and every discount Sales invents would be one more branch in a flow that in the end nobody dares to touch. With Billable and Discount, a new piece is a new class that meets the contract, and RenewalQuote does not change a single line.",
       },
       voice: "otter",
     },
@@ -478,381 +478,643 @@ System.debug(x.greet());`,
 
   exercise: {
     prompt: {
-      es: "TAREA 12 DE 12 · La entrega del motor comercial. Ejercicio integrador. Ventas quiere calcular las comisiones del trimestre. Hay dos tipos de oportunidad (negocio nuevo y renovación) que comparten nombre, importe y una comisión base del 5 %, pero el negocio nuevo paga el doble. Y en el futuro habrá otros conceptos comisionables que no serán oportunidades. Diseña las clases y calcula el total.",
-      en: "TASK 12 OF 12 · The commercial engine's delivery. Integrative exercise. Sales wants to work out the quarter's commissions. There are two kinds of opportunity — new business and renewal — that share a name, an amount and a 5% base commission, but new business pays double. And in future there will be other commissionable items that are not opportunities. Design the classes and work out the total.",
+      es: "TAREA 12 DE 12 · La entrega del presupuesto de renovación. Ejercicio integrador. Cuando Ventas gana una oportunidad, RenewalQuote tiene que preparar la del año siguiente y montar el presupuesto con todo lo que se cobra (horas, soporte o lo que venga mañana), aplicar el descuento pactado y el IVA, presentar el total en el formato de Finanzas y, cuando el cliente acepte, dejar el importe en la oportunidad de renovación. Todas las piezas ya existen: tu trabajo es unirlas.",
+      en: "TASK 12 OF 12 · Delivering the renewal quote. Wrap-up exercise. When Sales wins an opportunity, RenewalQuote has to prepare next year's and build the quote with everything that is charged (hours, support or whatever comes tomorrow), apply the agreed discount and VAT, present the total in Finance's format and, when the customer accepts, leave the amount on the renewal opportunity. Every piece already exists: your job is to bring them together.",
     },
     brief: [
       {
-        es: "Una interfaz Commissionable con un único método Decimal commission().",
-        en: "An interface Commissionable with a single method Decimal commission().",
+        es: "El constructor recibe la oportunidad ganada y la tarifa por hora. Guarda la tarifa y prepara en renewal (una propiedad de solo lectura desde fuera) una copia de la ganada, con etapa 'Prospecting' y fecha de cierre un año después.",
+        en: "The constructor takes the won opportunity and the hourly rate. It stores the rate and prepares in renewal (a property that is read-only from outside) a copy of the won one, with stage 'Prospecting' and a close date one year later.",
       },
       {
-        es: "Una clase abstracta Deal que implemente Commissionable, con una constante de clase BASE_RATE de 0.05, y name y amount como propiedades de solo lectura desde fuera.",
-        en: "An abstract class Deal implementing Commissionable, with a class constant BASE_RATE of 0.05, and name and amount as properties read-only from outside.",
+        es: "add(String label, Billable item) añade una línea con el coste del item a la tarifa del presupuesto, reutilizando addLine.",
+        en: "add(String label, Billable item) adds a line with the item's cost at the quote's rate, reusing addLine.",
       },
       {
-        es: "El constructor de Deal recibe name y amount con esos mismos nombres; un importe vacío se guarda como 0. commission() es virtual y devuelve amount × BASE_RATE.",
-        en: "Deal's constructor takes name and amount with those same names; an empty amount is stored as 0. commission() is virtual and returns amount × BASE_RATE.",
+        es: "setDiscount(Discount discount) guarda un descuento cualquiera, de porcentaje o fijo, en un atributo privado.",
+        en: "setDiscount(Discount discount) stores any discount, percentage or fixed, in a private attribute.",
       },
       {
-        es: "NewBusinessDeal y RenewalDeal heredan de Deal y llaman al constructor del padre. NewBusinessDeal sustituye commission() reutilizando la del padre para devolver el doble.",
-        en: "NewBusinessDeal and RenewalDeal inherit from Deal and call the parent's constructor. NewBusinessDeal replaces commission() by reusing the parent's to return double.",
+        es: "total() aplica el descuento, si lo hay, y después el IVA con PricingUtils. summary() devuelve el total con MoneyFormatter, seguido del estado.",
+        en: "total() applies the discount, if there is one, and then VAT with PricingUtils. summary() returns the total with MoneyFormatter, followed by the status.",
       },
       {
-        es: "Debajo: una List<Commissionable> con un negocio nuevo de 10.000 y una renovación de 20.000, y un bucle que sume sus comisiones en totalCommission.",
-        en: "Below: a List<Commissionable> with a 10,000 new-business deal and a 20,000 renewal, and a loop that adds their commissions into totalCommission.",
+        es: "accept() solo funciona con el presupuesto enviado: lo pasa a ACCEPTED y deja el total en el importe de la renovación.",
+        en: "accept() only works once the quote has been sent: it moves it to ACCEPTED and leaves the total in the renewal's amount.",
+      },
+      {
+        es: "Debajo: acmeQuote, a 95 la hora, con las horas de implantación (8 horas facturables) y el plan Premium de Laura Gómez, un descuento fijo de fidelidad de 500, enviado y aceptado.",
+        en: "Below: acmeQuote, at 95 an hour, with the implementation hours (8 billable hours) and Laura Gómez's Premium plan, a fixed loyalty discount of 500, sent and accepted.",
       },
     ],
     starter: {
-      es: `// CASO: el motor comercial de Northwind Trading
-// Tarea 12 de 12: las comisiones del trimestre.
+      es: `// CASO: el presupuesto de renovación de Northwind Trading
+// Ya resuelto (tareas 1-11), cada clase en su archivo de tu org:
+//   WorkTicket           cost(Decimal hourlyRate) · implements Billable
+//   SupportPlan          new SupportPlan(level), describe(), cost(hourlyRate) · implements Billable
+//   PremiumSupportPlan   new PremiumSupportPlan(accountManager) · extends SupportPlan
+//   Billable             interfaz: Decimal cost(Decimal hourlyRate)
+//   PricingUtils         withVat(amount), applyDiscount(amount, percent)
+//   Discount             abstracta: apply(amount), describe() · PercentDiscount, FixedDiscount
+//   MoneyFormatter       format(amount), format(amount, currencyCode)
+// Tarea 12 de 12 · La entrega: el presupuesto completo, sobre la oportunidad de renovación.
 
-// 1. Interfaz Commissionable.
+// El presupuesto de la tarea 11: complétalo.
+public class RenewalQuote {
+    public enum QuoteStatus { DRAFT, SENT, ACCEPTED }
 
+    public class Line {
+        public String label { get; private set; }
+        public Decimal amount { get; private set; }
 
-// 2. Clase abstracta Deal.
+        public Line(String label, Decimal amount) {
+            this.label = label;
+            this.amount = amount;
+        }
+    }
 
+    public QuoteStatus status { get; private set; }
+    public Decimal subtotal { get; private set; }
+    private List<Line> lines;
 
-// 3. NewBusinessDeal y RenewalDeal.
+    public RenewalQuote() {
+        this.status = QuoteStatus.DRAFT;
+        this.subtotal = 0;
+        this.lines = new List<Line>();
+    }
 
+    public Boolean addLine(String label, Decimal amount) {
+        if (!canAdd(amount)) {
+            return false;
+        }
+        lines.add(new Line(label, amount));
+        subtotal += amount;
+        return true;
+    }
 
-// 4. Uso: lista polimórfica y total.
+    public void markSent() {
+        status = QuoteStatus.SENT;
+    }
+
+    public List<Line> getLines() {
+        return lines.clone();
+    }
+
+    public String statusLabel() {
+        String text;
+        switch on status {
+            when DRAFT {
+                text = 'Borrador';
+            }
+            when SENT {
+                text = 'Enviado';
+            }
+            when else {
+                text = 'Aceptado';
+            }
+        }
+        return text;
+    }
+
+    private Boolean canAdd(Decimal amount) {
+        return status == QuoteStatus.DRAFT && amount != null && amount > 0;
+    }
+}
+
+// Uso: el presupuesto de Acme.
 `,
-      en: `// CASE: Northwind Trading's commercial engine
-// Task 12 of 12: the quarter's commissions.
+      en: `// CASE: Northwind Trading's renewal quote
+// Already solved (tasks 1-11), each class in its own file in your org:
+//   WorkTicket           cost(Decimal hourlyRate) · implements Billable
+//   SupportPlan          new SupportPlan(level), describe(), cost(hourlyRate) · implements Billable
+//   PremiumSupportPlan   new PremiumSupportPlan(accountManager) · extends SupportPlan
+//   Billable             interface: Decimal cost(Decimal hourlyRate)
+//   PricingUtils         withVat(amount), applyDiscount(amount, percent)
+//   Discount             abstract: apply(amount), describe() · PercentDiscount, FixedDiscount
+//   MoneyFormatter       format(amount), format(amount, currencyCode)
+// Task 12 of 12 · The delivery: the complete quote, on the renewal opportunity.
 
-// 1. Commissionable interface.
+// The quote from task 11: complete it.
+public class RenewalQuote {
+    public enum QuoteStatus { DRAFT, SENT, ACCEPTED }
 
+    public class Line {
+        public String label { get; private set; }
+        public Decimal amount { get; private set; }
 
-// 2. Abstract class Deal.
+        public Line(String label, Decimal amount) {
+            this.label = label;
+            this.amount = amount;
+        }
+    }
 
+    public QuoteStatus status { get; private set; }
+    public Decimal subtotal { get; private set; }
+    private List<Line> lines;
 
-// 3. NewBusinessDeal and RenewalDeal.
+    public RenewalQuote() {
+        this.status = QuoteStatus.DRAFT;
+        this.subtotal = 0;
+        this.lines = new List<Line>();
+    }
 
+    public Boolean addLine(String label, Decimal amount) {
+        if (!canAdd(amount)) {
+            return false;
+        }
+        lines.add(new Line(label, amount));
+        subtotal += amount;
+        return true;
+    }
 
-// 4. Usage: polymorphic list and total.
+    public void markSent() {
+        status = QuoteStatus.SENT;
+    }
+
+    public List<Line> getLines() {
+        return lines.clone();
+    }
+
+    public String statusLabel() {
+        String text;
+        switch on status {
+            when DRAFT {
+                text = 'Draft';
+            }
+            when SENT {
+                text = 'Sent';
+            }
+            when else {
+                text = 'Accepted';
+            }
+        }
+        return text;
+    }
+
+    private Boolean canAdd(Decimal amount) {
+        return status == QuoteStatus.DRAFT && amount != null && amount > 0;
+    }
+}
+
+// Usage: Acme's quote.
 `,
     },
     hints: [
       {
-        es: "Yo iría de arriba abajo, como dibujando un modelo de datos: el contrato (interfaz), la base con lo común (abstracta, con su constante, propiedades y constructor), las dos hijas y, al final, un bucle que solo conoce el contrato. Cada palabra clave del módulo aparece al menos una vez.",
-        en: "I would go top-down, like drawing a data model: the contract (interface), the base with the common part (abstract, with its constant, properties and constructor), the two children and, at the end, a loop that only knows the contract. Every keyword from the module appears at least once.",
+        es: "Yo lo vería como montar un proceso de aprobación con piezas que ya existen: no reescribas ninguna clase de las tareas anteriores, úsalas por su nombre. RenewalQuote es la única que cambia: un constructor nuevo, tres atributos y cinco métodos pequeños.",
+        en: "I would see it as building an approval process out of pieces that already exist: do not rewrite any class from the earlier tasks, use them by name. RenewalQuote is the only one that changes: a new constructor, three attributes and five small methods.",
       },
       {
-        es: "Lo que me ayudó: public abstract class Deal implements Commissionable { public static final Decimal BASE_RATE = 0.05; public String name { get; private set; } … this.amount = amount ?? 0; public virtual Decimal commission() { … } }. En la hija: super(name, amount); y public override Decimal commission() { return super.commission() * 2; }",
-        en: "What helped me: public abstract class Deal implements Commissionable { public static final Decimal BASE_RATE = 0.05; public String name { get; private set; } … this.amount = amount ?? 0; public virtual Decimal commission() { … } } — in the child: super(name, amount); and public override Decimal commission() { return super.commission() * 2; }",
+        es: "Lo que me ayudó: la renovación sale de won.clone(), como en la tarea 2. add() recibe un Billable y llama a item.cost(hourlyRate) sin saber qué es. El descuento se guarda con el tipo Discount. El IVA y el formato salen de PricingUtils.withVat y MoneyFormatter.format, sin new.",
+        en: "What helped me: the renewal comes from won.clone(), as in task 2. add() takes a Billable and calls item.cost(hourlyRate) without knowing what it is. The discount is stored with the Discount type. VAT and formatting come from PricingUtils.withVat and MoneyFormatter.format, with no new.",
       },
       {
-        es: "Te dejo el uso: List<Commissionable> items = new List<Commissionable>{ new NewBusinessDeal('Acme', 10000), new RenewalDeal('Globex', 20000) }; Decimal totalCommission = 0; para cada item → totalCommission += item.commission(); (debe dar 2000)",
-        en: "Here is the usage: List<Commissionable> items = new List<Commissionable>{ new NewBusinessDeal('Acme', 10000), new RenewalDeal('Globex', 20000) }; Decimal totalCommission = 0; for each item → totalCommission += item.commission(); (it should give 2000)",
+        es: "Te dejo el esquema: public RenewalQuote(Opportunity won, Decimal hourlyRate) { this.renewal = won.clone(); … } public Boolean add(String label, Billable item) { return addLine(label, item.cost(hourlyRate)); } public Decimal total() { Decimal net = discount == null ? subtotal : discount.apply(subtotal); return PricingUtils.withVat(net); } public Boolean accept() { si no está enviado → return false; … renewal.Amount = total(); … }",
+        en: "Here is the outline: public RenewalQuote(Opportunity won, Decimal hourlyRate) { this.renewal = won.clone(); … } public Boolean add(String label, Billable item) { return addLine(label, item.cost(hourlyRate)); } public Decimal total() { Decimal net = discount == null ? subtotal : discount.apply(subtotal); return PricingUtils.withVat(net); } public Boolean accept() { if not sent → return false; … renewal.Amount = total(); … }",
       },
     ],
     solution: {
-      es: `public interface Commissionable {
-    Decimal commission();
-}
+      es: `public class RenewalQuote {
+    public enum QuoteStatus { DRAFT, SENT, ACCEPTED }
 
-public abstract class Deal implements Commissionable {
-    public static final Decimal BASE_RATE = 0.05;
+    public class Line {
+        public String label { get; private set; }
+        public Decimal amount { get; private set; }
 
-    public String name { get; private set; }
-    public Decimal amount { get; private set; }
-
-    public Deal(String name, Decimal amount) {
-        this.name = name;
-        this.amount = amount ?? 0;
+        public Line(String label, Decimal amount) {
+            this.label = label;
+            this.amount = amount;
+        }
     }
 
-    public virtual Decimal commission() {
-        return amount * BASE_RATE;
-    }
-}
+    public QuoteStatus status { get; private set; }
+    public Decimal subtotal { get; private set; }
+    public Opportunity renewal { get; private set; }
+    private List<Line> lines;
+    private Decimal hourlyRate;
+    private Discount discount;
 
-public class NewBusinessDeal extends Deal {
-    public NewBusinessDeal(String name, Decimal amount) {
-        super(name, amount);
+    public RenewalQuote(Opportunity won, Decimal hourlyRate) {
+        this.renewal = won.clone();
+        this.renewal.StageName = 'Prospecting';
+        this.renewal.CloseDate = won.CloseDate.addYears(1);
+        this.hourlyRate = hourlyRate;
+        this.status = QuoteStatus.DRAFT;
+        this.subtotal = 0;
+        this.lines = new List<Line>();
     }
 
-    public override Decimal commission() {
-        return super.commission() * 2;
+    public Boolean add(String label, Billable item) {
+        return addLine(label, item.cost(hourlyRate));
     }
-}
 
-public class RenewalDeal extends Deal {
-    public RenewalDeal(String name, Decimal amount) {
-        super(name, amount);
+    public Boolean addLine(String label, Decimal amount) {
+        if (!canAdd(amount)) {
+            return false;
+        }
+        lines.add(new Line(label, amount));
+        subtotal += amount;
+        return true;
+    }
+
+    public void setDiscount(Discount discount) {
+        this.discount = discount;
+    }
+
+    public Decimal total() {
+        Decimal net = discount == null ? subtotal : discount.apply(subtotal);
+        return PricingUtils.withVat(net);
+    }
+
+    public String summary() {
+        return MoneyFormatter.format(total()) + ' · ' + statusLabel();
+    }
+
+    public void markSent() {
+        status = QuoteStatus.SENT;
+    }
+
+    public Boolean accept() {
+        if (status != QuoteStatus.SENT) {
+            return false;
+        }
+        status = QuoteStatus.ACCEPTED;
+        renewal.Amount = total();
+        return true;
+    }
+
+    public List<Line> getLines() {
+        return lines.clone();
+    }
+
+    public String statusLabel() {
+        String text;
+        switch on status {
+            when DRAFT {
+                text = 'Borrador';
+            }
+            when SENT {
+                text = 'Enviado';
+            }
+            when else {
+                text = 'Aceptado';
+            }
+        }
+        return text;
+    }
+
+    private Boolean canAdd(Decimal amount) {
+        return status == QuoteStatus.DRAFT && amount != null && amount > 0;
     }
 }
 
 // Uso
-List<Commissionable> items = new List<Commissionable>{
-    new NewBusinessDeal('Acme · Plataforma', 10000),
-    new RenewalDeal('Globex · Renovación', 20000)
-};
-Decimal totalCommission = 0;
-for (Commissionable item : items) {
-    totalCommission += item.commission();
-}
-System.debug(totalCommission);   // 2000`,
-      en: `public interface Commissionable {
-    Decimal commission();
-}
+Opportunity won = new Opportunity(
+    Name = 'Acme · 2026',
+    StageName = 'Closed Won',
+    Amount = 50000,
+    CloseDate = Date.newInstance(2026, 12, 31)
+);
+RenewalQuote acmeQuote = new RenewalQuote(won, 95);
 
-public abstract class Deal implements Commissionable {
-    public static final Decimal BASE_RATE = 0.05;
+WorkTicket setup = new WorkTicket();
+setup.subject = 'Configuración de CPQ';
+setup.hoursSpent = 8;
+setup.isBillable = true;
+PremiumSupportPlan premium = new PremiumSupportPlan('Laura Gómez');
 
-    public String name { get; private set; }
-    public Decimal amount { get; private set; }
+acmeQuote.add(setup.subject, setup);          // 760
+acmeQuote.add(premium.describe(), premium);   // 3800
+acmeQuote.setDiscount(new FixedDiscount('Fidelidad', 500));
+acmeQuote.markSent();
+acmeQuote.accept();
 
-    public Deal(String name, Decimal amount) {
-        this.name = name;
-        this.amount = amount ?? 0;
+System.debug(acmeQuote.summary());        // EUR 4912.60 · Aceptado
+System.debug(acmeQuote.renewal.Amount);   // 4912.60`,
+      en: `public class RenewalQuote {
+    public enum QuoteStatus { DRAFT, SENT, ACCEPTED }
+
+    public class Line {
+        public String label { get; private set; }
+        public Decimal amount { get; private set; }
+
+        public Line(String label, Decimal amount) {
+            this.label = label;
+            this.amount = amount;
+        }
     }
 
-    public virtual Decimal commission() {
-        return amount * BASE_RATE;
-    }
-}
+    public QuoteStatus status { get; private set; }
+    public Decimal subtotal { get; private set; }
+    public Opportunity renewal { get; private set; }
+    private List<Line> lines;
+    private Decimal hourlyRate;
+    private Discount discount;
 
-public class NewBusinessDeal extends Deal {
-    public NewBusinessDeal(String name, Decimal amount) {
-        super(name, amount);
+    public RenewalQuote(Opportunity won, Decimal hourlyRate) {
+        this.renewal = won.clone();
+        this.renewal.StageName = 'Prospecting';
+        this.renewal.CloseDate = won.CloseDate.addYears(1);
+        this.hourlyRate = hourlyRate;
+        this.status = QuoteStatus.DRAFT;
+        this.subtotal = 0;
+        this.lines = new List<Line>();
     }
 
-    public override Decimal commission() {
-        return super.commission() * 2;
+    public Boolean add(String label, Billable item) {
+        return addLine(label, item.cost(hourlyRate));
     }
-}
 
-public class RenewalDeal extends Deal {
-    public RenewalDeal(String name, Decimal amount) {
-        super(name, amount);
+    public Boolean addLine(String label, Decimal amount) {
+        if (!canAdd(amount)) {
+            return false;
+        }
+        lines.add(new Line(label, amount));
+        subtotal += amount;
+        return true;
+    }
+
+    public void setDiscount(Discount discount) {
+        this.discount = discount;
+    }
+
+    public Decimal total() {
+        Decimal net = discount == null ? subtotal : discount.apply(subtotal);
+        return PricingUtils.withVat(net);
+    }
+
+    public String summary() {
+        return MoneyFormatter.format(total()) + ' · ' + statusLabel();
+    }
+
+    public void markSent() {
+        status = QuoteStatus.SENT;
+    }
+
+    public Boolean accept() {
+        if (status != QuoteStatus.SENT) {
+            return false;
+        }
+        status = QuoteStatus.ACCEPTED;
+        renewal.Amount = total();
+        return true;
+    }
+
+    public List<Line> getLines() {
+        return lines.clone();
+    }
+
+    public String statusLabel() {
+        String text;
+        switch on status {
+            when DRAFT {
+                text = 'Draft';
+            }
+            when SENT {
+                text = 'Sent';
+            }
+            when else {
+                text = 'Accepted';
+            }
+        }
+        return text;
+    }
+
+    private Boolean canAdd(Decimal amount) {
+        return status == QuoteStatus.DRAFT && amount != null && amount > 0;
     }
 }
 
 // Usage
-List<Commissionable> items = new List<Commissionable>{
-    new NewBusinessDeal('Acme · Platform', 10000),
-    new RenewalDeal('Globex · Renewal', 20000)
-};
-Decimal totalCommission = 0;
-for (Commissionable item : items) {
-    totalCommission += item.commission();
-}
-System.debug(totalCommission);   // 2000`,
+Opportunity won = new Opportunity(
+    Name = 'Acme · 2026',
+    StageName = 'Closed Won',
+    Amount = 50000,
+    CloseDate = Date.newInstance(2026, 12, 31)
+);
+RenewalQuote acmeQuote = new RenewalQuote(won, 95);
+
+WorkTicket setup = new WorkTicket();
+setup.subject = 'CPQ setup';
+setup.hoursSpent = 8;
+setup.isBillable = true;
+PremiumSupportPlan premium = new PremiumSupportPlan('Laura Gómez');
+
+acmeQuote.add(setup.subject, setup);          // 760
+acmeQuote.add(premium.describe(), premium);   // 3800
+acmeQuote.setDiscount(new FixedDiscount('Loyalty', 500));
+acmeQuote.markSent();
+acmeQuote.accept();
+
+System.debug(acmeQuote.summary());        // EUR 4912.60 · Accepted
+System.debug(acmeQuote.renewal.Amount);   // 4912.60`,
     },
     checks: [
       {
         id: "m05-l12-c1",
         label: {
-          es: "La interfaz Commissionable declara Decimal commission()",
-          en: "The Commissionable interface declares Decimal commission()",
+          es: "El constructor recibe la oportunidad ganada y la tarifa, y la renovación es una copia",
+          en: "The constructor takes the won opportunity and the rate, and the renewal is a copy",
         },
         rule: {
-          op: "match",
-          pattern: "public\\s+interface\\s+Commissionable\\s*\\{\\s*Decimal\\s+commission\\s*\\(\\s*\\)\\s*;\\s*\\}",
+          op: "all",
+          of: [
+            { op: "match", pattern: "public\\s+RenewalQuote\\s*\\(\\s*Opportunity\\s+\\w+\\s*,\\s*Decimal\\s+hourlyRate\\s*\\)" },
+            { op: "match", pattern: "renewal\\s*=\\s*\\w+\\.clone\\s*\\(\\s*\\)\\s*;" },
+            { op: "match", pattern: "renewal\\.StageName\\s*=\\s*'Prospecting'" },
+            { op: "match", pattern: "renewal\\.CloseDate\\s*=\\s*\\w+\\.CloseDate\\.addYears\\s*\\(\\s*1\\s*\\)" },
+            { op: "match", pattern: "this\\.hourlyRate\\s*=\\s*hourlyRate\\s*;" },
+          ],
         },
         onFail: {
-          es: "public interface Commissionable { Decimal commission(); }",
-          en: "public interface Commissionable { Decimal commission(); }",
+          es: "public RenewalQuote(Opportunity won, Decimal hourlyRate) { this.renewal = won.clone(); this.renewal.StageName = 'Prospecting'; this.renewal.CloseDate = won.CloseDate.addYears(1); this.hourlyRate = hourlyRate; … }",
+          en: "public RenewalQuote(Opportunity won, Decimal hourlyRate) { this.renewal = won.clone(); this.renewal.StageName = 'Prospecting'; this.renewal.CloseDate = won.CloseDate.addYears(1); this.hourlyRate = hourlyRate; … }",
         },
         otter: {
-          es: "El contrato primero, como el subflow del que solo conoces entradas y salidas: public interface Commissionable { Decimal commission(); }",
-          en: "The contract first, like the subflow whose inputs and outputs are all you know: public interface Commissionable { Decimal commission(); }",
+          es: "La renovación nace del botón «Clonar», como en la tarea 2: this.renewal = won.clone();, con etapa 'Prospecting' y cierre un año después. Y guarda la tarifa con this.hourlyRate = hourlyRate;",
+          en: "The renewal is born from the «Clone» button, as in task 2: this.renewal = won.clone();, with stage 'Prospecting' and a close date one year later. And store the rate with this.hourlyRate = hourlyRate;",
         },
       },
       {
         id: "m05-l12-c2",
         label: {
-          es: "Deal es abstracta e implementa Commissionable",
-          en: "Deal is abstract and implements Commissionable",
+          es: "renewal se lee desde fuera, pero solo lo asigna el presupuesto",
+          en: "renewal can be read from outside, but only the quote assigns it",
         },
-        rule: {
-          op: "match",
-          pattern: "public\\s+abstract\\s+class\\s+Deal\\s+implements\\s+Commissionable\\s*\\{",
-        },
+        rule: { op: "match", pattern: "public\\s+Opportunity\\s+renewal\\s*\\{\\s*get\\s*;\\s*private\\s+set\\s*;\\s*\\}" },
         onFail: {
-          es: "Nadie crea un «Deal» genérico, y todos son comisionables: public abstract class Deal implements Commissionable { … }",
-          en: "Nobody creates a generic “Deal”, and all of them are commissionable: public abstract class Deal implements Commissionable { … }",
+          es: "public Opportunity renewal { get; private set; }",
+          en: "public Opportunity renewal { get; private set; }",
         },
         otter: {
-          es: "Deal es tu Activity: nadie crea un «Deal» genérico, y todos son comisionables. public abstract class Deal implements Commissionable { … }",
-          en: "Deal is your Activity: nobody creates a generic «Deal», and they are all commissionable. public abstract class Deal implements Commissionable { … }",
+          es: "Un campo de solo lectura en el layout: public Opportunity renewal { get; private set; }. Desde fuera se ve la renovación, pero nadie la sustituye por otra.",
+          en: "A read-only field on the layout: public Opportunity renewal { get; private set; }. From outside the renewal can be seen, but nobody swaps it for another.",
         },
       },
       {
         id: "m05-l12-c3",
         label: {
-          es: "BASE_RATE es una constante static final de 0.05",
-          en: "BASE_RATE is a static final constant of 0.05",
+          es: "add() acepta cualquier Billable y reutiliza addLine",
+          en: "add() accepts any Billable and reuses addLine",
         },
         rule: {
-          op: "match",
-          pattern: "(static\\s+final|final\\s+static)\\s+Decimal\\s+BASE_RATE\\s*=\\s*0?\\.05\\s*;",
+          op: "all",
+          of: [
+            { op: "match", pattern: "public\\s+Boolean\\s+add\\s*\\(\\s*String\\s+\\w+\\s*,\\s*Billable\\s+\\w+\\s*\\)" },
+            { op: "match", pattern: "return\\s+(this\\.)?addLine\\s*\\(\\s*\\w+\\s*,\\s*\\w+\\.cost\\s*\\(\\s*(this\\.)?hourlyRate\\s*\\)\\s*\\)\\s*;" },
+          ],
         },
         onFail: {
-          es: "Un valor de toda la clase que no cambia: public static final Decimal BASE_RATE = 0.05;",
-          en: "A class-wide value that never changes: public static final Decimal BASE_RATE = 0.05;",
+          es: "public Boolean add(String label, Billable item) { return addLine(label, item.cost(hourlyRate)); }",
+          en: "public Boolean add(String label, Billable item) { return addLine(label, item.cost(hourlyRate)); }",
         },
         otter: {
-          es: "La comisión base es un valor único y fijo, como un Custom Setting que no se edita: public static final Decimal BASE_RATE = 0.05;",
-          en: "The base commission is a single, fixed value, like a Custom Setting nobody edits: public static final Decimal BASE_RATE = 0.05;",
+          es: "add() solo conoce el contrato: public Boolean add(String label, Billable item) { return addLine(label, item.cost(hourlyRate)); }. Horas, soporte o una formación futura entran por la misma puerta, y addLine sigue validando.",
+          en: "add() only knows the contract: public Boolean add(String label, Billable item) { return addLine(label, item.cost(hourlyRate)); }. Hours, support or a future training course come in through the same door, and addLine keeps validating.",
         },
       },
       {
         id: "m05-l12-c4",
         label: {
-          es: "name y amount son propiedades de solo lectura desde fuera",
-          en: "name and amount are read-only properties from outside",
+          es: "El descuento se guarda con el tipo abstracto Discount",
+          en: "The discount is stored with the abstract Discount type",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "public\\s+String\\s+name\\s*\\{\\s*get\\s*;\\s*private\\s+set\\s*;\\s*\\}" },
-            { op: "match", pattern: "public\\s+Decimal\\s+amount\\s*\\{\\s*get\\s*;\\s*private\\s+set\\s*;\\s*\\}" },
+            { op: "match", pattern: "private\\s+Discount\\s+discount\\s*;" },
+            { op: "match", pattern: "public\\s+void\\s+setDiscount\\s*\\(\\s*Discount\\s+\\w+\\s*\\)" },
+            { op: "match", pattern: "this\\.discount\\s*=\\s*\\w+\\s*;" },
           ],
         },
         onFail: {
-          es: "public String name { get; private set; } y public Decimal amount { get; private set; }",
-          en: "public String name { get; private set; } and public Decimal amount { get; private set; }",
+          es: "private Discount discount; y public void setDiscount(Discount discount) { this.discount = discount; }. Vale cualquier hija: porcentaje o fijo.",
+          en: "private Discount discount; and public void setDiscount(Discount discount) { this.discount = discount; }. Any child will do: percentage or fixed.",
         },
         otter: {
-          es: "name y amount son campos de solo lectura para los demás: public String name { get; private set; } y public Decimal amount { get; private set; }",
-          en: "name and amount are read-only fields for everyone else: public String name { get; private set; } and public Decimal amount { get; private set; }",
+          es: "Como Activity, que nunca creas a secas: el atributo es de tipo Discount y en él cabe cualquier hija. private Discount discount;, con public void setDiscount(Discount discount).",
+          en: "Like Activity, which you never create on its own: the attribute is of type Discount and any child fits in it. private Discount discount;, with public void setDiscount(Discount discount).",
         },
       },
       {
         id: "m05-l12-c5",
         label: {
-          es: "El constructor usa this y convierte el importe vacío en 0",
-          en: "The constructor uses this and turns an empty amount into 0",
+          es: "total() aplica el descuento y el IVA con PricingUtils, sin new",
+          en: "total() applies the discount and VAT with PricingUtils, with no new",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "public\\s+Deal\\s*\\(\\s*String\\s+name\\s*,\\s*Decimal\\s+amount\\s*\\)\\s*\\{" },
-            { op: "match", pattern: "this\\.name\\s*=\\s*name\\s*;" },
-            { op: "match", pattern: "this\\.amount\\s*=\\s*amount\\s*\\?\\?\\s*0\\s*;" },
+            { op: "match", pattern: "public\\s+Decimal\\s+total\\s*\\(\\s*\\)" },
+            { op: "match", pattern: "discount\\.apply\\s*\\(\\s*(this\\.)?subtotal\\s*\\)" },
+            { op: "match", pattern: "PricingUtils\\.withVat\\s*\\(" },
+            { op: "absent", pattern: "new\\s+PricingUtils" },
           ],
         },
         onFail: {
-          es: "public Deal(String name, Decimal amount) { this.name = name; this.amount = amount ?? 0; }. Mismos nombres, así que hace falta this.",
-          en: "public Deal(String name, Decimal amount) { this.name = name; this.amount = amount ?? 0; } — same names, so this is required.",
+          es: "public Decimal total() { Decimal net = discount == null ? subtotal : discount.apply(subtotal); return PricingUtils.withVat(net); }",
+          en: "public Decimal total() { Decimal net = discount == null ? subtotal : discount.apply(subtotal); return PricingUtils.withVat(net); }",
         },
         otter: {
-          es: "El constructor usa this, tu $Record, porque parámetros y atributos se llaman igual, y convierte el importe vacío en 0 como un BLANKVALUE(): public Deal(String name, Decimal amount) { this.name = name; this.amount = amount ?? 0; }",
-          en: "The constructor uses this, your $Record, because parameters and attributes share names, and turns an empty amount into 0 like a BLANKVALUE(): public Deal(String name, Decimal amount) { this.name = name; this.amount = amount ?? 0; }",
+          es: "Primero el descuento, si lo hay, y después el IVA de siempre, el de la clase de utilidades, que se usa sin new: discount.apply(subtotal) y PricingUtils.withVat(net).",
+          en: "First the discount, if there is one, and then the usual VAT, from the utility class, which is used with no new: discount.apply(subtotal) and PricingUtils.withVat(net).",
         },
       },
       {
         id: "m05-l12-c6",
         label: {
-          es: "commission() es virtual en Deal y usa BASE_RATE",
-          en: "commission() is virtual in Deal and uses BASE_RATE",
+          es: "summary() presenta el total con MoneyFormatter y el estado",
+          en: "summary() presents the total with MoneyFormatter and the status",
         },
         rule: {
-          op: "match",
-          pattern: "public\\s+virtual\\s+Decimal\\s+commission\\s*\\(\\s*\\)\\s*\\{\\s*return\\s+amount\\s*\\*\\s*BASE_RATE\\s*;",
+          op: "all",
+          of: [
+            { op: "match", pattern: "public\\s+String\\s+summary\\s*\\(\\s*\\)" },
+            { op: "match", pattern: "MoneyFormatter\\.format\\s*\\(\\s*(this\\.)?total\\s*\\(\\s*\\)\\s*\\)" },
+            { op: "count", pattern: "statusLabel\\s*\\(\\s*\\)", min: 2 },
+          ],
         },
         onFail: {
-          es: "public virtual Decimal commission() { return amount * BASE_RATE; }. Virtual para que una hija pueda cambiarla.",
-          en: "public virtual Decimal commission() { return amount * BASE_RATE; } — virtual so a child can change it.",
+          es: "public String summary() { return MoneyFormatter.format(total()) + ' · ' + statusLabel(); }",
+          en: "public String summary() { return MoneyFormatter.format(total()) + ' · ' + statusLabel(); }",
         },
         otter: {
-          es: "La comisión base es el valor por defecto que una hija puede cambiar: public virtual Decimal commission() { return amount * BASE_RATE; }",
-          en: "The base commission is the default value a child may change: public virtual Decimal commission() { return amount * BASE_RATE; }",
+          es: "El formato de Finanzas ya existe, y su versión corta pone EUR por ti: return MoneyFormatter.format(total()) + ' · ' + statusLabel();",
+          en: "Finance's format already exists, and its short version adds EUR for you: return MoneyFormatter.format(total()) + ' · ' + statusLabel();",
         },
       },
       {
         id: "m05-l12-c7",
         label: {
-          es: "Las dos hijas heredan de Deal y llaman a super(name, amount)",
-          en: "Both children inherit from Deal and call super(name, amount)",
+          es: "accept() exige el envío, pasa a ACCEPTED y deja el total en la renovación",
+          en: "accept() requires the quote to be sent, moves to ACCEPTED and leaves the total on the renewal",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "public\\s+class\\s+NewBusinessDeal\\s+extends\\s+Deal\\s*\\{" },
-            { op: "match", pattern: "public\\s+class\\s+RenewalDeal\\s+extends\\s+Deal\\s*\\{" },
-            { op: "count", pattern: "super\\(\\s*\\w+\\s*,\\s*\\w+\\s*\\)\\s*;", min: 2 },
+            { op: "match", pattern: "public\\s+(Boolean|void)\\s+accept\\s*\\(\\s*\\)" },
+            { op: "match", pattern: "status\\s*(!=|==)\\s*QuoteStatus\\.SENT" },
+            { op: "match", pattern: "status\\s*=\\s*QuoteStatus\\.ACCEPTED\\s*;" },
+            { op: "match", pattern: "renewal\\.Amount\\s*=\\s*(this\\.)?total\\s*\\(\\s*\\)\\s*;" },
           ],
         },
         onFail: {
-          es: "public class NewBusinessDeal extends Deal { public NewBusinessDeal(String name, Decimal amount) { super(name, amount); } … }. Y lo mismo con RenewalDeal.",
-          en: "public class NewBusinessDeal extends Deal { public NewBusinessDeal(String name, Decimal amount) { super(name, amount); } … } — and the same for RenewalDeal.",
+          es: "public Boolean accept() { if (status != QuoteStatus.SENT) { return false; } status = QuoteStatus.ACCEPTED; renewal.Amount = total(); return true; }",
+          en: "public Boolean accept() { if (status != QuoteStatus.SENT) { return false; } status = QuoteStatus.ACCEPTED; renewal.Amount = total(); return true; }",
         },
         otter: {
-          es: "Las dos hijas heredan lo común y dejan que el padre lo rellene: public class NewBusinessDeal extends Deal { public NewBusinessDeal(String name, Decimal amount) { super(name, amount); } … }, y lo mismo con RenewalDeal.",
-          en: "Both children inherit the common part and let the parent fill it in: public class NewBusinessDeal extends Deal { public NewBusinessDeal(String name, Decimal amount) { super(name, amount); } … }, and the same with RenewalDeal.",
+          es: "Aceptar es como cerrar una aprobación: solo vale si el presupuesto ya se envió (status != QuoteStatus.SENT → false). Después, status = QuoteStatus.ACCEPTED; y el importe acordado pasa a la oportunidad: renewal.Amount = total();",
+          en: "Accepting is like closing an approval: it only counts if the quote has already been sent (status != QuoteStatus.SENT → false). Then status = QuoteStatus.ACCEPTED; and the agreed amount goes onto the opportunity: renewal.Amount = total();",
         },
       },
       {
         id: "m05-l12-c8",
         label: {
-          es: "NewBusinessDeal dobla la comisión reutilizando la del padre",
-          en: "NewBusinessDeal doubles the commission by reusing the parent's",
-        },
-        rule: {
-          op: "match",
-          pattern: "public\\s+override\\s+Decimal\\s+commission\\s*\\(\\s*\\)\\s*\\{\\s*return\\s+(super\\.commission\\(\\s*\\)\\s*\\*\\s*2|2\\s*\\*\\s*super\\.commission\\(\\s*\\))\\s*;",
-        },
-        onFail: {
-          es: "public override Decimal commission() { return super.commission() * 2; }. Sin copiar la fórmula del padre.",
-          en: "public override Decimal commission() { return super.commission() * 2; } — without copying the parent's formula.",
-        },
-        otter: {
-          es: "El negocio nuevo cambia el valor por defecto sin copiarlo: public override Decimal commission() { return super.commission() * 2; }",
-          en: "New business changes the default value without copying it: public override Decimal commission() { return super.commission() * 2; }",
-        },
-        onPass: {
-          es: "Si Finanzas cambia la comisión base, el negocio nuevo sigue pagando el doble sin tocar NewBusinessDeal.",
-          en: "If Finance changes the base commission, new business still pays double without touching NewBusinessDeal.",
-        },
-      },
-      {
-        id: "m05-l12-c9",
-        label: {
-          es: "Una List<Commissionable> recorrida sin saber qué hay dentro",
-          en: "A List<Commissionable> walked without knowing what is inside",
+          es: "El uso monta el presupuesto de Acme: horas, plan Premium y descuento, enviado y aceptado",
+          en: "The usage builds Acme's quote: hours, Premium plan and discount, sent and accepted",
         },
         rule: {
           op: "all",
           of: [
-            { op: "match", pattern: "List<Commissionable>\\s+\\w+\\s*=\\s*new\\s+List<Commissionable>" },
-            { op: "match", pattern: "new\\s+NewBusinessDeal\\s*\\(\\s*'[^']*'\\s*,\\s*10000\\s*\\)" },
-            { op: "match", pattern: "new\\s+RenewalDeal\\s*\\(\\s*'[^']*'\\s*,\\s*20000\\s*\\)" },
-            { op: "match", pattern: "Decimal\\s+totalCommission\\s*=\\s*0\\s*;" },
-            { op: "match", pattern: "for\\s*\\(\\s*Commissionable\\s+\\w+\\s*:\\s*\\w+\\s*\\)" },
-            { op: "match", pattern: "totalCommission\\s*(\\+=|=\\s*totalCommission\\s*\\+)\\s*\\w+\\.commission\\(\\s*\\)" },
+            { op: "match", pattern: "RenewalQuote\\s+acmeQuote\\s*=\\s*new\\s+RenewalQuote\\s*\\(\\s*\\w+\\s*,\\s*95\\s*\\)" },
+            { op: "match", pattern: "new\\s+WorkTicket\\s*\\(\\s*\\)" },
+            { op: "match", pattern: "new\\s+PremiumSupportPlan\\s*\\(" },
+            { op: "count", pattern: "acmeQuote\\.add\\s*\\(", min: 2 },
+            { op: "match", pattern: "acmeQuote\\.setDiscount\\s*\\(\\s*new\\s+(FixedDiscount|PercentDiscount)\\s*\\(" },
+            { op: "match", pattern: "acmeQuote\\.markSent\\s*\\(\\s*\\)[\\s\\S]*acmeQuote\\.accept\\s*\\(\\s*\\)" },
           ],
         },
         onFail: {
-          es: "List<Commissionable> items = new List<Commissionable>{ new NewBusinessDeal('…', 10000), new RenewalDeal('…', 20000) }; Decimal totalCommission = 0; for (Commissionable item : items) { totalCommission += item.commission(); }",
-          en: "List<Commissionable> items = new List<Commissionable>{ new NewBusinessDeal('…', 10000), new RenewalDeal('…', 20000) }; Decimal totalCommission = 0; for (Commissionable item : items) { totalCommission += item.commission(); }",
+          es: "RenewalQuote acmeQuote = new RenewalQuote(won, 95); dos acmeQuote.add(…) (las horas y el plan Premium), acmeQuote.setDiscount(new FixedDiscount('Fidelidad', 500)); y después acmeQuote.markSent(); y acmeQuote.accept();",
+          en: "RenewalQuote acmeQuote = new RenewalQuote(won, 95); two acmeQuote.add(…) calls (the hours and the Premium plan), acmeQuote.setDiscount(new FixedDiscount('Loyalty', 500)); and then acmeQuote.markSent(); and acmeQuote.accept();",
         },
         otter: {
-          es: "El bucle final solo conoce el contrato, como el flow que llama a subflows: List<Commissionable> items = new List<Commissionable>{ new NewBusinessDeal('…', 10000), new RenewalDeal('…', 20000) }; Decimal totalCommission = 0; for (Commissionable item : items) { totalCommission += item.commission(); }",
-          en: "The final loop only knows the contract, like the flow calling subflows: List<Commissionable> items = new List<Commissionable>{ new NewBusinessDeal('…', 10000), new RenewalDeal('…', 20000) }; Decimal totalCommission = 0; for (Commissionable item : items) { totalCommission += item.commission(); }",
+          es: "Es la prueba de punta a punta, como probar un proceso de aprobación entero: crea acmeQuote a 95 la hora, añade las horas y el plan Premium, el descuento de fidelidad, envíalo y acéptalo.",
+          en: "It is the end-to-end test, like trying out a whole approval process: create acmeQuote at 95 an hour, add the hours and the Premium plan, the loyalty discount, send it and accept it.",
         },
         onPass: {
-          es: "El total sale 2000. Y cuando lleguen conceptos comisionables que no son oportunidades, entrarán en la misma lista sin tocar el bucle.",
-          en: "The total comes out at 2000. And when commissionable items that are not opportunities arrive, they will join the same list without touching the loop.",
+          es: "Once piezas hechas por separado, un solo presupuesto: EUR 4912.60, ya en la renovación de Acme.",
+          en: "Eleven pieces made separately, one single quote: EUR 4912.60, already on Acme's renewal.",
         },
       },
     ],
     rubric: [
       {
-        es: "Guarda Deal, NewBusinessDeal y RenewalDeal en tu Developer Org (una por archivo, la interfaz también) y ejecuta el uso en Execute Anonymous. ¿El log dice 2000?",
-        en: "Save Deal, NewBusinessDeal and RenewalDeal in your Developer Org (one per file, the interface too) and run the usage in Execute Anonymous. Does the log say 2000?",
+        es: "Guarda las clases en tu Developer Org, cada una en su archivo y en este orden: Billable, WorkTicket, SupportPlan, PremiumSupportPlan, PricingUtils, Discount y sus dos hijas, MoneyFormatter y RenewalQuote. Ejecuta el uso en Execute Anonymous: ¿el log dice EUR 4912.60 · Aceptado?",
+        en: "Save the classes in your Developer Org, each in its own file and in this order: Billable, WorkTicket, SupportPlan, PremiumSupportPlan, PricingUtils, Discount and its two children, MoneyFormatter and RenewalQuote. Run the usage in Execute Anonymous: does the log say EUR 4912.60 · Accepted?",
       },
       {
-        es: "Si mañana aparece un ReferralBonus que no es una oportunidad pero sí se comisiona, ¿de qué clase o interfaz partirías?",
-        en: "If a ReferralBonus appears tomorrow that is not an opportunity but is commissionable, which class or interface would you start from?",
+        es: "renewal es { get; private set; } y aun así accept() cambia su importe. ¿Qué protege exactamente private set: qué oportunidad es, o sus campos?",
+        en: "renewal is { get; private set; } and yet accept() changes its amount. What exactly does private set protect: which opportunity it is, or its fields?",
+      },
+      {
+        es: "Si mañana Ventas quiere cobrar una formación, ¿qué clases tocas y cuáles no?",
+        en: "If tomorrow Sales wants to charge for a training course, which classes do you touch and which do you not?",
       },
     ],
     outro: {
-      es: "¡Entregaste el motor comercial de Northwind! Ya diseñas clases como diseñabas modelos de datos: lo común arriba, lo que cambia en las hijas, contratos claros y lo privado bien guardado. En el Módulo 6 llegan los triggers: Northwind migra sus flows a Apex, y lo que aprendiste aquí mantendrá ese código ordenado.",
-      en: "You delivered Northwind's commercial engine! You now design classes the way you designed data models: the common part on top, what changes in the children, clear contracts and the private part well guarded. Module 6 brings triggers: Northwind migrates its flows to Apex, and what you learnt here will keep that code tidy.",
+      es: "¡Entregaste el presupuesto de renovación de Northwind! Las piezas de once tareas (clases, constructores, static, propiedades, herencia, abstractas, sobrecarga, interfaz y enum) trabajan juntas sin que ninguna sepa cómo está hecha la otra: así es el código de una org bien diseñada. En el Módulo 6 llegan los triggers: Northwind migra sus flows a Apex, y lo que aprendiste aquí mantendrá ese código ordenado.",
+      en: "You delivered Northwind's renewal quote! The pieces from eleven tasks (classes, constructors, static, properties, inheritance, abstract classes, overloading, interface and enum) work together without any of them knowing how the others are built: that is what the code of a well-designed org looks like. Module 6 brings triggers: Northwind migrates its flows to Apex, and what you learned here will keep that code tidy.",
     },
     voice: "otter",
   },
