@@ -431,6 +431,7 @@ System.debug(a.cost(100));`,
   ],
 
   exercise: {
+    draftVersion: 2,
     prompt: {
       es: "TAREA 1 DE 12 · La primera línea del presupuesto. Cada renovación de Northwind incluye horas de implantación de Servicios Profesionales, y Finanzas quiere saber cuánto cuestan antes de facturarlas. Define la clase de los partes de trabajo y úsala para dos partes: uno facturable y uno interno.",
       en: "TASK 1 OF 12 · The quote's first line. Every Northwind renewal includes Professional Services implementation hours, and Finance wants to know what they cost before invoicing them. Define the work ticket class and use it for two tickets: one billable and one internal.",

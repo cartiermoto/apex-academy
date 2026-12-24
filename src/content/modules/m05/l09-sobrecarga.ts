@@ -361,6 +361,7 @@ System.debug(r.title());`,
   ],
 
   exercise: {
+    draftVersion: 2,
     prompt: {
       es: "TAREA 9 DE 12 · Finanzas revisa cómo se verá el presupuesto. Quiere dos cosas: una forma única de formatear importes, con la divisa opcional; y que cada plan de soporte se describa en una línea, donde el Premium añade el nombre de su gestor a la descripción general.",
       en: "TASK 9 OF 12 · Finance is reviewing how the quote will look. It wants two things: a single way to format amounts, with an optional currency; and every support plan described in one line, where the Premium one adds its manager's name to the general description.",

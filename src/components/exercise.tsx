@@ -39,7 +39,9 @@ export function ExercisePanel({
   onPassed?: () => void;
 }) {
   const { saveDraft, getDraft, markExercise } = useProgress();
-  const draftKey = componentId ? `${lessonId}::${componentId}` : lessonId;
+  // "m05-l06@v2": a new draftVersion leaves drafts of the old starter behind.
+  const draftBase = data.draftVersion ? `${lessonId}@v${data.draftVersion}` : lessonId;
+  const draftKey = componentId ? `${draftBase}::${componentId}` : draftBase;
   const starter = t(data.starter, lang);
 
   const [code, setCode] = useState<string>(starter);

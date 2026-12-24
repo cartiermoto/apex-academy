@@ -131,6 +131,13 @@ export interface Exercise {
   voice?: "otter";
   /** the otter's close once solved: what you can do now and what the next task brings */
   outro?: L;
+  /**
+   * Raise it when the starter changes so much that a saved draft no longer fits
+   * the task. Opening the exercise saves the starter as a draft, so without this
+   * a returning student would keep seeing the old code. Old drafts stay stored
+   * under their old key. Unset means version 1.
+   */
+  draftVersion?: number;
 }
 
 /** The otter's opening question: a quick recall of the previous lesson. */

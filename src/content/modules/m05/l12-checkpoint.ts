@@ -477,6 +477,7 @@ System.debug(x.greet());`,
   ],
 
   exercise: {
+    draftVersion: 2,
     prompt: {
       es: "TAREA 12 DE 12 · La entrega del presupuesto de renovación. Ejercicio integrador. Cuando Ventas gana una oportunidad, RenewalQuote tiene que preparar la del año siguiente y montar el presupuesto con todo lo que se cobra (horas, soporte o lo que venga mañana), aplicar el descuento pactado y el IVA, presentar el total en el formato de Finanzas y, cuando el cliente acepte, dejar el importe en la oportunidad de renovación. Todas las piezas ya existen: tu trabajo es unirlas.",
       en: "TASK 12 OF 12 · Delivering the renewal quote. Wrap-up exercise. When Sales wins an opportunity, RenewalQuote has to prepare next year's and build the quote with everything that is charged (hours, support or whatever comes tomorrow), apply the agreed discount and VAT, present the total in Finance's format and, when the customer accepts, leave the amount on the renewal opportunity. Every piece already exists: your job is to bring them together.",
