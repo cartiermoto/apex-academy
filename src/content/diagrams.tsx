@@ -36,13 +36,11 @@ import { AllOrNonePlay, BulkPlay, DmlOpsPlay, LimitsPlay, RecipeOrderPlay, Savep
 import {
   AbstractPlay,
   AccessPlay,
-  ConstructorPlay,
   InheritancePlay,
   InnerEnumPlay,
   InterfacePlay,
   OopChooserPlay,
   OverloadOverridePlay,
-  ReferencesPlay,
   StaticPlay,
   ThisPlay,
 } from "./diagrams-anim-m05";
@@ -587,8 +585,6 @@ const REGISTRY: Record<string, (p: P) => React.ReactElement> = {
   "m06-recursion": RecursionPlay,
   "m06-cp-map": FlowToTriggerPlay,
   "m06-old-new": ContextPlay,
-  "m05-references": ReferencesPlay,
-  "m05-constructor": ConstructorPlay,
   "m05-this": ThisPlay,
   "m05-static": StaticPlay,
   "m05-access": AccessPlay,

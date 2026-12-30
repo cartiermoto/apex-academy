@@ -60,83 +60,200 @@ export const l03Constructores: Lesson = {
       voice: "otter",
     },
     {
-      type: "h",
-      text: { es: "Anatomía de un constructor", en: "Anatomy of a constructor" },
-    },
-    {
-      type: "code",
-      code: {
-        es: `public class SupportPlan {
+      type: "livecode",
+      parts: [
+        {
+          file: "SupportPlan.cls",
+          code: {
+            es: `public class SupportPlan {
     public String level;
     public Integer hoursIncluded;
     public Date startDate;
     public List<String> contacts;
 
-    // Constructor: mismo nombre que la clase, sin tipo de retorno
     public SupportPlan(String planLevel) {
         level = planLevel;
         startDate = Date.today();
-        contacts = new List<String>();   // nunca null
+        contacts = new List<String>();
         hoursIncluded = planLevel == 'Gold' ? 40 : 10;
     }
-}
-
-SupportPlan plan = new SupportPlan('Gold');   // el constructor se ejecuta aquí
-plan.contacts.add('ana@acme.com');             // funciona: la lista ya existe`,
-        en: `public class SupportPlan {
+}`,
+            en: `public class SupportPlan {
     public String level;
     public Integer hoursIncluded;
     public Date startDate;
     public List<String> contacts;
 
-    // Constructor: same name as the class, no return type
     public SupportPlan(String planLevel) {
         level = planLevel;
         startDate = Date.today();
-        contacts = new List<String>();   // never null
+        contacts = new List<String>();
         hoursIncluded = planLevel == 'Gold' ? 40 : 10;
     }
-}
+}`,
+          },
+        },
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `SupportPlan plan = new SupportPlan('Gold');
+plan.contacts.add('ana@acme.com');
 
-SupportPlan plan = new SupportPlan('Gold');   // the constructor runs here
-plan.contacts.add('ana@acme.com');             // works: the list already exists`,
-      },
-    },
-    {
-      type: "list",
-      items: [
-        {
-          es: "Se llama exactamente igual que la clase, con la misma mayúscula.",
-          en: "It is named exactly like the class, with the same capital letter.",
-        },
-        {
-          es: "No lleva tipo de retorno, ni siquiera void. Si le pones void, deja de ser un constructor y pasa a ser un método normal que nadie llama.",
-          en: "It has no return type, not even void. Put void on it and it stops being a constructor and becomes an ordinary method nobody calls.",
-        },
-        {
-          es: "Lo que va entre los paréntesis de new SupportPlan('Gold') son los argumentos que recibe.",
-          en: "What goes in the brackets of new SupportPlan('Gold') are the arguments it receives.",
+SupportPlan silver = new SupportPlan('Silver');
+System.debug(silver.hoursIncluded);`,
+            en: `SupportPlan plan = new SupportPlan('Gold');
+plan.contacts.add('ana@acme.com');
+
+SupportPlan silver = new SupportPlan('Silver');
+System.debug(silver.hoursIncluded);`,
+          },
         },
       ],
-    },
-    {
-      type: "diagram",
-      id: "m05-constructor",
-      caption: {
-        es: "new reserva el objeto, el constructor lo rellena y solo entonces la variable recibe el enlace.",
-        en: "new reserves the object, the constructor fills it in, and only then does the variable get the link.",
-      },
-    },
-    {
-      type: "h",
-      text: { es: "Un objeto válido desde el primer segundo", en: "A valid object from the very first second" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Recuerda del Módulo 1 que todo empieza en [[null]], también las listas. Un atributo List<String> contacts; sin inicializar es null, y contacts.add(…) lanzaría una [[excepcion|excepción]]. El constructor es el sitio natural para crear las colecciones vacías y poner los valores por defecto, de modo que nadie que use la clase tenga que acordarse.",
-        en: "Remember from Module 1 that everything starts as [[null]], lists included. An attribute List<String> contacts; left uninitialised is null, and contacts.add(…) would throw an [[excepcion|exception]]. The constructor is the natural place to create the empty collections and set the defaults, so nobody using the class has to remember.",
-      },
+      steps: [
+        {
+          title: { es: "Los atributos, como siempre", en: "The attributes, as usual" },
+          text: {
+            es: "Cuatro campos sin valor. Fíjate en contacts: es una lista, y si nadie la crea también vale [[null]].",
+            en: "Four fields with no value. Look at contacts: it is a list, and if nobody creates it, it is [[null]] too.",
+          },
+          at: [0, 2, 5],
+          objects: [],
+        },
+        {
+          title: { es: "La línea del constructor", en: "The constructor's line" },
+          text: {
+            es: "Dos señales lo delatan: se llama exactamente igual que la clase y no lleva tipo de retorno. Si le pones void, pasa a ser un método normal que nadie llama.",
+            en: "Two signs give it away: it is named exactly like the class and it has no return type. Put void on it and it becomes an ordinary method nobody calls.",
+          },
+          at: [0, 7, 7],
+          objects: [],
+        },
+        {
+          title: { es: "Lo que hará al nacer", en: "What it will do at birth" },
+          text: {
+            es: "Pone los valores iniciales y crea la lista vacía. La última línea es un si corto: ¿es Gold? 40 horas; si no, 10. Todavía no se ejecuta: espera a un new.",
+            en: "It sets the starting values and creates the empty list. The last line is a short if: is it Gold? 40 hours; if not, 10. It does not run yet: it waits for a new.",
+          },
+          at: [0, 8, 11],
+          objects: [],
+        },
+        {
+          title: { es: "Primero, new reserva el objeto", en: "First, new reserves the object" },
+          text: {
+            es: "Una sola línea hace tres cosas. La primera: el objeto existe, con todo en null. La variable plan aún no llega a él.",
+            en: "A single line does three things. The first: the object exists, with everything null. The variable plan does not lead to it yet.",
+          },
+          at: [1, 1, 1],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: [],
+              fields: [
+                { name: "level", value: { es: "null", en: "null" }, fresh: true },
+                { name: "hoursIncluded", value: { es: "null", en: "null" }, fresh: true },
+                { name: "startDate", value: { es: "null", en: "null" }, fresh: true },
+                { name: "contacts", value: { es: "null", en: "null" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Luego, el constructor lo rellena", en: "Then, the constructor fills it in" },
+          text: {
+            es: "'Gold' es el argumento: entra en planLevel y el constructor hace el resto. Nadie ha tenido que acordarse de los cuatro campos.",
+            en: "'Gold' is the argument: it goes into planLevel and the constructor does the rest. Nobody had to remember the four fields.",
+          },
+          at: [0, 8, 11],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: [],
+              fields: [
+                { name: "level", value: { es: "Gold", en: "Gold" }, fresh: true },
+                { name: "hoursIncluded", value: { es: "40", en: "40" }, fresh: true },
+                { name: "startDate", value: { es: "hoy", en: "today" }, fresh: true },
+                { name: "contacts", value: { es: "lista vacía", en: "empty list" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Y al final, plan recibe el enlace", en: "And last, plan gets the link" },
+          text: {
+            es: "Ahora sí: la variable lleva a un objeto que ya está completo. Nunca lo ves a medias.",
+            en: "Now it does: the variable leads to an object that is already complete. You never see it half done.",
+          },
+          at: [1, 1, 1],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: ["plan"],
+              fields: [
+                { name: "level", value: { es: "Gold", en: "Gold" } },
+                { name: "hoursIncluded", value: { es: "40", en: "40" } },
+                { name: "startDate", value: { es: "hoy", en: "today" } },
+                { name: "contacts", value: { es: "lista vacía", en: "empty list" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "La lista ya existe", en: "The list already exists" },
+          text: {
+            es: "add funciona porque el constructor creó la lista. Sin esa línea, contacts sería null y aquí saltaría una [[excepcion|excepción]].",
+            en: "add works because the constructor created the list. Without that line, contacts would be null and an [[excepcion|exception]] would be thrown here.",
+          },
+          at: [1, 2, 2],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: ["plan"],
+              fields: [
+                { name: "level", value: { es: "Gold", en: "Gold" } },
+                { name: "hoursIncluded", value: { es: "40", en: "40" } },
+                { name: "startDate", value: { es: "hoy", en: "today" } },
+                { name: "contacts", value: { es: "ana@acme.com", en: "ana@acme.com" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿cuántas horas?", en: "Your turn: how many hours?" },
+          text: {
+            es: "Otro new, con otro nivel. ¿Qué imprime el debug? Si dudas, abre SupportPlan.cls y mira la última línea del constructor.",
+            en: "Another new, with another level. What does the debug print? If in doubt, open SupportPlan.cls and look at the constructor's last line.",
+          },
+          at: [1, 4, 5],
+          guess: {
+            options: ["40", "10", "null"],
+            answer: 1,
+            right: { es: "Eso es: 'Silver' no es 'Gold', así que el constructor pone 10.", en: "That is it: 'Silver' is not 'Gold', so the constructor sets 10." },
+            wrong: { es: "Imprime 10: 'Silver' no es 'Gold', así que el constructor pone 10.", en: "It prints 10: 'Silver' is not 'Gold', so the constructor sets 10." },
+          },
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: ["plan"],
+              fields: [
+                { name: "level", value: { es: "Gold", en: "Gold" } },
+                { name: "hoursIncluded", value: { es: "40", en: "40" } },
+                { name: "startDate", value: { es: "hoy", en: "today" } },
+                { name: "contacts", value: { es: "ana@acme.com", en: "ana@acme.com" } },
+              ],
+            },
+            {
+              name: "SupportPlan",
+              refs: ["silver"],
+              fields: [
+                { name: "level", value: { es: "Silver", en: "Silver" }, fresh: true },
+                { name: "hoursIncluded", value: { es: "10", en: "10" }, fresh: true, secret: true },
+                { name: "startDate", value: { es: "hoy", en: "today" }, fresh: true },
+                { name: "contacts", value: { es: "lista vacía", en: "empty list" }, fresh: true },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "h",
@@ -225,6 +342,7 @@ SupportPlan negotiated = new SupportPlan('Gold', 60);`,
     {
       type: "callout",
       variant: "tip",
+      fold: true,
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
         es: "Lo que el libro explica del constructor de miPunto (mismo nombre, sin tipo de retorno, se ejecuta con new, puede haber varios) es idéntico en Apex. Lo que puedes saltarte: los constructores de copia y de conversión de C++ (en Apex la copia se hace con clone()) y los destructores, que Apex no tiene.",
