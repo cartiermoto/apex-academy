@@ -5,10 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { AuthScene } from "@/components/auth-scene";
 import { useSettings } from "@/components/providers";
 import { t, ui } from "@/lib/i18n";
-import { supabaseBrowser } from "@/lib/supabase/client";
+import { authAction } from "@/lib/auth-client";
 
 type Mode = "signin" | "signup" | "forgot";
 const MIN_PASSWORD = 8;
+const ACTION = { signin: "sign-in", signup: "sign-up", forgot: "forgot" } as const;
 
 function LoginForm() {
   const { lang } = useSettings();
@@ -30,14 +31,13 @@ function LoginForm() {
     setSent(null);
   };
 
-  // Show the Supabase code next to the generic message, so a screenshot says what failed.
-  function authProblem(err: { code?: string; status?: number; message?: string }) {
-    console.error("auth error", err);
-    if (err.code === "over_email_send_rate_limit") return t(ui.tooManyEmails, lang);
-    const mailFailed =
-      err.code === "email_address_not_authorized" || /sending .*email|smtp/i.test(err.message ?? "");
-    const base = mailFailed ? t(ui.emailNotSent, lang) : t(ui.authUnavailable, lang);
-    return `${base} (${err.code ?? err.status ?? "?"})`;
+  // The unexpected cases show their code, so a screenshot says what failed.
+  function problem(code: string) {
+    if (code === "INVALID_EMAIL_OR_PASSWORD") return t(ui.wrongCredentials, lang);
+    if (code.startsWith("USER_ALREADY_EXISTS")) return t(ui.accountExists, lang);
+    if (code === "PASSWORD_TOO_SHORT") return t(ui.passwordTooShort, lang);
+    if (code === "TOO_MANY_TRIES") return t(ui.tooManyTries, lang);
+    return `${t(ui.authUnavailable, lang)} (${code})`;
   }
 
   async function submit(e: React.FormEvent) {
@@ -49,48 +49,19 @@ function LoginForm() {
       return;
     }
     setBusy(true);
-    const callback = (next: string) => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
-    try {
-      const sb = supabaseBrowser();
-      if (mode === "signin") {
-        const { error: err } = await sb.auth.signInWithPassword({ email, password });
-        if (err) {
-          setError(err.code === "email_not_confirmed" ? t(ui.emailNotConfirmed, lang) : t(ui.wrongCredentials, lang));
-          return;
-        }
-        // Full reload so the app picks up the session and runs the first sync.
-        window.location.assign(safeNext);
-        return;
-      }
-      if (mode === "signup") {
-        const { data, error: err } = await sb.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: callback(safeNext) },
-        });
-        if (err) {
-          setError(err.code === "weak_password" ? t(ui.passwordTooShort, lang) : authProblem(err));
-          return;
-        }
-        // With email confirmation off, Supabase signs the user in right away.
-        if (data.session) {
-          window.location.assign(safeNext);
-          return;
-        }
-        setSent(t(ui.confirmSent, lang));
-        return;
-      }
-      const { error: err } = await sb.auth.resetPasswordForEmail(email, { redirectTo: callback("/login/nueva-clave") });
-      if (err) {
-        setError(authProblem(err));
-        return;
-      }
-      setSent(t(ui.resetSent, lang));
-    } catch {
-      setError(t(ui.authUnavailable, lang));
-    } finally {
+    const result = await authAction(ACTION[mode], { email, password });
+    if (!result.ok) {
+      setError(problem(result.code));
       setBusy(false);
+      return;
     }
+    if (mode === "forgot") {
+      setSent(t(ui.resetSent, lang));
+      setBusy(false);
+      return;
+    }
+    // Full reload so the app picks up the session and runs the first sync.
+    window.location.assign(safeNext);
   }
 
   const copy = {
@@ -105,7 +76,7 @@ function LoginForm() {
       say={t(copy.say, lang)}
       footerLink={{ href: safeNext, label: t(ui.continueWithoutAccount, lang) }}
     >
-      {params.get("link") && !sent && !error && <p className="auth-note m-0">{t(ui.linkProblem, lang)}</p>}
+      {params.get("changed") && !sent && !error && <p className="auth-note m-0">{t(ui.passwordChanged, lang)}</p>}
 
       <form onSubmit={submit} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1.5 text-[14px] font-medium">

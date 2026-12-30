@@ -10,7 +10,7 @@ import {
   useState,
 } from "react";
 import type { Lang, LessonStatus, ProgressSnapshot } from "@/lib/types";
-import { supabaseBrowser } from "@/lib/supabase/client";
+import { authAction } from "@/lib/auth-client";
 import { dayKey } from "@/lib/streak";
 import { clearLocalLog, joinLogs, readLocalLog, writeLocalLog, type MemoryEntry } from "@/lib/memory";
 import { DEFAULT_PALETTE, PALETTES, isPaletteId, type PaletteId } from "@/lib/palettes";
@@ -292,7 +292,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     (async () => {
       try {
-        const session = await fetch("/api/auth/session").then((r) => r.json());
+        const session = await fetch("/api/auth/session").then((r) => {
+          // "unavailable" is not "signed out": keep working on this browser's copy
+          if (!r.ok) throw new Error("session unavailable");
+          return r.json();
+        });
         if (cancelled) return;
         const isAuthed = Boolean(session?.authenticated);
         authedRef.current = isAuthed;
@@ -352,7 +356,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     try {
-      await supabaseBrowser().auth.signOut();
+      await authAction("sign-out");
     } catch {}
     // This account's progress is safe in the cloud. Off this browser it goes, or
     // the next person to sign in here would inherit it in the first-sync merge.

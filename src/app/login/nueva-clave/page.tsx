@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AuthScene } from "@/components/auth-scene";
 import { useSettings } from "@/components/providers";
 import { t, ui } from "@/lib/i18n";
-import { supabaseBrowser } from "@/lib/supabase/client";
+import { authAction } from "@/lib/auth-client";
 
-/** The reset link from the email lands here, already signed in by /auth/callback. */
-export default function NewPasswordPage() {
+/** The reset link from the email lands here with a one-time token (or an error). */
+function NewPasswordForm() {
   const { lang } = useSettings();
+  const token = useSearchParams().get("token") ?? "";
+  const [expired, setExpired] = useState(false);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,18 +25,24 @@ export default function NewPasswordPage() {
     }
     setBusy(true);
     setError(null);
-    try {
-      const { error: err } = await supabaseBrowser().auth.updateUser({ password });
-      if (err) {
-        setError(err.code === "same_password" ? t(ui.samePassword, lang) : t(ui.authUnavailable, lang));
-        return;
-      }
-      window.location.assign("/");
-    } catch {
-      setError(t(ui.authUnavailable, lang));
-    } finally {
-      setBusy(false);
+    const result = await authAction("reset", { token, password });
+    if (result.ok) {
+      window.location.assign("/login?changed=1");
+      return;
     }
+    if (result.code === "INVALID_TOKEN") setExpired(true);
+    else setError(t(result.code === "TOO_MANY_TRIES" ? ui.tooManyTries : ui.authUnavailable, lang));
+    setBusy(false);
+  }
+
+  if (!token || expired) {
+    return (
+      <AuthScene title={t(ui.newPassword, lang)} say={t(ui.linkProblem, lang)}>
+        <Link href="/login" className="auth-submit grid place-items-center no-underline">
+          {t(ui.askNewLink, lang)}
+        </Link>
+      </AuthScene>
+    );
   }
 
   return (
@@ -61,5 +71,13 @@ export default function NewPasswordPage() {
         </button>
       </form>
     </AuthScene>
+  );
+}
+
+export default function NewPasswordPage() {
+  return (
+    <Suspense>
+      <NewPasswordForm />
+    </Suspense>
   );
 }

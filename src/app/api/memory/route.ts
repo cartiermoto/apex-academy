@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
+import { currentAccount } from "@/lib/auth";
 import { getAnswerHistory } from "@/lib/db";
-import { supabaseServer } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -9,13 +9,10 @@ export const dynamic = "force-dynamic";
  * ISO (UTC): the browser turns them into its own local days.
  */
 export async function GET() {
-  const sb = await supabaseServer();
-  const {
-    data: { user },
-  } = await sb.auth.getUser();
-  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   try {
-    return NextResponse.json({ items: await getAnswerHistory({ sb, userId: user.id }) });
+    const account = await currentAccount();
+    if (!account) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    return NextResponse.json({ items: await getAnswerHistory({ userId: account.id }) });
   } catch (err) {
     console.error("memory GET failed", err);
     return NextResponse.json({ error: "unavailable" }, { status: 500 });

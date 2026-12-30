@@ -29,8 +29,8 @@ lista para los módulos 2–12 y los dos Desafíos.
   mobile-first (móvil → iPad → escritorio).
 - **Identidad propia**: logo SVG, paleta minimalista (un color de marca, un
   acento, neutros cálidos) con variantes para modo claro y oscuro.
-- **Acceso con contraseña** (`SITE_PASSWORD`) sin librerías de terceros: cookie
-  de sesión firmada con HMAC mediante Web Crypto.
+- **Cuentas con correo y contraseña** (Neon) para seguir el curso en cualquier
+  dispositivo. Sin cuenta también funciona: el progreso queda en el navegador.
 - **Toggle ES/EN** que cambia *todo* el contenido: teoría, quizzes, ejercicios,
   comentarios del código de partida, soluciones y etiquetas de los diagramas.
 - **Editor de Apex propio** con resaltado de sintaxis, números de línea, sangría
@@ -62,8 +62,8 @@ npm install
 npm run dev
 ```
 
-Abre <http://localhost:3000>. La contraseña por defecto en local es `apex`, y
-está en `.env.local`.
+Abre <http://localhost:3000>. Para probar las cuentas hace falta
+`DATABASE_URL` en `.env.local`.
 
 > **Sin Node instalado en el sistema (Windows)**
 > El CLI de Salesforce trae su propio Node. Desde la carpeta del proyecto:
@@ -89,7 +89,6 @@ guarda en `.data/apex-progress.json` (ignorado por git) y en el navegador.
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` | Build de producción |
 | `npm start` | Sirve el build |
-| `npm run db:migrate` | Aplica `db/migrations/*.sql` a Neon |
 | `npm run audit:responsive` | Audita la app en 6 tamaños de pantalla (ver abajo) |
 
 ---
@@ -114,7 +113,7 @@ src/
     types.ts                modelo de contenido y de progreso
     i18n.ts                 textos de la interfaz
     auth.ts                 cookie firmada (Web Crypto)
-    db.ts                   Neon + fallback a fichero
+    db.ts                   Progreso en Neon, una cuenta por alumno
     validate.ts             motor de validación de ejercicios
     feedback.ts             motor de retroalimentación cualitativa
     highlight.ts            tokenizador de Apex
@@ -184,36 +183,34 @@ referencia su id desde el contenido con `{ type: "diagram", id: "…" }`.
 
 ## Base de datos (Neon)
 
-El esquema está en `db/migrations/0001_init.sql`. Es de un solo usuario: no hay
-tabla de usuarios a propósito.
+Las cuentas y el progreso viven en el mismo proyecto de Neon. En el plan gratuito
+la base se duerme sin uso y se despierta sola con la siguiente visita.
+
+- **Cuentas:** las lleva Neon (Better Auth) en el esquema `neon_auth`. La app las
+  llama desde el servidor (`src/lib/auth.ts`) y guarda la sesión en una cookie propia.
+- **Progreso:** esquema `academy`, creado con `db/neon/001_academy.sql`. Cada consulta
+  corre como el rol `academy_app`, y Row Level Security limita ese rol a las filas de
+  la cuenta que ha entrado.
 
 | Tabla | Guarda |
 | --- | --- |
-| `lesson_progress` | Estado por sub-lección: no iniciado / en progreso / completado, teoría leída, quiz superado y nota, ejercicio superado |
-| `quiz_attempts` | Cada respuesta a cada pregunta, con acierto o fallo |
+| `lesson_progress` | Estado por sub-lección, teoría, quiz con nota y ejercicio |
+| `quiz_attempts` | Cada respuesta, de donde sale el repaso del día |
 | `quiz_results` | Una fila por quiz completado (nota y total) |
-| `exercise_attempts` | Cada validación: código enviado, resultado, pistas usadas y detalle por comprobación |
+| `exercise_attempts` | Cada validación: código, resultado, pistas y detalle |
 | `code_drafts` | Autoguardado del editor |
-| `challenge_progress` | Estado de los dos Desafíos y componentes superados |
+| `challenge_progress` | Estado de los Desafíos y componentes superados |
+| `study_days` | Días de la racha |
 
-### Provisionar Neon desde el Vercel Marketplace
+### Ponerlo en marcha
 
-1. En Vercel, abre tu proyecto → pestaña **Storage** → **Create Database** →
-   **Neon** (Marketplace). Elige el plan gratuito y la región más cercana.
-2. Vercel crea la base y **añade `DATABASE_URL` a las variables de entorno del
-   proyecto** automáticamente (también `DATABASE_URL_UNPOOLED` y similares; este
-   proyecto solo usa `DATABASE_URL`).
-3. Para aplicar el esquema, copia el valor de `DATABASE_URL` a tu `.env.local` y
-   ejecuta:
+1. En Vercel: **Storage** → **Create Database** → **Neon**. Añade `DATABASE_URL` al proyecto.
+2. En Neon: página **Better Auth** → **Enable Auth**. En **Settings** → **Better Auth**,
+   añade la dirección de la web a los dominios de confianza.
+3. En Neon: **SQL Editor** → pega `db/neon/001_academy.sql` y ejecútalo.
+4. Copia `DATABASE_URL` a tu `.env.local` para trabajar en local, y vuelve a desplegar.
 
-   ```bash
-   npm run db:migrate
-   ```
-
-4. Vuelve a desplegar para que la app en Vercel empiece a usar Postgres.
-
-Sin `DATABASE_URL` la app sigue funcionando: guarda el progreso en fichero local
-y en el navegador.
+Sin `DATABASE_URL` el curso funciona, pero el progreso queda solo en el navegador.
 
 ---
 
@@ -229,7 +226,7 @@ git push -u origin main
 ```
 
 `.gitignore` ya excluye `node_modules/`, `.next/`, `.data/` y los ficheros
-`.env*.local`, así que la contraseña no se sube.
+`.env*.local`, así que las claves no se suben.
 
 ---
 
@@ -238,16 +235,8 @@ git push -u origin main
 1. <https://vercel.com/new> → **Import Git Repository** → elige `apex-academy`.
 2. Framework: **Next.js** (se detecta solo). No hace falta tocar los comandos de
    build.
-3. Antes de desplegar, en **Environment Variables** añade:
-   - `SITE_PASSWORD` → la contraseña con la que entrarás al curso.
-   - `AUTH_SECRET` → una cadena larga y aleatoria (opcional pero recomendada).
-4. **Deploy**. Con el plan Hobby es suficiente.
-5. Añade Neon como en la sección anterior y vuelve a desplegar.
-
-Para cambiar la contraseña más adelante: Vercel → proyecto → **Settings** →
-**Environment Variables** → edita `SITE_PASSWORD` → **Redeploy**. Si definiste
-`AUTH_SECRET`, las sesiones abiertas siguen siendo válidas; si no, cambiar la
-contraseña cierra las sesiones.
+3. **Deploy**. Con el plan Hobby es suficiente.
+4. Añade Neon como en la sección anterior y vuelve a desplegar.
 
 ---
 
@@ -255,9 +244,9 @@ contraseña cierra las sesiones.
 
 | Variable | Obligatoria | Para qué |
 | --- | --- | --- |
-| `SITE_PASSWORD` | Sí | Contraseña de acceso al curso |
-| `AUTH_SECRET` | No | Firma de la cookie de sesión; si falta, se usa `SITE_PASSWORD` |
-| `DATABASE_URL` | No | Postgres de Neon; sin ella, progreso en fichero local |
+| `DATABASE_URL` | Para las cuentas | Postgres de Neon |
+| `NEON_AUTH_BASE_URL` | No | Servicio de cuentas; si falta, se deduce de `DATABASE_URL` |
+| `ADMIN_EMAILS` | No | Correos con modo administrador, separados por comas |
 
 ---
 
