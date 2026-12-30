@@ -55,67 +55,199 @@ export const l05SObjects: Lesson = {
       voice: "otter",
     },
     {
-      type: "diagram",
-      id: "m01-sobject",
-      caption: {
-        es: "Mismo molde a ambos lados. La diferencia está en si la fila ya se guardó o todavía solo existe en memoria.",
-        en: "The same mould on both sides. The difference is whether the row has been saved or still only lives in memory.",
-      },
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `Account acc = new Account();
+acc.Name = 'Northwind';
+acc.Industry = 'Technology';
+acc.NumberOfEmployees = 340;
+
+Opportunity opp = new Opportunity(
+    Name = 'Renovación',
+    Amount = 24500
+);
+
+String industry = acc.Industry;
+System.debug(opp.Id);`,
+            en: `Account acc = new Account();
+acc.Name = 'Northwind';
+acc.Industry = 'Technology';
+acc.NumberOfEmployees = 340;
+
+Opportunity opp = new Opportunity(
+    Name = 'Renewal',
+    Amount = 24500
+);
+
+String industry = acc.Industry;
+System.debug(opp.Id);`,
+          },
+        },
+      ],
+      empty: { es: "Todavía no hay ningún registro", en: "No records yet" },
+      steps: [
+        {
+          title: { es: "new fabrica una fila vacía", en: "new makes an empty row" },
+          text: {
+            es: "Account es la definición que ves en Object Manager. new Account() crea una fila con ese molde, y todos sus campos empiezan en [[null]].",
+            en: "Account is the definition you see in Object Manager. new Account() makes a row from that mould, and all its fields start as [[null]].",
+          },
+          at: [0, 1, 1],
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Name", value: { es: "null", en: "null" }, fresh: true },
+                { name: "Industry", value: { es: "null", en: "null" }, fresh: true },
+                { name: "NumberOfEmployees", value: { es: "null", en: "null" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "El punto significa «el campo de»", en: "The dot means “the field of”" },
+          text: {
+            es: "Rellenas la fila campo a campo, siempre con el nombre de API.",
+            en: "You fill the row in field by field, always with the API name.",
+          },
+          at: [0, 2, 4],
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Name", value: { es: "'Northwind'", en: "'Northwind'" }, fresh: true },
+                { name: "Industry", value: { es: "'Technology'", en: "'Technology'" }, fresh: true },
+                { name: "NumberOfEmployees", value: { es: "340", en: "340" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "La forma corta", en: "The short way" },
+          text: {
+            es: "Los campos van dentro de los paréntesis, cada uno con su nombre y un solo igual. Hace lo mismo, y es lo que verás en casi cualquier org.",
+            en: "The fields go inside the parentheses, each with its name and a single equals sign. It does the same, and it is what you will see in almost any org.",
+          },
+          at: [0, 6, 9],
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Name", value: { es: "'Northwind'", en: "'Northwind'" } },
+                { name: "Industry", value: { es: "'Technology'", en: "'Technology'" } },
+                { name: "NumberOfEmployees", value: { es: "340", en: "340" } },
+              ],
+            },
+            {
+              name: "Opportunity",
+              refs: ["opp"],
+              fields: [
+                { name: "Name", value: { es: "'Renovación'", en: "'Renewal'" }, fresh: true },
+                { name: "Amount", value: { es: "24500", en: "24500" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "En memoria, todavía sin guardar", en: "In memory, not saved yet" },
+          text: {
+            es: "Es como pulsar «Nuevo» y rellenar el formulario sin guardar: no tiene Id, nadie más lo ve y desaparece al terminar. Guardarlo es otra operación ([[dml]]), en el Módulo 4.",
+            en: "It is like clicking “New” and filling in the form without saving: it has no Id, nobody else sees it and it is gone at the end. Saving it is another operation ([[dml]]), in Module 4.",
+          },
+          at: [0, 6, 9],
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Name", value: { es: "'Northwind'", en: "'Northwind'" } },
+                { name: "Industry", value: { es: "'Technology'", en: "'Technology'" } },
+                { name: "NumberOfEmployees", value: { es: "340", en: "340" } },
+              ],
+            },
+            {
+              name: "Opportunity",
+              refs: ["opp"],
+              fields: [
+                { name: "Id", value: { es: "null", en: "null" }, fresh: true },
+                { name: "Name", value: { es: "'Renovación'", en: "'Renewal'" } },
+                { name: "Amount", value: { es: "24500", en: "24500" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Leer un campo", en: "Reading a field" },
+          text: {
+            es: "El mismo punto, a la derecha del igual. El valor sale con el tipo del campo: un texto da un String, una moneda un Decimal y una casilla un Boolean.",
+            en: "The same dot, to the right of the equals sign. The value comes out with the field's type: text gives a String, currency a Decimal and a checkbox a Boolean.",
+          },
+          at: [0, 11, 11],
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Name", value: { es: "'Northwind'", en: "'Northwind'" } },
+                { name: "Industry", value: { es: "'Technology'", en: "'Technology'" } },
+                { name: "NumberOfEmployees", value: { es: "340", en: "340" } },
+              ],
+            },
+            {
+              name: "industry",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Technology'", en: "'Technology'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿qué imprime?", en: "Your turn: what does it print?" },
+          text: {
+            es: "La oportunidad tiene nombre e importe. ¿Y su Id?",
+            en: "The opportunity has a name and an amount. What about its Id?",
+          },
+          at: [0, 12, 12],
+          guess: {
+            options: ["null", "0", "''"],
+            answer: 0,
+            right: { es: "Eso es: el Id lo pone la base de datos al guardar, y este registro solo existe en memoria.", en: "That is it: the database sets the Id when saving, and this record only exists in memory." },
+            wrong: { es: "Imprime null: el Id lo pone la base de datos al guardar, y este registro solo existe en memoria.", en: "It prints null: the database sets the Id when saving, and this record only exists in memory." },
+          },
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Name", value: { es: "'Northwind'", en: "'Northwind'" } },
+                { name: "Industry", value: { es: "'Technology'", en: "'Technology'" } },
+                { name: "NumberOfEmployees", value: { es: "340", en: "340" } },
+              ],
+            },
+            {
+              name: "Opportunity",
+              refs: ["opp"],
+              fields: [
+                { name: "Id", value: { es: "null", en: "null" }, secret: true },
+                { name: "Name", value: { es: "'Renovación'", en: "'Renewal'" } },
+                { name: "Amount", value: { es: "24500", en: "24500" } },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "scene3d",
       id: "m01-3d-sobject",
       caption: { es: "Crea registros a partir de la definición y rellena un campo.", en: "Create records from the definition and fill in a field." },
-    },
-    {
-      type: "h",
-      text: { es: "Crear un registro", en: "Creating a record" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "La palabra new fabrica un registro vacío del objeto que le digas. A partir de ahí, cada campo se rellena con un punto: el punto significa «el campo de».",
-        en: "The keyword new produces an empty record of whatever object you name. From there, each field is filled in with a dot: the dot means “the field of”.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Account newAccount = new Account();
-newAccount.Name = 'Northwind Trading';
-newAccount.Industry = 'Technology';
-newAccount.NumberOfEmployees = 340;`,
-        en: `Account newAccount = new Account();
-newAccount.Name = 'Northwind Trading';
-newAccount.Industry = 'Technology';
-newAccount.NumberOfEmployees = 340;`,
-      },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Hay una forma más corta que hace lo mismo en una sola sentencia: pasar los campos dentro de los paréntesis, cada uno con su nombre. Es la que verás en el código de cualquier org.",
-        en: "There is a shorter form that does the same in one statement: pass the fields inside the brackets, each by name. It is the one you will see in any org's code.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Account newAccount = new Account(
-    Name = 'Northwind Trading',
-    Industry = 'Technology',
-    NumberOfEmployees = 340
-);`,
-        en: `Account newAccount = new Account(
-    Name = 'Northwind Trading',
-    Industry = 'Technology',
-    NumberOfEmployees = 340
-);`,
-      },
-      caption: {
-        es: "Dentro de los paréntesis se usa un solo igual, aunque estés «configurando» y no comparando.",
-        en: "Inside the brackets you use a single equals, even though you are configuring rather than comparing.",
-      },
     },
     {
       type: "h",
@@ -159,41 +291,6 @@ newAccount.NumberOfEmployees = 340;`,
       ],
     },
     {
-      type: "h",
-      text: { es: "En memoria no es lo mismo que guardado", en: "In memory is not the same as saved" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Crear un sObject con new es como pulsar «Nuevo» en la interfaz y empezar a rellenar el formulario: el registro existe delante de ti, pero todavía no está en la base de datos. Su campo Id está vacío, nadie más lo ve y, si la [[transaccion]] termina, desaparece. Guardarlo es otra operación ([[dml]]) y tiene su propio módulo.",
-        en: "Creating an sObject with new is like hitting “New” in the UI and starting to fill in the form: the record is there in front of you, but it is not in the database yet. Its Id field is empty, nobody else can see it, and if the [[transaccion|transaction]] ends it vanishes. Saving it is a separate operation — [[dml]] — and it has its own module.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Opportunity opp = new Opportunity(Name = 'Renovación Northwind');
-
-System.debug(opp.Id);      // null: todavía no existe en la base de datos
-System.debug(opp.Name);    // 'Renovación Northwind'`,
-        en: `Opportunity opp = new Opportunity(Name = 'Northwind renewal');
-
-System.debug(opp.Id);      // null: it does not exist in the database yet
-System.debug(opp.Name);    // 'Northwind renewal'`,
-      },
-    },
-    {
-      type: "h",
-      text: { es: "Leer campos de un registro", en: "Reading fields from a record" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Leer se hace con el mismo punto, y el valor que sale tiene el tipo del campo: un campo de texto devuelve un String, uno de moneda devuelve un Decimal, una casilla devuelve un Boolean. Por eso todo lo de las sub-lecciones anteriores sigue aplicando aquí.",
-        en: "Reading uses the same dot, and the value that comes out has the field's type: a text field gives a String, a currency field gives a Decimal, a checkbox gives a Boolean. Which is why everything from the earlier sub-lessons still applies here.",
-      },
-    },
-    {
       type: "callout",
       variant: "admin",
       title: { es: "En account.Name.trim() el punto hace dos trabajos", en: "In account.Name.trim() the dot does two jobs" },
@@ -217,14 +314,6 @@ System.debug(opp.Name);    // 'Northwind renewal'`,
     {
       type: "h",
       text: { es: "Cuatro cosas que no son lo mismo", en: "Four things that are not the same" },
-    },
-    {
-      type: "diagram",
-      id: "m01-null",
-      caption: {
-        es: "null no es un valor pequeño: es la ausencia de valor. Por eso no se le puede pedir nada.",
-        en: "null is not a small value: it is the absence of one. Which is why you cannot ask it for anything.",
-      },
     },
     {
       type: "table",
@@ -261,28 +350,195 @@ System.debug(opp.Name);    // 'Northwind renewal'`,
       text: { es: "Todo empieza en null", en: "Everything starts as null" },
     },
     {
-      type: "p",
-      text: {
-        es: "Una variable declarada y no asignada vale null, sea del tipo que sea. Un campo vacío leído de la base de datos también llega como null. Y un Boolean sin asignar no es false: es null, que es un tercer estado.",
-        en: "A declared-but-unassigned variable is null, whatever its type. An empty field read from the database also arrives as null. And an unassigned Boolean is not false: it is null, a third state.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Integer contactCount;      // null, no 0
-String region;             // null, no ''
-Boolean isActive;          // null, no false
-
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `String region;
+Integer contactCount;
 Lead webLead = new Lead(LastName = 'Ruiz');
-System.debug(webLead.Company);   // null: nunca se asignó`,
-        en: `Integer contactCount;      // null, not 0
-String region;             // null, not ''
-Boolean isActive;          // null, not false
 
+Boolean exists = region != null;
+Boolean missing = String.isBlank(webLead.Company);
+
+String safe = region?.toUpperCase();
+String loud = region.toUpperCase();`,
+            en: `String region;
+Integer contactCount;
 Lead webLead = new Lead(LastName = 'Ruiz');
-System.debug(webLead.Company);   // null: never assigned`,
-      },
+
+Boolean exists = region != null;
+Boolean missing = String.isBlank(webLead.Company);
+
+String safe = region?.toUpperCase();
+String loud = region.toUpperCase();`,
+          },
+        },
+      ],
+      empty: { es: "Todavía no hay ninguna variable", en: "No variables yet" },
+      steps: [
+        {
+          title: { es: "Declaradas y sin valor", en: "Declared, with no value" },
+          text: {
+            es: "Valen null, sea del tipo que sea: contactCount no es 0 y region no es un texto vacío.",
+            en: "They are null, whatever their type: contactCount is not 0 and region is not an empty text.",
+          },
+          at: [0, 1, 2],
+          objects: [
+            {
+              name: "region",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+            {
+              name: "contactCount",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+          ],
+        },
+        {
+          title: { es: "Los campos sin rellenar, igual", en: "Unfilled fields, the same" },
+          text: {
+            es: "Nadie dijo la empresa, así que Company es null. Lo mismo pasa con un campo vacío leído de la base de datos.",
+            en: "Nobody gave the company, so Company is null. The same goes for an empty field read from the database.",
+          },
+          at: [0, 3, 3],
+          objects: [
+            {
+              name: "region",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+            {
+              name: "contactCount",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+            {
+              name: "Lead",
+              refs: ["webLead"],
+              fields: [
+                { name: "LastName", value: { es: "'Ruiz'", en: "'Ruiz'" }, fresh: true },
+                { name: "Company", value: { es: "null", en: "null" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Preguntar antes de usar", en: "Asking before using" },
+          text: {
+            es: "Comparar con null, usando == o !=, vale para cualquier tipo. Aquí responde false: no hay nada.",
+            en: "Comparing with null, using == or !=, works for any type. Here the answer is false: there is nothing.",
+          },
+          at: [0, 5, 5],
+          objects: [
+            {
+              name: "region",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+            {
+              name: "exists",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "false", en: "false" },
+            },
+          ],
+        },
+        {
+          title: { es: "Para textos, algo mejor", en: "For text, something better" },
+          text: {
+            es: "String.isBlank() detecta de una vez el null, el texto vacío y el que solo tiene espacios. Su contrario es String.isNotBlank().",
+            en: "String.isBlank() catches null, empty text and text with only spaces in one go. Its opposite is String.isNotBlank().",
+          },
+          at: [0, 6, 6],
+          objects: [
+            {
+              name: "Lead",
+              refs: ["webLead"],
+              fields: [
+                { name: "LastName", value: { es: "'Ruiz'", en: "'Ruiz'" } },
+                { name: "Company", value: { es: "null", en: "null" } },
+              ],
+            },
+            {
+              name: "missing",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "true", en: "true" },
+            },
+          ],
+        },
+        {
+          title: { es: "?. lee sin explotar", en: "?. reads without blowing up" },
+          text: {
+            es: "Si lo de la izquierda es null, la expresión entera vale null y no salta ningún error. Úsalo cuando te dé igual que el dato no exista.",
+            en: "If what is on the left is null, the whole expression is null and no error is thrown. Use it when you do not mind the data being missing.",
+          },
+          at: [0, 8, 8],
+          objects: [
+            {
+              name: "region",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+            {
+              name: "safe",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿y con el punto normal?", en: "Your turn: and with the plain dot?" },
+          text: {
+            es: "La misma línea, sin el signo de interrogación. ¿Qué pasa al ejecutarla?",
+            en: "The same line, without the question mark. What happens when it runs?",
+          },
+          at: [0, 9, 9],
+          guess: {
+            options: ["null", "''", "NullPointerException"],
+            answer: 2,
+            right: { es: "Eso es: le has pedido un método a algo que no existe, y la transacción entera se detiene.", en: "That is it: you asked something that does not exist for a method, and the whole transaction stops." },
+            wrong: { es: "Salta un NullPointerException: le has pedido un método a algo que no existe.", en: "It throws a NullPointerException: you asked something that does not exist for a method." },
+          },
+          objects: [
+            {
+              name: "region",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+            {
+              name: "loud",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "no llega a existir", en: "never gets created" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "h",
@@ -328,36 +584,6 @@ String name = account.Name;// 3. reading a field off a null record`,
       },
     },
     {
-      type: "h",
-      text: { es: "Comprobar antes de usar", en: "Check before you use" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "La comprobación básica sirve para cualquier tipo: comparar con null usando == o !=. Para texto hay algo mejor, porque el problema real casi nunca es solo null: también son un problema la cadena vacía y la cadena de espacios.",
-        en: "The basic check works for any type: compare against null with == or !=. For text there is something better, because the real problem is almost never just null: an empty string and a string of spaces are problems too.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `String region = webLead.Region__c;
-
-Boolean exists = region != null;          // vale para cualquier tipo
-Boolean usable = String.isNotBlank(region); // null, '' y '   ' de una vez
-Boolean missing = String.isBlank(region);   // lo contrario`,
-        en: `String region = webLead.Region__c;
-
-Boolean exists = region != null;            // works for any type
-Boolean usable = String.isNotBlank(region); // null, '' and '   ' in one go
-Boolean missing = String.isBlank(region);   // the opposite`,
-      },
-      caption: {
-        es: "String.isBlank() es la comprobación que resuelve la mayoría de los casos con datos de formularios.",
-        en: "String.isBlank() is the check that solves most cases with form data.",
-      },
-    },
-    {
       type: "callout",
       variant: "admin",
       title: { es: "Ya escribiste esto en una fórmula", en: "You already wrote this in a formula" },
@@ -366,36 +592,6 @@ Boolean missing = String.isBlank(region);   // the opposite`,
         en: "I was already writing this in formulas: ISBLANK(Region__c) and BLANKVALUE(Region__c, 'No region') are exactly the same idea: check the gap before using it and decide what to show if it is empty. Apex makes you spell it out, but the logic is the one you already applied.",
       },
       voice: "otter",
-    },
-    {
-      type: "h",
-      text: { es: "El operador de navegación segura", en: "The safe navigation operator" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Cuando solo quieres leer algo y te da igual que no exista, existe una forma corta: escribir ?. en lugar del punto. Si lo de la izquierda es null, la expresión entera vale null y no se lanza ninguna [[excepcion]].",
-        en: "When you only want to read something and you do not mind if it is missing, there is a short form: write ?. instead of the dot. If the left-hand side is null, the whole expression is null and no [[excepcion|exception]] is thrown.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `String region = null;
-
-String loud = region.toUpperCase();    // 💥 NullPointerException
-String safe = region?.toUpperCase();   // null, sin explotar
-
-Account account = null;
-String name = account?.Name;           // null, sin explotar`,
-        en: `String region = null;
-
-String loud = region.toUpperCase();    // 💥 NullPointerException
-String safe = region?.toUpperCase();   // null, no explosion
-
-Account account = null;
-String name = account?.Name;           // null, no explosion`,
-      },
     },
     {
       type: "callout",

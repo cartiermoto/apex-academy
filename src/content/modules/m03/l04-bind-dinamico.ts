@@ -55,39 +55,213 @@ export const l04BindDinamico: Lesson = {
       voice: "otter",
     },
     {
-      type: "h",
-      text: { es: "Los dos puntos", en: "The colon" },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Id accId = '0015g00000Xyz12AAB';
-String stage = 'Prospecting';
-Date since = Date.today().addDays(-30);
+      type: "livecode",
+      parts: [
+        {
+          file: { es: "Un valor", en: "One value" },
+          code: {
+            es: `String stage = 'Prospecting';
+Decimal minimum = 10000;
 
 List<Opportunity> opps = [
-    SELECT Id, Name
+    SELECT Name, AccountId
     FROM Opportunity
-    WHERE AccountId = :accId
-      AND StageName = :stage
-      AND CreatedDate >= :since
+    WHERE StageName = :stage
+      AND Amount >= :minimum
 ];`,
-        en: `Id accId = '0015g00000Xyz12AAB';
-String stage = 'Prospecting';
-Date since = Date.today().addDays(-30);
+            en: `String stage = 'Prospecting';
+Decimal minimum = 10000;
 
 List<Opportunity> opps = [
-    SELECT Id, Name
+    SELECT Name, AccountId
     FROM Opportunity
-    WHERE AccountId = :accId
-      AND StageName = :stage
-      AND CreatedDate >= :since
+    WHERE StageName = :stage
+      AND Amount >= :minimum
 ];`,
-      },
-      caption: {
-        es: ":stage no lleva comillas aunque sea un texto: Apex sabe que es un String y lo pasa como valor. Nunca como trozo de código.",
-        en: ":stage has no quotes even though it is text: Apex knows it is a String and passes it as a value. Never as a piece of code.",
-      },
+          },
+        },
+        {
+          file: { es: "Muchos valores", en: "Many values" },
+          code: {
+            es: `Set<Id> accountIds = new Set<Id>();
+for (Opportunity o : opps) {
+    accountIds.add(o.AccountId);
+}
+
+Map<Id, Account> accountsById = new Map<Id, Account>([
+    SELECT Id, Name FROM Account WHERE Id IN :accountIds
+]);
+
+Account parent = accountsById.get(opps[0].AccountId);`,
+            en: `Set<Id> accountIds = new Set<Id>();
+for (Opportunity o : opps) {
+    accountIds.add(o.AccountId);
+}
+
+Map<Id, Account> accountsById = new Map<Id, Account>([
+    SELECT Id, Name FROM Account WHERE Id IN :accountIds
+]);
+
+Account parent = accountsById.get(opps[0].AccountId);`,
+          },
+        },
+      ],
+      panel: { es: "En la base de datos y en memoria", en: "In the database and in memory" },
+      steps: [
+        {
+          title: { es: "Dos variables de Apex", en: "Two Apex variables" },
+          text: {
+            es: "Podrían venir de un registro recién guardado o de lo que escribió alguien en un buscador.",
+            en: "They could come from a record just saved or from what someone typed in a search box.",
+          },
+          at: [0, 1, 2],
+          objects: [
+            {
+              name: "stage",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Prospecting'", en: "'Prospecting'" },
+            },
+            {
+              name: "minimum",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "10000", en: "10000" },
+            },
+          ],
+        },
+        {
+          title: { es: "Los dos puntos: «pon aquí el valor»", en: "The colon: “put the value here”" },
+          text: {
+            es: "Es el {!variable} de tus Flows. :stage va sin comillas aunque sea un texto: viaja como valor, nunca como un trozo de la consulta.",
+            en: "It is the {!variable} from your Flows. :stage takes no quotes even though it is text: it travels as a value, never as a piece of the query.",
+          },
+          at: [0, 7, 8],
+          objects: [
+            {
+              name: "stage",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Prospecting'", en: "'Prospecting'" },
+            },
+            {
+              name: "List<Opportunity>",
+              refs: ["opps"],
+              fields: [
+                { name: "[0]", value: { es: "Ampliación · 001A", en: "Expansion · 001A" } },
+                { name: "[1]", value: { es: "Renovación · 001A", en: "Renewal · 001A" } },
+                { name: "[2]", value: { es: "Soporte · 001B", en: "Support · 001B" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Juntar los Ids", en: "Gather the Ids" },
+          text: {
+            es: "Tres oportunidades, pero solo dos cuentas distintas: el Set descarta la repetida.",
+            en: "Three opportunities, but only two different accounts: the Set drops the repeat.",
+          },
+          at: [1, 1, 4],
+          objects: [
+            {
+              name: "List<Opportunity>",
+              refs: ["opps"],
+              fields: [
+                { name: "[0]", value: { es: "Ampliación · 001A", en: "Expansion · 001A" } },
+                { name: "[1]", value: { es: "Renovación · 001A", en: "Renewal · 001A" } },
+                { name: "[2]", value: { es: "Soporte · 001B", en: "Support · 001B" } },
+              ],
+            },
+            {
+              name: "Set<Id>",
+              refs: ["accountIds"],
+              fields: [
+                { name: "001A", value: { es: "", en: "" } },
+                { name: "001B", value: { es: "", en: "" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Una consulta para todas", en: "One query for all of them" },
+          text: {
+            es: "IN :accountIds es el operador «In» de Get Records. Y new Map<Id, Account>([...]) monta las parejas Id y registro él solo.",
+            en: "IN :accountIds is the “In” operator from Get Records. And new Map<Id, Account>([...]) builds the Id and record pairs by itself.",
+          },
+          at: [1, 6, 8],
+          objects: [
+            {
+              name: "Set<Id>",
+              refs: ["accountIds"],
+              fields: [
+                { name: "001A", value: { es: "", en: "" } },
+                { name: "001B", value: { es: "", en: "" } },
+              ],
+            },
+            {
+              name: "Map<Id, Account>",
+              refs: ["accountsById"],
+              fields: [
+                { name: "001A", value: { es: "Acme", en: "Acme" } },
+                { name: "001B", value: { es: "Globex", en: "Globex" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Buscar sin recorrer", en: "Looking up without looping" },
+          text: {
+            es: "La oportunidad te da la clave y el Map te da la cuenta.",
+            en: "The opportunity gives you the key and the Map gives you the account.",
+          },
+          at: [1, 10, 10],
+          objects: [
+            {
+              name: "Map<Id, Account>",
+              refs: ["accountsById"],
+              fields: [
+                { name: "001A", value: { es: "Acme", en: "Acme" } },
+                { name: "001B", value: { es: "Globex", en: "Globex" } },
+              ],
+            },
+            {
+              name: "Account",
+              refs: ["parent"],
+              fields: [
+                { name: "Id", value: { es: "001A", en: "001A" } },
+                { name: "Name", value: { es: "'Acme'", en: "'Acme'" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿y con 200?", en: "Your turn: and with 200?" },
+          text: {
+            es: "Si opps trajera 200 oportunidades, ¿cuántas consultas a Account harías?",
+            en: "If opps brought 200 opportunities, how many queries on Account would you run?",
+          },
+          at: [1, 6, 8],
+          guess: {
+            options: ["1", "2", "200"],
+            answer: 0,
+            right: { es: "Eso es: la consulta está fuera del bucle, así que da igual cuántas haya. Es el patrón que verás en casi todos los triggers.", en: "That is it: the query is outside the loop, so it does not matter how many there are. It is the pattern you will see in almost every trigger." },
+            wrong: { es: "Solo 1: la consulta está fuera del bucle, así que da igual cuántas haya.", en: "Just 1: the query is outside the loop, so it does not matter how many there are." },
+          },
+          objects: [
+            {
+              name: { es: "Consultas", en: "Queries" },
+              fields: [
+                { name: { es: "a Account", en: "on Account" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "1", en: "1" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "list",
@@ -111,45 +285,6 @@ List<Opportunity> opps = [
       text: {
         es: "Aquí está la pieza que más usarás a partir del Módulo 6. Si tienes 200 oportunidades y quieres las cuentas de todas, no haces 200 consultas: juntas los AccountId en un Set<Id> y haces una sola consulta con IN :accountIds. Es el operador «In» del Get Records de Flow, apuntando a una variable de colección.",
         en: "Here is the piece you will use most from Module 6 onwards. If you have 200 opportunities and want all their accounts, you do not run 200 queries: you gather the AccountIds into a Set<Id> and run a single query with IN :accountIds. It is Flow's Get Records “In” operator, pointing at a collection variable.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `// 1. Juntar los Ids (el Set descarta repetidos)
-Set<Id> accountIds = new Set<Id>();
-for (Opportunity o : opps) {
-    accountIds.add(o.AccountId);
-}
-
-// 2. Una sola consulta para todas
-Map<Id, Account> accountsById = new Map<Id, Account>(
-    [SELECT Id, Name, Industry FROM Account WHERE Id IN :accountIds]
-);
-
-// 3. Buscar sin recorrer
-for (Opportunity o : opps) {
-    Account parent = accountsById.get(o.AccountId);
-}`,
-        en: `// 1. Gather the Ids (the Set drops duplicates)
-Set<Id> accountIds = new Set<Id>();
-for (Opportunity o : opps) {
-    accountIds.add(o.AccountId);
-}
-
-// 2. One single query for all of them
-Map<Id, Account> accountsById = new Map<Id, Account>(
-    [SELECT Id, Name, Industry FROM Account WHERE Id IN :accountIds]
-);
-
-// 3. Look up without looping
-for (Opportunity o : opps) {
-    Account parent = accountsById.get(o.AccountId);
-}`,
-      },
-      caption: {
-        es: "new Map<Id, Account>(consulta) construye el mapa Id → registro directamente: es el VLOOKUP del Módulo 2, montado en una línea.",
-        en: "new Map<Id, Account>(query) builds the Id → record map directly: it is Module 2's VLOOKUP, set up in one line.",
       },
     },
     {
@@ -233,6 +368,7 @@ List<Account> accs = Database.query(soql);`,
     {
       type: "callout",
       variant: "tip",
+      fold: true,
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
         es: "Todas las consultas de la capa de datos del libro se construyen pegando textos: \"UPDATE Clientes set nomcli = '\" + wnom1 + \"' ... where codcli = '\" + cod + \"'\". Es exactamente el patrón vulnerable de esta lección: cualquier comilla en un nombre de cliente (O'Brien) rompe la sentencia, y un usuario malintencionado puede reescribirla. En Java la solución es PreparedStatement con ?; en Apex, la :variable. Es la misma idea: el valor va por un canal separado del código.",
@@ -282,43 +418,205 @@ System.debug('Open cases: ' + openCases);`,
       text: { es: "Agrupar: GROUP BY y AggregateResult", en: "Grouping: GROUP BY and AggregateResult" },
     },
     {
-      type: "code",
-      code: {
-        es: `List<AggregateResult> byStage = [
-    SELECT StageName, COUNT(Id) deals, SUM(Amount) total, AVG(Amount) average
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `List<AggregateResult> byStage = [
+    SELECT StageName, COUNT(Id) deals, SUM(Amount) total
     FROM Opportunity
     WHERE IsClosed = false
     GROUP BY StageName
+    HAVING COUNT(Id) > 1
 ];
 
-for (AggregateResult ar : byStage) {
-    String  stage = (String)  ar.get('StageName');
-    Integer deals = (Integer) ar.get('deals');
-    Decimal total = (Decimal) ar.get('total');
-    System.debug(stage + ': ' + deals + ' oportunidades, ' + total);
-}`,
-        en: `List<AggregateResult> byStage = [
-    SELECT StageName, COUNT(Id) deals, SUM(Amount) total, AVG(Amount) average
+AggregateResult row = byStage[0];
+Decimal total = (Decimal) row.get('total');`,
+            en: `List<AggregateResult> byStage = [
+    SELECT StageName, COUNT(Id) deals, SUM(Amount) total
     FROM Opportunity
     WHERE IsClosed = false
     GROUP BY StageName
+    HAVING COUNT(Id) > 1
 ];
 
-for (AggregateResult ar : byStage) {
-    String  stage = (String)  ar.get('StageName');
-    Integer deals = (Integer) ar.get('deals');
-    Decimal total = (Decimal) ar.get('total');
-    System.debug(stage + ': ' + deals + ' opportunities, ' + total);
-}`,
-      },
-    },
-    {
-      type: "diagram",
-      id: "m03-aggregate",
-      caption: {
-        es: "Las filas entran en la base de datos; a tu código solo sale una fila por grupo.",
-        en: "Rows go into the database; only one row per group comes out to your code.",
-      },
+AggregateResult row = byStage[0];
+Decimal total = (Decimal) row.get('total');`,
+          },
+        },
+      ],
+      panel: { es: "En la base de datos y en memoria", en: "In the database and in memory" },
+      steps: [
+        {
+          title: { es: "WHERE: qué filas entran", en: "WHERE: which rows get in" },
+          text: {
+            es: "Primero se descartan las cerradas. Quedan tres oportunidades.",
+            en: "First the closed ones are dropped. Three opportunities remain.",
+          },
+          at: [0, 3, 4],
+          objects: [
+            {
+              name: "Opportunity",
+              db: true,
+              fields: [
+                { name: "Prospecting", value: { es: "10000", en: "10000" } },
+                { name: "Prospecting", value: { es: "20000", en: "20000" } },
+                { name: "Negotiation", value: { es: "50000", en: "50000" } },
+                { name: "Closed Won", value: { es: "90000", en: "90000" } },
+              ],
+            },
+            {
+              name: { es: "Entran", en: "They get in" },
+              fields: [
+                { name: "Prospecting", value: { es: "10000", en: "10000" }, fresh: true },
+                { name: "Prospecting", value: { es: "20000", en: "20000" }, fresh: true },
+                { name: "Negotiation", value: { es: "50000", en: "50000" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "GROUP BY: un montón por etapa", en: "GROUP BY: one pile per stage" },
+          text: {
+            es: "Es el «Agrupar filas por» de tu informe. Ya no hay oportunidades sueltas, hay grupos.",
+            en: "It is “Group rows by” in your report. There are no loose opportunities any more, there are groups.",
+          },
+          at: [0, 5, 5],
+          objects: [
+            {
+              name: "Opportunity",
+              db: true,
+              fields: [
+                { name: "Prospecting", value: { es: "10000", en: "10000" } },
+                { name: "Prospecting", value: { es: "20000", en: "20000" } },
+                { name: "Negotiation", value: { es: "50000", en: "50000" } },
+                { name: "Closed Won", value: { es: "90000", en: "90000" } },
+              ],
+            },
+            {
+              name: { es: "Grupos", en: "Groups" },
+              fields: [
+                { name: "Prospecting", value: { es: "2 filas", en: "2 rows" }, fresh: true },
+                { name: "Negotiation", value: { es: "1 fila", en: "1 row" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Un número por grupo", en: "One number per group" },
+          text: {
+            es: "COUNT cuenta y SUM suma. deals y total son los alias: el nombre con el que leerás cada número. Todo campo suelto del SELECT tiene que estar en el GROUP BY.",
+            en: "COUNT counts and SUM adds up. deals and total are the aliases: the name you will read each number by. Any plain field in the SELECT has to be in the GROUP BY.",
+          },
+          at: [0, 2, 2],
+          objects: [
+            {
+              name: "Opportunity",
+              db: true,
+              fields: [
+                { name: "Prospecting", value: { es: "10000", en: "10000" } },
+                { name: "Prospecting", value: { es: "20000", en: "20000" } },
+                { name: "Negotiation", value: { es: "50000", en: "50000" } },
+                { name: "Closed Won", value: { es: "90000", en: "90000" } },
+              ],
+            },
+            {
+              name: { es: "Grupos", en: "Groups" },
+              fields: [
+                { name: "Prospecting", value: { es: "2 · 30000", en: "2 · 30000" }, fresh: true },
+                { name: "Negotiation", value: { es: "1 · 50000", en: "1 · 50000" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "HAVING: qué grupos salen", en: "HAVING: which groups come out" },
+          text: {
+            es: "WHERE miraba filas; HAVING mira el total del grupo. Solo pasan las etapas con más de una oportunidad.",
+            en: "WHERE looked at rows; HAVING looks at the group's total. Only stages with more than one opportunity get through.",
+          },
+          at: [0, 6, 6],
+          objects: [
+            {
+              name: "Opportunity",
+              db: true,
+              fields: [
+                { name: "Prospecting", value: { es: "10000", en: "10000" } },
+                { name: "Prospecting", value: { es: "20000", en: "20000" } },
+                { name: "Negotiation", value: { es: "50000", en: "50000" } },
+                { name: "Closed Won", value: { es: "90000", en: "90000" } },
+              ],
+            },
+            {
+              name: { es: "Grupos", en: "Groups" },
+              fields: [
+                { name: "Prospecting", value: { es: "2 · 30000", en: "2 · 30000" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Llega una fila por grupo", en: "One row per group arrives" },
+          text: {
+            es: "No son oportunidades: son AggregateResult. La base de datos ya hizo las cuentas y a tu código solo llega el resumen.",
+            en: "They are not opportunities: they are AggregateResult. The database has done the sums and only the summary reaches your code.",
+          },
+          at: [0, 1, 1],
+          objects: [
+            {
+              name: "Opportunity",
+              db: true,
+              fields: [
+                { name: "Prospecting", value: { es: "10000", en: "10000" } },
+                { name: "Prospecting", value: { es: "20000", en: "20000" } },
+                { name: "Negotiation", value: { es: "50000", en: "50000" } },
+                { name: "Closed Won", value: { es: "90000", en: "90000" } },
+              ],
+            },
+            {
+              name: "List<AggregateResult>",
+              refs: ["byStage"],
+              fields: [
+                { name: "[0]", value: { es: "Prospecting · 2 · 30000", en: "Prospecting · 2 · 30000" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿cuánto vale total?", en: "Your turn: what is total?" },
+          text: {
+            es: "get() devuelve el tipo comodín Object, por eso el casting del Módulo 1.",
+            en: "get() returns the wildcard type Object, hence the casting from Module 1.",
+          },
+          at: [0, 9, 10],
+          guess: {
+            options: ["30000", "80000", "170000"],
+            answer: 0,
+            right: { es: "Eso es: la suma es de su grupo, no de todas: 10000 más 20000.", en: "That is it: the sum is for its group, not for all of them: 10000 plus 20000." },
+            wrong: { es: "Vale 30000: la suma es de su grupo, no de todas las oportunidades.", en: "It is 30000: the sum is for its group, not for all the opportunities." },
+          },
+          objects: [
+            {
+              name: "AggregateResult",
+              refs: ["row"],
+              fields: [
+                { name: "StageName", value: { es: "Prospecting", en: "Prospecting" } },
+                { name: "deals", value: { es: "2", en: "2" } },
+                { name: "total", value: { es: "30000", en: "30000" }, secret: true },
+              ],
+            },
+            {
+              name: "total",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "30000", en: "30000" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "list",

@@ -59,12 +59,223 @@ export const l03String: Lesson = {
       },
     },
     {
-      type: "diagram",
-      id: "m01-method-anatomy",
-      caption: {
-        es: "El dato entra, el método actúa, y lo que sale es un valor nuevo. El original se queda como estaba.",
-        en: "The value goes in, the method acts, and what comes out is a new value. The original is untouched.",
-      },
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `String rawName = '  ana torres  ';
+
+rawName.trim();
+String cleanName = rawName.trim();
+
+Integer nameLength = cleanName.length();
+String code = cleanName.substring(0, 3).toUpperCase();
+
+String lengthText = String.valueOf(rawName.trim().length());
+
+cleanName.toUpperCase();
+System.debug(cleanName);`,
+            en: `String rawName = '  ana torres  ';
+
+rawName.trim();
+String cleanName = rawName.trim();
+
+Integer nameLength = cleanName.length();
+String code = cleanName.substring(0, 3).toUpperCase();
+
+String lengthText = String.valueOf(rawName.trim().length());
+
+cleanName.toUpperCase();
+System.debug(cleanName);`,
+          },
+        },
+      ],
+      empty: { es: "Todavía no hay ninguna variable", en: "No variables yet" },
+      steps: [
+        {
+          title: { es: "Un nombre tal como llega", en: "A name just as it arrives" },
+          text: {
+            es: "El texto va entre comillas simples. Este viene de un formulario, con dos espacios de más a cada lado.",
+            en: "Text goes in single quotes. This one comes from a form, with two extra spaces on each side.",
+          },
+          at: [0, 1, 1],
+          objects: [
+            {
+              name: "rawName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'  ana torres  '", en: "'  ana torres  '" },
+            },
+          ],
+        },
+        {
+          title: { es: "Se calcula… y se tira", en: "Worked out… and thrown away" },
+          text: {
+            es: "trim() devuelve un texto nuevo sin esos espacios, pero nadie lo guarda. rawName sigue igual: un String es [[inmutable]], ningún método lo cambia por dentro.",
+            en: "trim() returns a new text without those spaces, but nobody keeps it. rawName is unchanged: a String is [[inmutable|immutable]], no method changes it from inside.",
+          },
+          at: [0, 3, 3],
+          objects: [
+            {
+              name: "rawName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'  ana torres  '", en: "'  ana torres  '" },
+            },
+            {
+              name: "trim()",
+              fields: [
+                { name: { es: "se pierde", en: "lost" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "'ana torres'", en: "'ana torres'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Ahora sí: guardar el resultado", en: "Now it counts: keeping the result" },
+          text: {
+            es: "El original se queda como estaba y el texto limpio tiene su propia variable.",
+            en: "The original stays as it was and the clean text gets its own variable.",
+          },
+          at: [0, 4, 4],
+          objects: [
+            {
+              name: "rawName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'  ana torres  '", en: "'  ana torres  '" },
+            },
+            {
+              name: "cleanName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'ana torres'", en: "'ana torres'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Cada método devuelve su tipo", en: "Each method returns its own type" },
+          text: {
+            es: "trim() da un String, length() un Integer y contains() un Boolean. La variable que recibe tiene que ser de ese tipo.",
+            en: "trim() gives a String, length() an Integer and contains() a Boolean. The variable that receives it has to be of that type.",
+          },
+          at: [0, 6, 6],
+          objects: [
+            {
+              name: "cleanName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'ana torres'", en: "'ana torres'" },
+            },
+            {
+              name: "nameLength",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "10", en: "10" },
+            },
+          ],
+        },
+        {
+          title: { es: "Encadenar: un punto detrás de otro", en: "Chaining: one dot after another" },
+          text: {
+            es: "Se lee de izquierda a derecha: substring(0, 3) da 'ana', y a ese texto nuevo le pides toUpperCase().",
+            en: "Read it from left to right: substring(0, 3) gives 'ana', and you ask that new text for toUpperCase().",
+          },
+          at: [0, 7, 7],
+          objects: [
+            {
+              name: "cleanName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'ana torres'", en: "'ana torres'" },
+            },
+            {
+              name: "nameLength",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "10", en: "10" },
+            },
+            {
+              name: "code",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'ANA'", en: "'ANA'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Anidar: de dentro hacia fuera", en: "Nesting: from the inside out" },
+          text: {
+            es: "Aquí se lee como una fórmula: primero lo de dentro, rawName.trim().length(), que da 10. Después String.valueOf() convierte ese 10 en el texto '10'.",
+            en: "This one reads like a formula: first the inside, rawName.trim().length(), which gives 10. Then String.valueOf() turns that 10 into the text '10'.",
+          },
+          at: [0, 9, 9],
+          objects: [
+            {
+              name: "cleanName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'ana torres'", en: "'ana torres'" },
+            },
+            {
+              name: "nameLength",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "10", en: "10" },
+            },
+            {
+              name: "code",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'ANA'", en: "'ANA'" },
+            },
+            {
+              name: "lengthText",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'10'", en: "'10'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿qué imprime?", en: "Your turn: what does it print?" },
+          text: {
+            es: "Mira bien la primera de las dos líneas antes de responder.",
+            en: "Take a good look at the first of the two lines before you answer.",
+          },
+          at: [0, 11, 12],
+          guess: {
+            options: ["ANA TORRES", "ana torres"],
+            answer: 1,
+            right: { es: "Eso es: toUpperCase() devolvió un texto nuevo y nadie lo guardó. cleanName no ha cambiado.", en: "That is it: toUpperCase() returned a new text and nobody kept it. cleanName has not changed." },
+            wrong: { es: "Imprime ana torres: toUpperCase() devolvió un texto nuevo y nadie lo guardó.", en: "It prints ana torres: toUpperCase() returned a new text and nobody kept it." },
+          },
+          objects: [
+            {
+              name: "cleanName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'ana torres'", en: "'ana torres'" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "scene3d",
@@ -72,26 +283,6 @@ export const l03String: Lesson = {
       caption: {
         es: "Aplica métodos al texto y mira cómo cambia la fila, con sus posiciones desde 0.",
         en: "Apply methods to the text and watch the row change, with positions from 0.",
-      },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Ese último detalle confunde al principio: un String es [[inmutable]]. Ningún método lo cambia por dentro; todos devuelven un texto nuevo, así que si no guardas el resultado, el trabajo se pierde.",
-        en: "That last detail trips everyone up at first: a String is [[inmutable|immutable]]. No method changes it from the inside; they all return a new piece of text, so if you do not store the result, the work is thrown away.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `String rawName = '  acme corp  ';
-
-rawName.trim();                    // se calcula… y se tira
-String cleanName = rawName.trim(); // se calcula y se guarda`,
-        en: `String rawName = '  acme corp  ';
-
-rawName.trim();                    // computed… and discarded
-String cleanName = rawName.trim(); // computed and stored`,
       },
     },
     {
@@ -179,25 +370,6 @@ String quoted = 'The client said \\'yes\\' today'; // The client said 'yes' toda
       },
     },
     {
-      type: "h",
-      text: { es: "Encadenar: un método detrás de otro", en: "Chaining: one method after another" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Lo que devuelve un método es un dato nuevo, y a ese dato le puedes pedir otro método con otro punto. rawCompany.trim().substring(0, 4).toUpperCase() se lee de izquierda a derecha: cada paso actúa sobre lo que devolvió el anterior.",
-        en: "What a method returns is a new value, and you can ask that value for another method with another dot. rawCompany.trim().substring(0, 4).toUpperCase() reads left to right: each step acts on what the previous one returned.",
-      },
-    },
-    {
-      type: "diagram",
-      id: "m01-method-chain",
-      caption: {
-        es: "Pulsa Reproducir o avanza paso a paso: lo que sale de un paso es lo único que entra en el siguiente. Cambia a «Anidar» para ver el orden de dentro hacia fuera, que se explica más abajo.",
-        en: "Press Play or step through: what comes out of one step is all that goes into the next. Switch to “Nest” to see the inside-out order, explained further down.",
-      },
-    },
-    {
       type: "callout",
       variant: "admin",
       title: { es: "Como anidar funciones en una fórmula, pero al derecho", en: "Like nesting formula functions, but the right way round" },
@@ -239,36 +411,6 @@ String c = 'Total: ' + total;             // ✓ attached with +, Apex converts 
       caption: {
         es: "Regla práctica: si el número va solo a una variable String, necesitas String.valueOf(); si lo pegas a un texto con +, no. La sub-lección de Casting vuelve a esto con calma.",
         en: "Rule of thumb: if the number goes on its own into a String variable, you need String.valueOf(); if you attach it to text with +, you do not. The Casting sub-lesson comes back to this calmly.",
-      },
-    },
-    {
-      type: "h",
-      text: { es: "Anidar: un método dentro de los paréntesis de otro", en: "Nesting: one method inside another's brackets" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Una llamada a un método ES un valor, así que puede ir dentro de los paréntesis de otra. Aquí la lectura sí es de dentro hacia fuera, como en una fórmula: Apex resuelve primero lo de dentro y le pasa el resultado al de fuera.",
-        en: "A method call IS a value, so it can go inside another call's brackets. Here the reading really is inside out, like a formula: Apex resolves the inside first and hands the result to the outer call.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `String rawName = '  ana torres  ';
-
-String lengthText = String.valueOf(rawName.trim().length());
-//   primero rawName.trim().length()  → 10
-//   después String.valueOf(10)       → '10'
-
-Boolean found = rawName.contains('TORRES'.toLowerCase());   // contains('torres') → true`,
-        en: `String rawName = '  ana torres  ';
-
-String lengthText = String.valueOf(rawName.trim().length());
-//   first rawName.trim().length()   → 10
-//   then String.valueOf(10)         → '10'
-
-Boolean found = rawName.contains('TORRES'.toLowerCase());   // contains('torres') → true`,
       },
     },
     {
@@ -325,34 +467,197 @@ Boolean same   = 'EMEA'.equalsIgnoreCase('emea'); // true, and it reads better t
       text: { es: "Crear una fecha", en: "Creating a date" },
     },
     {
-      type: "p",
-      text: {
-        es: "Las fechas no se escriben entre comillas. Un texto entre comillas es texto, aunque parezca una fecha, y no sabe sumar días. Para crear una fecha se usa newInstance(), indicando año, mes y día por separado; para la de hoy, today().",
-        en: "Dates are not written in quotes. Text in quotes is text, even when it looks like a date, and it cannot add days. To build one you use newInstance(), giving year, month and day separately; for today's date, today().",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Date closeDate = Date.newInstance(2026, 3, 15);   // año, mes, día
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `Date signed = Date.newInstance(2026, 1, 31);
 Date today = Date.today();
 
-Datetime createdAt = Datetime.now();
-Datetime meeting = Datetime.newInstance(2026, 3, 15, 14, 30, 0);
+Date renewal = signed.addMonths(1);
+Integer days = signed.daysBetween(renewal);
 
-Time reminder = Time.newInstance(9, 0, 0, 0);    // h, min, s, ms`,
-        en: `Date closeDate = Date.newInstance(2026, 3, 15);   // year, month, day
+Datetime meeting = Datetime.newInstance(2026, 3, 15, 14, 30, 0);
+Time reminder = Time.newInstance(9, 0, 0, 0);
+
+signed.addYears(1);
+System.debug(signed.year());`,
+            en: `Date signed = Date.newInstance(2026, 1, 31);
 Date today = Date.today();
 
-Datetime createdAt = Datetime.now();
-Datetime meeting = Datetime.newInstance(2026, 3, 15, 14, 30, 0);
+Date renewal = signed.addMonths(1);
+Integer days = signed.daysBetween(renewal);
 
-Time reminder = Time.newInstance(9, 0, 0, 0);    // h, min, s, ms`,
-      },
-      caption: {
-        es: "El mes va de 1 a 12, como esperas. Es de las pocas cosas en programación que no empieza en 0.",
-        en: "The month runs 1 to 12, as you would expect. One of the few things in programming that does not start at 0.",
-      },
+Datetime meeting = Datetime.newInstance(2026, 3, 15, 14, 30, 0);
+Time reminder = Time.newInstance(9, 0, 0, 0);
+
+signed.addYears(1);
+System.debug(signed.year());`,
+          },
+        },
+      ],
+      empty: { es: "Todavía no hay ninguna variable", en: "No variables yet" },
+      steps: [
+        {
+          title: { es: "Año, mes y día, sin comillas", en: "Year, month and day, no quotes" },
+          text: {
+            es: "Entre comillas sería un texto que parece una fecha, y un texto no sabe sumar días. El mes va de 1 a 12, como esperas.",
+            en: "In quotes it would be text that looks like a date, and text cannot add days. The month goes from 1 to 12, as you would expect.",
+          },
+          at: [0, 1, 1],
+          objects: [
+            {
+              name: "signed",
+              fields: [
+                { name: "Date", value: { es: "", en: "" } },
+              ],
+              result: { es: "2026-01-31", en: "2026-01-31" },
+            },
+          ],
+        },
+        {
+          title: { es: "La fecha de hoy", en: "Today's date" },
+          text: {
+            es: "today() se le pide al tipo Date. Para el instante exacto, con hora, existe Datetime.now().",
+            en: "today() is asked of the Date type itself. For the exact instant, with the time, there is Datetime.now().",
+          },
+          at: [0, 2, 2],
+          objects: [
+            {
+              name: "signed",
+              fields: [
+                { name: "Date", value: { es: "", en: "" } },
+              ],
+              result: { es: "2026-01-31", en: "2026-01-31" },
+            },
+            {
+              name: "today",
+              fields: [
+                { name: "Date", value: { es: "", en: "" } },
+              ],
+              result: { es: "hoy", en: "today" },
+            },
+          ],
+        },
+        {
+          title: { es: "Un mes después", en: "One month later" },
+          text: {
+            es: "Febrero no tiene 31, así que Apex se queda en el último día del mes. Y signed no se mueve: las fechas también son inmutables.",
+            en: "February has no 31st, so Apex settles on the last day of the month. And signed does not move: dates are immutable too.",
+          },
+          at: [0, 4, 4],
+          objects: [
+            {
+              name: "signed",
+              fields: [
+                { name: "Date", value: { es: "", en: "" } },
+              ],
+              result: { es: "2026-01-31", en: "2026-01-31" },
+            },
+            {
+              name: "today",
+              fields: [
+                { name: "Date", value: { es: "", en: "" } },
+              ],
+              result: { es: "hoy", en: "today" },
+            },
+            {
+              name: "renewal",
+              fields: [
+                { name: "Date", value: { es: "", en: "" } },
+              ],
+              result: { es: "2026-02-28", en: "2026-02-28" },
+            },
+          ],
+        },
+        {
+          title: { es: "Días entre dos fechas", en: "Days between two dates" },
+          text: {
+            es: "daysBetween() devuelve un Integer, no una fecha. Si la otra fecha es anterior, sale negativo.",
+            en: "daysBetween() returns an Integer, not a date. If the other date is earlier, it comes out negative.",
+          },
+          at: [0, 5, 5],
+          objects: [
+            {
+              name: "signed",
+              fields: [
+                { name: "Date", value: { es: "", en: "" } },
+              ],
+              result: { es: "2026-01-31", en: "2026-01-31" },
+            },
+            {
+              name: "today",
+              fields: [
+                { name: "Date", value: { es: "", en: "" } },
+              ],
+              result: { es: "hoy", en: "today" },
+            },
+            {
+              name: "renewal",
+              fields: [
+                { name: "Date", value: { es: "", en: "" } },
+              ],
+              result: { es: "2026-02-28", en: "2026-02-28" },
+            },
+            {
+              name: "days",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "28", en: "28" },
+            },
+          ],
+        },
+        {
+          title: { es: "Con hora, o solo la hora", en: "With a time, or only the time" },
+          text: {
+            es: "Datetime añade hora, minutos y segundos. Time guarda una hora sin día: hora, minutos, segundos y milisegundos.",
+            en: "Datetime adds hours, minutes and seconds. Time keeps a time with no day: hours, minutes, seconds and milliseconds.",
+          },
+          at: [0, 7, 8],
+          objects: [
+            {
+              name: "meeting",
+              fields: [
+                { name: "Datetime", value: { es: "", en: "" } },
+              ],
+              result: { es: "2026-03-15 14:30", en: "2026-03-15 14:30" },
+            },
+            {
+              name: "reminder",
+              fields: [
+                { name: "Time", value: { es: "", en: "" } },
+              ],
+              result: { es: "09:00", en: "09:00" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿qué año imprime?", en: "Your turn: which year does it print?" },
+          text: {
+            es: "Se firmó en 2026 y alguien le suma un año.",
+            en: "It was signed in 2026 and someone adds a year to it.",
+          },
+          at: [0, 10, 11],
+          guess: {
+            options: ["2027", "2026"],
+            answer: 1,
+            right: { es: "Eso es: addYears() devolvió una fecha nueva y nadie la guardó.", en: "That is it: addYears() returned a new date and nobody kept it." },
+            wrong: { es: "Imprime 2026: addYears() devolvió una fecha nueva y nadie la guardó.", en: "It prints 2026: addYears() returned a new date and nobody kept it." },
+          },
+          objects: [
+            {
+              name: "signed",
+              fields: [
+                { name: "Date", value: { es: "", en: "" } },
+              ],
+              result: { es: "2026-01-31", en: "2026-01-31" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "h",
@@ -400,25 +705,6 @@ Time reminder = Time.newInstance(9, 0, 0, 0);    // h, min, s, ms`,
           { es: "createdAt.format()", en: "createdAt.format()" },
         ],
       ],
-    },
-    {
-      type: "code",
-      code: {
-        es: `Date signed = Date.newInstance(2026, 1, 31);
-Date renewal = signed.addMonths(1);        // 2026-02-28, no 2026-02-31
-
-Date today = Date.today();
-Integer daysToRenewal = today.daysBetween(renewal);`,
-        en: `Date signed = Date.newInstance(2026, 1, 31);
-Date renewal = signed.addMonths(1);        // 2026-02-28, not 2026-02-31
-
-Date today = Date.today();
-Integer daysToRenewal = today.daysBetween(renewal);`,
-      },
-      caption: {
-        es: "Igual que los String, las fechas son inmutables: addMonths() devuelve una fecha nueva y deja la original intacta.",
-        en: "Like Strings, dates are immutable: addMonths() returns a new date and leaves the original untouched.",
-      },
     },
     {
       type: "h",

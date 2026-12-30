@@ -39,11 +39,13 @@ export interface GlossaryEntry {
 /** An object as it stands in memory at one step of a "livecode" block. */
 export interface LiveObject {
   /** the variable's name, or the type's name when `refs` lists the variables */
-  name: string;
+  name: string | L;
+  /** a record stored in the database, not in memory */
+  db?: boolean;
   /** variables that lead to this object; empty when none does yet */
   refs?: string[];
   fields: Array<{
-    name: string;
+    name: string | L;
     value: L;
     /** set by the lines of this step */
     fresh?: boolean;
@@ -70,6 +72,10 @@ export interface LiveCodeBlock {
   type: "livecode";
   parts: Array<{ file: string | L; code: L }>;
   steps: LiveStep[];
+  /** heading over the cards; «En memoria» by default */
+  panel?: L;
+  /** what the panel says while there is nothing to show */
+  empty?: L;
 }
 
 export type TheoryBlock =

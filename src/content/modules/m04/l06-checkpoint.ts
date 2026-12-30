@@ -227,6 +227,7 @@ export const l06Checkpoint: Lesson = {
     {
       type: "callout",
       variant: "tip",
+      fold: true,
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
         es: "Lo que no traduces de la capa de datos del libro, al escribir: el INSERT construido como texto con los valores en su posición (Apex inserta objetos por nombre de campo), el UPDATE sin WHERE que cambia la tabla entera (update actúa solo sobre los Ids que le pasas), una conexión y una sentencia por cada clic (bulkificación), el catch que imprime y sigue (revisa los SaveResult o deja que la transacción se deshaga) y la ausencia de transacciones (Apex las trae de serie, con savepoints si los necesitas).",

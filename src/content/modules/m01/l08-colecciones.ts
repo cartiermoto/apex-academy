@@ -43,6 +43,237 @@ export const l08Colecciones: Lesson = {
       },
     },
     {
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `List<String> pipeline = new List<String>();
+pipeline.add('Prospecting');
+pipeline.add('Negotiation');
+pipeline.add('Prospecting');
+String first = pipeline.get(0);
+
+Set<String> stages = new Set<String>();
+stages.addAll(pipeline);
+Boolean isThere = stages.contains('Negotiation');
+
+Map<String, Decimal> quotas = new Map<String, Decimal>();
+quotas.put('EMEA', 150000);
+quotas.put('AMER', 220000);
+Decimal emea = quotas.get('EMEA');
+Decimal apac = quotas.get('APAC');`,
+            en: `List<String> pipeline = new List<String>();
+pipeline.add('Prospecting');
+pipeline.add('Negotiation');
+pipeline.add('Prospecting');
+String first = pipeline.get(0);
+
+Set<String> stages = new Set<String>();
+stages.addAll(pipeline);
+Boolean isThere = stages.contains('Negotiation');
+
+Map<String, Decimal> quotas = new Map<String, Decimal>();
+quotas.put('EMEA', 150000);
+quotas.put('AMER', 220000);
+Decimal emea = quotas.get('EMEA');
+Decimal apac = quotas.get('APAC');`,
+          },
+        },
+      ],
+      empty: { es: "Todavía no hay ninguna variable", en: "No variables yet" },
+      steps: [
+        {
+          title: { es: "Una lista de textos, vacía", en: "A list of texts, empty" },
+          text: {
+            es: "Entre < y > va lo que guarda: aquí solo entran textos. Con new la lista ya existe, aunque no tenga nada: vacía no es [[null]].",
+            en: "Between < and > goes what it holds: only text gets in here. With new the list already exists, even with nothing in it: empty is not [[null]].",
+          },
+          at: [0, 1, 1],
+          objects: [
+            {
+              name: "List<String>",
+              refs: ["pipeline"],
+              fields: [],
+              result: { es: "vacía", en: "empty" },
+            },
+          ],
+        },
+        {
+          title: { es: "add() pone al final", en: "add() puts it at the end" },
+          text: {
+            es: "Una List conserva el orden y admite repetidos. Fíjate: add() cambia la lista por dentro, al contrario que los métodos de un String.",
+            en: "A List keeps the order and accepts repeats. Notice: add() changes the list itself, unlike the methods of a String.",
+          },
+          at: [0, 2, 4],
+          objects: [
+            {
+              name: "List<String>",
+              refs: ["pipeline"],
+              fields: [
+                { name: "[0]", value: { es: "'Prospecting'", en: "'Prospecting'" }, fresh: true },
+                { name: "[1]", value: { es: "'Negotiation'", en: "'Negotiation'" }, fresh: true },
+                { name: "[2]", value: { es: "'Prospecting'", en: "'Prospecting'" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Leer por posición, desde 0", en: "Reading by position, from 0" },
+          text: {
+            es: "La primera es la 0, igual que en substring(). pipeline[0] hace lo mismo que get(0).",
+            en: "The first one is 0, just like in substring(). pipeline[0] does the same as get(0).",
+          },
+          at: [0, 5, 5],
+          objects: [
+            {
+              name: "List<String>",
+              refs: ["pipeline"],
+              fields: [
+                { name: "[0]", value: { es: "'Prospecting'", en: "'Prospecting'" } },
+                { name: "[1]", value: { es: "'Negotiation'", en: "'Negotiation'" } },
+                { name: "[2]", value: { es: "'Prospecting'", en: "'Prospecting'" } },
+              ],
+            },
+            {
+              name: "first",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Prospecting'", en: "'Prospecting'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Un Set descarta repetidos", en: "A Set drops repeats" },
+          text: {
+            es: "Entran tres etapas y quedan dos. A cambio no tiene posiciones ni garantiza el orden: no puedes pedirle «la tercera».",
+            en: "Three stages go in and two remain. In return it has no positions and does not guarantee the order: you cannot ask it for “the third one”.",
+          },
+          at: [0, 7, 8],
+          objects: [
+            {
+              name: "List<String>",
+              refs: ["pipeline"],
+              fields: [
+                { name: "[0]", value: { es: "'Prospecting'", en: "'Prospecting'" } },
+                { name: "[1]", value: { es: "'Negotiation'", en: "'Negotiation'" } },
+                { name: "[2]", value: { es: "'Prospecting'", en: "'Prospecting'" } },
+              ],
+            },
+            {
+              name: "Set<String>",
+              refs: ["stages"],
+              fields: [
+                { name: "'Prospecting'", value: { es: "", en: "" }, fresh: true },
+                { name: "'Negotiation'", value: { es: "", en: "" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "«¿Está aquí?»", en: "“Is it in here?”" },
+          text: {
+            es: "Es la pregunta para la que existe un Set. contains() responde con un Boolean.",
+            en: "It is the question a Set exists for. contains() answers with a Boolean.",
+          },
+          at: [0, 9, 9],
+          objects: [
+            {
+              name: "Set<String>",
+              refs: ["stages"],
+              fields: [
+                { name: "'Prospecting'", value: { es: "", en: "" } },
+                { name: "'Negotiation'", value: { es: "", en: "" } },
+              ],
+            },
+            {
+              name: "isThere",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "true", en: "true" },
+            },
+          ],
+        },
+        {
+          title: { es: "Un Map guarda parejas", en: "A Map keeps pairs" },
+          text: {
+            es: "Cada clave lleva a su valor. put() añade la pareja; si la clave ya estaba, cambia su valor.",
+            en: "Each key leads to its value. put() adds the pair; if the key was already there, it changes its value.",
+          },
+          at: [0, 11, 13],
+          objects: [
+            {
+              name: "Map<String, Decimal>",
+              refs: ["quotas"],
+              fields: [
+                { name: "'EMEA'", value: { es: "150000", en: "150000" }, fresh: true },
+                { name: "'AMER'", value: { es: "220000", en: "220000" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "get(): tu BUSCARV", en: "get(): your VLOOKUP" },
+          text: {
+            es: "Le das la clave y te devuelve el valor, sin recorrer nada. Casi todo el Apex de producción se apoya en esto.",
+            en: "You give it the key and it returns the value, without going through anything. Almost all production Apex leans on this.",
+          },
+          at: [0, 14, 14],
+          objects: [
+            {
+              name: "Map<String, Decimal>",
+              refs: ["quotas"],
+              fields: [
+                { name: "'EMEA'", value: { es: "150000", en: "150000" } },
+                { name: "'AMER'", value: { es: "220000", en: "220000" } },
+              ],
+            },
+            {
+              name: "emea",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "150000", en: "150000" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: una clave que no existe", en: "Your turn: a key that is not there" },
+          text: {
+            es: "Nadie puso la cuota de APAC. ¿Qué vale apac?",
+            en: "Nobody put in the APAC quota. What is apac?",
+          },
+          at: [0, 15, 15],
+          guess: {
+            options: ["0", "null", "NullPointerException"],
+            answer: 1,
+            right: { es: "Eso es: no da error, devuelve null en silencio. El error llegará si después haces cuentas con apac.", en: "That is it: there is no error, it quietly returns null. The error will come later if you do sums with apac." },
+            wrong: { es: "Vale null: no da error, y el problema llega si después haces cuentas con apac.", en: "It is null: there is no error, and the trouble comes later if you do sums with apac." },
+          },
+          objects: [
+            {
+              name: "Map<String, Decimal>",
+              refs: ["quotas"],
+              fields: [
+                { name: "'EMEA'", value: { es: "150000", en: "150000" } },
+                { name: "'AMER'", value: { es: "220000", en: "220000" } },
+              ],
+            },
+            {
+              name: "apac",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
+    },
+    {
       type: "h",
       text: { es: "Cómo se declara una colección", en: "How a collection is declared" },
     },
@@ -82,13 +313,6 @@ Map<Id, Account> accountsById = new Map<Id, Account>();`,
     {
       type: "h",
       text: { es: "List: orden y posiciones", en: "List: order and positions" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Una List mantiene el orden en que metiste las cosas y admite repetidos. Cada elemento tiene una posición, empezando en 0, igual que substring, y por la misma convención.",
-        en: "A List keeps the order you put things in and accepts duplicates. Each element has a position, starting at 0 — just like substring, by the same convention.",
-      },
     },
     {
       type: "table",
@@ -131,59 +355,8 @@ Map<Id, Account> accountsById = new Map<Id, Account>();`,
       ],
     },
     {
-      type: "code",
-      code: {
-        es: `List<String> pipeline = new List<String>();
-pipeline.add('Prospecting');
-pipeline.add('Negotiation');
-pipeline.add('Prospecting');        // repetido: la List lo acepta
-
-Integer howMany = pipeline.size();  // 3
-String first = pipeline.get(0);     // 'Prospecting'
-Boolean empty = pipeline.isEmpty(); // false`,
-        en: `List<String> pipeline = new List<String>();
-pipeline.add('Prospecting');
-pipeline.add('Negotiation');
-pipeline.add('Prospecting');        // duplicate: the List accepts it
-
-Integer howMany = pipeline.size();  // 3
-String first = pipeline.get(0);     // 'Prospecting'
-Boolean empty = pipeline.isEmpty(); // false`,
-      },
-      caption: {
-        es: "Fíjate en que add() no devuelve nada: modifica la lista. Las colecciones sí cambian por dentro, al contrario que los String.",
-        en: "Note that add() returns nothing: it modifies the list. Collections do change internally, unlike Strings.",
-      },
-    },
-    {
       type: "h",
       text: { es: "Set: sin repetidos", en: "Set: no duplicates" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Un Set ignora los duplicados: si añades dos veces el mismo valor, sigue habiendo uno. A cambio, no tiene posiciones (no puedes pedirle «el tercero») y no garantiza el orden. Es la colección que usas cuando la pregunta es «¿está esto aquí?» o «¿cuáles son los valores distintos?».",
-        en: "A Set ignores duplicates: add the same value twice and there is still one. In exchange it has no positions — you cannot ask for “the third one” — and it guarantees no order. It is the collection you reach for when the question is “is this in here?” or “what are the distinct values?”.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Set<String> industries = new Set<String>();
-industries.add('Technology');
-industries.add('Retail');
-industries.add('Technology');          // se descarta
-
-Integer distinct = industries.size();  // 2
-Boolean hasRetail = industries.contains('Retail');  // true`,
-        en: `Set<String> industries = new Set<String>();
-industries.add('Technology');
-industries.add('Retail');
-industries.add('Technology');          // dropped
-
-Integer distinct = industries.size();  // 2
-Boolean hasRetail = industries.contains('Retail');  // true`,
-      },
     },
     {
       type: "callout",
@@ -198,32 +371,6 @@ Boolean hasRetail = industries.contains('Retail');  // true`,
     {
       type: "h",
       text: { es: "Map: buscar por clave", en: "Map: looking up by key" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Un Map guarda parejas: una clave y un valor. Le das la clave y te devuelve el valor, sin recorrer nada. Es el cruce por Id que harías en una hoja de cálculo, pero instantáneo, y es la estructura que sostiene prácticamente todo el Apex de producción.",
-        en: "A Map stores pairs: a key and a value. You hand it the key and it hands back the value, without scanning anything. It is the cross-reference by Id you would do in a spreadsheet, but instant — and it is the structure that holds up practically all production Apex.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Map<String, Decimal> quotaByRegion = new Map<String, Decimal>();
-quotaByRegion.put('EMEA', 150000);
-quotaByRegion.put('AMER', 220000);
-
-Decimal emeaQuota = quotaByRegion.get('EMEA');      // 150000
-Boolean hasApac = quotaByRegion.containsKey('APAC'); // false
-Integer regions = quotaByRegion.size();              // 2`,
-        en: `Map<String, Decimal> quotaByRegion = new Map<String, Decimal>();
-quotaByRegion.put('EMEA', 150000);
-quotaByRegion.put('AMER', 220000);
-
-Decimal emeaQuota = quotaByRegion.get('EMEA');       // 150000
-Boolean hasApac = quotaByRegion.containsKey('APAC'); // false
-Integer regions = quotaByRegion.size();              // 2`,
-      },
     },
     {
       type: "callout",
@@ -245,14 +392,6 @@ Decimal safeQuota = quotaByRegion.containsKey('APAC')
 Decimal safeQuota = quotaByRegion.containsKey('APAC')
     ? quotaByRegion.get('APAC')
     : 0;                                                  // 0`,
-      },
-    },
-    {
-      type: "diagram",
-      id: "m01-collections",
-      caption: {
-        es: "Ahora las tres a la vez, paso a paso: los mismos valores entran en una List y en un Set, y después en un Map. Fíjate en qué pasa con el segundo 'EMEA'.",
-        en: "Now all three at once, step by step: the same values go into a List and a Set, and then into a Map. Watch what happens to the second 'EMEA'.",
       },
     },
     {

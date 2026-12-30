@@ -71,20 +71,41 @@ export const l05Savepoints: Lesson = {
       text: { es: "Marcar y volver", en: "Mark and go back" },
     },
     {
-      type: "code",
-      code: {
-        es: `Savepoint sp = Database.setSavepoint();   // 📍 marca: la base de datos está así
+      type: "livecode",
+      parts: [
+        {
+          file: { es: "1 · El alta", en: "1 · The sign-up" },
+          code: {
+            es: `Savepoint sp = Database.setSavepoint();
 
-Account acc = new Account(Name = 'Aurora Foods');
+Account acc = new Account(Name = 'Aurora');
 insert acc;
 
 List<Contact> contacts = new List<Contact>{
     new Contact(LastName = 'Nakamura', AccountId = acc.Id),
-    new Contact(LastName = 'Okafor',   AccountId = acc.Id, Email = 'no-es-un-email')
+    new Contact(LastName = 'Okafor', AccountId = acc.Id,
+        Email = 'no-es-un-email')
 };
-List<Database.SaveResult> results = Database.insert(contacts, false);
+List<Database.SaveResult> results =
+    Database.insert(contacts, false);`,
+            en: `Savepoint sp = Database.setSavepoint();
 
-Boolean anyFailed = false;
+Account acc = new Account(Name = 'Aurora');
+insert acc;
+
+List<Contact> contacts = new List<Contact>{
+    new Contact(LastName = 'Nakamura', AccountId = acc.Id),
+    new Contact(LastName = 'Okafor', AccountId = acc.Id,
+        Email = 'not-an-email')
+};
+List<Database.SaveResult> results =
+    Database.insert(contacts, false);`,
+          },
+        },
+        {
+          file: { es: "2 · La decisión", en: "2 · The decision" },
+          code: {
+            es: `Boolean anyFailed = false;
 for (Database.SaveResult sr : results) {
     if (!sr.isSuccess()) {
         anyFailed = true;
@@ -92,20 +113,10 @@ for (Database.SaveResult sr : results) {
 }
 
 if (anyFailed) {
-    Database.rollback(sp);   // ↩ vuelve a la marca: ni cuenta ni contactos
-}`,
-        en: `Savepoint sp = Database.setSavepoint();   // 📍 mark: this is the database's state
-
-Account acc = new Account(Name = 'Aurora Foods');
-insert acc;
-
-List<Contact> contacts = new List<Contact>{
-    new Contact(LastName = 'Nakamura', AccountId = acc.Id),
-    new Contact(LastName = 'Okafor',   AccountId = acc.Id, Email = 'not-an-email')
-};
-List<Database.SaveResult> results = Database.insert(contacts, false);
-
-Boolean anyFailed = false;
+    Database.rollback(sp);
+}
+System.debug(acc.Id);`,
+            en: `Boolean anyFailed = false;
 for (Database.SaveResult sr : results) {
     if (!sr.isSuccess()) {
         anyFailed = true;
@@ -113,18 +124,170 @@ for (Database.SaveResult sr : results) {
 }
 
 if (anyFailed) {
-    Database.rollback(sp);   // ↩ back to the mark: no account, no contacts
-}`,
-      },
-      caption: {
-        es: "Sin el rollback quedaría una cuenta con un solo contacto: justo lo que el negocio no quiere. Con él, o se guarda todo el alta o nada.",
-        en: "Without the rollback you would be left with an account with a single contact: exactly what the business does not want. With it, either the whole onboarding is saved or nothing is.",
-      },
-    },
-    {
-      type: "diagram",
-      id: "m04-savepoint",
-      caption: { es: "Lo que ocurrió antes de la marca se queda. Lo de después, desaparece.", en: "What happened before the mark stays. What came after disappears." },
+    Database.rollback(sp);
+}
+System.debug(acc.Id);`,
+          },
+        },
+      ],
+      panel: { es: "En la base de datos y en memoria", en: "In the database and in memory" },
+      steps: [
+        {
+          title: { es: "La marca", en: "The mark" },
+          text: {
+            es: "Todavía no se ha guardado nada. sp recuerda la base de datos tal como está en este momento.",
+            en: "Nothing has been saved yet. sp remembers the database exactly as it is at this moment.",
+          },
+          at: [0, 1, 1],
+          objects: [
+            {
+              name: "sp",
+              fields: [
+                { name: "Savepoint", value: { es: "", en: "" } },
+              ],
+              result: { es: "la marca", en: "the mark" },
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [],
+              result: { es: "nada", en: "nothing" },
+            },
+          ],
+        },
+        {
+          title: { es: "Se guarda la cuenta", en: "The account is saved" },
+          text: {
+            es: "Aurora ya existe y acc recibe su Id.",
+            en: "Aurora now exists and acc gets its Id.",
+          },
+          at: [0, 3, 4],
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Id", value: { es: "001A", en: "001A" }, fresh: true },
+                { name: "Name", value: { es: "'Aurora'", en: "'Aurora'" } },
+              ],
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "001A", value: { es: "Aurora", en: "Aurora" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Un contacto entra, el otro no", en: "One contact gets in, the other does not" },
+          text: {
+            es: "Okafor trae un correo mal escrito. Con false, Nakamura se guarda igualmente: queda un alta a medias, justo lo que el negocio no quiere.",
+            en: "Okafor comes with a mistyped email. With false, Nakamura is saved anyway: a half-finished sign-up is left, exactly what the business does not want.",
+          },
+          at: [0, 11, 12],
+          objects: [
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "001A", value: { es: "Aurora", en: "Aurora" } },
+              ],
+            },
+            {
+              name: "Contact",
+              db: true,
+              fields: [
+                { name: "Nakamura", value: { es: "", en: "" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "¿Falló alguno?", en: "Did any fail?" },
+          text: {
+            es: "Se miran los resultados uno a uno, como en la lección 1.",
+            en: "The results are checked one by one, as in lesson 1.",
+          },
+          at: [1, 2, 5],
+          objects: [
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "001A", value: { es: "Aurora", en: "Aurora" } },
+              ],
+            },
+            {
+              name: "Contact",
+              db: true,
+              fields: [
+                { name: "Nakamura", value: { es: "", en: "" } },
+              ],
+            },
+            {
+              name: "anyFailed",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "true", en: "true" },
+            },
+          ],
+        },
+        {
+          title: { es: "rollback: volver a la marca", en: "rollback: back to the mark" },
+          text: {
+            es: "Desaparece todo lo que se guardó después de ella, y solo eso. Tu código sigue: puedes avisar o pasar al siguiente cliente.",
+            en: "Everything saved after it disappears, and only that. Your code goes on: you can send an alert or move on to the next customer.",
+          },
+          at: [1, 8, 10],
+          objects: [
+            {
+              name: "Account",
+              db: true,
+              fields: [],
+              result: { es: "nada", en: "nothing" },
+            },
+            {
+              name: "Contact",
+              db: true,
+              fields: [],
+              result: { es: "nada", en: "nothing" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿qué imprime?", en: "Your turn: what does it print?" },
+          text: {
+            es: "La cuenta ya no está en la base de datos. ¿Qué tiene acc.Id?",
+            en: "The account is no longer in the database. What does acc.Id hold?",
+          },
+          at: [1, 11, 11],
+          guess: {
+            options: ["null", "001A", "NullPointerException"],
+            answer: 1,
+            right: { es: "Eso es: el rollback deshace la base de datos, no tus variables. Si vuelves a hacer insert acc, falla: ya tiene Id.", en: "That is it: rollback undoes the database, not your variables. If you insert acc again, it fails: it already has an Id." },
+            wrong: { es: "Imprime 001A: el rollback deshace la base de datos, no tus variables.", en: "It prints 001A: rollback undoes the database, not your variables." },
+          },
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Id", value: { es: "001A", en: "001A" }, secret: true },
+                { name: "Name", value: { es: "'Aurora'", en: "'Aurora'" } },
+              ],
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [],
+              result: { es: "nada", en: "nothing" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "p",
@@ -190,6 +353,7 @@ if (anyFailed) {
     {
       type: "callout",
       variant: "tip",
+      fold: true,
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
         es: "El libro no trata transacciones: cada INSERT y cada UPDATE de su capa de datos se confirma por separado en cuanto se ejecuta, así que si la factura se graba y la línea falla, la base de datos queda con una factura sin líneas. En Java se resuelve con connection.setAutoCommit(false), commit() y rollback() sobre la conexión. En Apex la transacción ya existe sin pedirla, y el savepoint te da el control fino que en Java tendrías que montar a mano.",
