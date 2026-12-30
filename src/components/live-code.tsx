@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Lang, LiveCodeBlock, LiveObject } from "@/lib/types";
+import type { L, Lang, LiveCodeBlock, LiveObject } from "@/lib/types";
 import { t } from "@/lib/i18n";
 import { HighlightedCode } from "./code-block";
 import { useSettings } from "./providers";
@@ -31,6 +31,7 @@ export function LiveCode({ block, lang }: { block: LiveCodeBlock; lang: Lang }) 
   const part = peek ?? stepPart;
   const lines = t(parts[part].code, lang).split("\n");
   const last = at === steps.length - 1;
+  const fileName = (f: string | L) => (typeof f === "string" ? f : t(f, lang));
 
   // On a narrow screen the code is a short window: bring the lit lines into it.
   // Only the window scrolls, never the page.
@@ -38,9 +39,16 @@ export function LiveCode({ block, lang }: { block: LiveCodeBlock; lang: Lang }) 
   useEffect(() => {
     const el = view.current;
     if (!el) return;
-    const lit = el.querySelector<HTMLElement>("[data-lit]");
-    const top = lit ? lit.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : 0;
-    el.scrollTop = Math.max(0, top - 24);
+    const lit = el.querySelectorAll<HTMLElement>("[data-lit]");
+    if (!lit.length) {
+      el.scrollTop = 0;
+      return;
+    }
+    const first = lit[0].getBoundingClientRect();
+    const height = lit[lit.length - 1].getBoundingClientRect().bottom - first.top;
+    // a little context above, unless the lit lines need the whole window
+    const above = Math.min(24, Math.max(0, (el.clientHeight - height) / 2));
+    el.scrollTop += first.top - el.getBoundingClientRect().top - above;
   }, [at, part, lang]);
 
   function go(n: number) {
@@ -141,11 +149,11 @@ export function LiveCode({ block, lang }: { block: LiveCodeBlock; lang: Lang }) 
                   color: i === part ? "var(--c-text)" : "var(--c-text-faint)",
                 }}
               >
-                {p.file}
+                {fileName(p.file)}
               </button>
             ))}
           </div>
-          <div ref={view} className="thin-scroll mt-2 h-[10.75rem] overflow-auto @3xl:h-auto" tabIndex={0} role="region" aria-label={parts[part].file}>
+          <div ref={view} className="thin-scroll mt-2 h-[8.75rem] overflow-auto @3xl:h-auto" tabIndex={0} role="region" aria-label={fileName(parts[part].file)}>
             <pre className="whitespace-pre-wrap font-mono text-[12.5px] leading-[1.7] @3xl:w-max @3xl:min-w-full @3xl:whitespace-pre @3xl:leading-[1.9] @4xl:text-[14px]" style={{ minHeight: `${Math.max(...parts.map((p) => t(p.code, lang).split("\n").length)) * 1.9}em` }}>
               <code>
                 {lines.map((line, i) => {
@@ -178,7 +186,7 @@ export function LiveCode({ block, lang }: { block: LiveCodeBlock; lang: Lang }) 
                 </div>
               )}
               {step.objects.map((o, i) => (
-                <ObjectCard key={o.name} object={o} paper={PAPER[i % PAPER.length]} hidden={Boolean(step.guess) && picked === null} lang={lang} />
+                <ObjectCard key={`${i}-${o.name}`} object={o} paper={PAPER[i % PAPER.length]} hidden={Boolean(step.guess) && picked === null} lang={lang} />
               ))}
             </div>
           </div>
@@ -190,22 +198,46 @@ export function LiveCode({ block, lang }: { block: LiveCodeBlock; lang: Lang }) 
 
 function ObjectCard({ object, paper, hidden, lang }: { object: LiveObject; paper: string; hidden: boolean; lang: Lang }) {
   return (
-    <div className="diag-pop flex min-w-0 flex-col rounded-[14px] px-3 py-2.5 @4xl:p-4" style={{ background: paper, color: INK }}>
-      <p className="font-mono text-[14px] font-semibold">{object.name}</p>
-      <dl className="mt-1 space-y-0.5 text-[13.5px] @3xl:mt-2 @3xl:space-y-1.5 leading-snug @4xl:text-[14.5px]">
-        {object.fields.map((f) => (
-          // The value drops to its own line before any word is split.
-          <div key={f.name} className="flex flex-wrap gap-x-2">
-            <dt className="font-mono">{f.name}</dt>
-            <dd className={f.fresh ? "font-bold" : "font-medium"}>{t(f.value, lang)}</dd>
-          </div>
-        ))}
-      </dl>
-      {object.result && (
-        <p className="mt-auto pt-1.5 text-[1.05rem] @3xl:pt-3 font-bold leading-tight @4xl:text-[1.35rem]" aria-live="polite">
-          {hidden && object.secret ? "cost(80) = ?" : t(object.result, lang)}
-        </p>
+    <div className="flex min-w-0 flex-col">
+      {object.refs && <Refs names={object.refs} paper={paper} lang={lang} />}
+      <div className="diag-pop flex min-w-0 grow flex-col rounded-[14px] px-3 py-2.5 @4xl:p-4" style={{ background: paper, color: INK }}>
+        <p className="font-mono text-[14px] font-semibold">{object.name}</p>
+        <dl className="mt-1 space-y-0.5 text-[13.5px] @3xl:mt-2 @3xl:space-y-1.5 leading-snug @4xl:text-[14.5px]">
+          {object.fields.map((f) => (
+            // The value drops to its own line before any word is split.
+            <div key={f.name} className="flex flex-wrap gap-x-2">
+              <dt className="font-mono">{f.name}</dt>
+              <dd className={f.fresh ? "font-bold" : "font-medium"}>{hidden && f.secret ? "?" : t(f.value, lang)}</dd>
+            </div>
+          ))}
+        </dl>
+        {object.result && (
+          <p className="mt-auto pt-1.5 text-[1.05rem] @3xl:pt-3 font-bold leading-tight @4xl:text-[1.35rem]" aria-live="polite">
+            {t(hidden && object.secret ? object.secret : object.result, lang)}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The variables that lead to an object, each with its arrow down to it. */
+function Refs({ names, paper, lang }: { names: string[]; paper: string; lang: Lang }) {
+  return (
+    <div className="flex min-h-[2.6rem] items-end gap-1.5 pl-2.5">
+      {names.length === 0 && (
+        <span className="t-small self-center" style={{ color: "var(--c-text-muted)" }}>
+          {lang === "es" ? "Sin variable aún" : "No variable yet"}
+        </span>
       )}
+      {names.map((n) => (
+        <span key={n} className="diag-pop flex flex-col items-center" style={{ color: paper }}>
+          <span className="rounded-[7px] border-[1.5px] border-current px-1.5 font-mono text-[13px] font-semibold leading-[1.6]">{n}</span>
+          <svg width="12" height="15" viewBox="0 0 12 15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M6 0v12M2 8.5l4 4 4-4" />
+          </svg>
+        </span>
+      ))}
     </div>
   );
 }

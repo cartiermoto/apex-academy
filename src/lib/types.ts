@@ -38,12 +38,22 @@ export interface GlossaryEntry {
 
 /** An object as it stands in memory at one step of a "livecode" block. */
 export interface LiveObject {
+  /** the variable's name, or the type's name when `refs` lists the variables */
   name: string;
-  fields: Array<{ name: string; value: L; /** set by the lines of this step */ fresh?: boolean }>;
+  /** variables that lead to this object; empty when none does yet */
+  refs?: string[];
+  fields: Array<{
+    name: string;
+    value: L;
+    /** set by the lines of this step */
+    fresh?: boolean;
+    /** shown as «?» until the step's guess is answered */
+    secret?: boolean;
+  }>;
   /** what a method call on it returns */
   result?: L;
-  /** the result stays hidden until the step's guess is answered */
-  secret?: boolean;
+  /** shown instead of the result until the step's guess is answered */
+  secret?: L;
 }
 
 export interface LiveStep {
@@ -58,7 +68,7 @@ export interface LiveStep {
 /** Code explained step by step, next to the objects it leaves in memory. */
 export interface LiveCodeBlock {
   type: "livecode";
-  parts: Array<{ file: string; code: L }>;
+  parts: Array<{ file: string | L; code: L }>;
   steps: LiveStep[];
 }
 

@@ -63,53 +63,244 @@ export const l02Referencias: Lesson = {
       voice: "otter",
     },
     {
-      type: "h",
-      text: { es: "Valores frente a referencias", en: "Values versus references" },
-    },
-    {
-      type: "code",
-      code: {
-        es: `// Valores: cada variable tiene su propia copia
-Integer a = 5;
+      type: "livecode",
+      parts: [
+        {
+          file: { es: "Valores", en: "Values" },
+          code: {
+            es: `Integer a = 5;
 Integer b = a;
 b = 10;
-System.debug(a);            // 5
-
-// Referencias: las dos variables apuntan al mismo objeto
-Opportunity opp1 = new Opportunity(Name = 'Acme', StageName = 'Prospecting');
-Opportunity opp2 = opp1;
-opp2.StageName = 'Closed Won';
-System.debug(opp1.StageName);   // Closed Won`,
-        en: `// Values: each variable has its own copy
-Integer a = 5;
+System.debug(a);`,
+            en: `Integer a = 5;
 Integer b = a;
 b = 10;
-System.debug(a);            // 5
-
-// References: both variables point to the same object
-Opportunity opp1 = new Opportunity(Name = 'Acme', StageName = 'Prospecting');
+System.debug(a);`,
+          },
+        },
+        {
+          file: { es: "Referencias", en: "References" },
+          code: {
+            es: `Opportunity opp1 = new Opportunity(
+    Name = 'Acme', StageName = 'Prospecting');
 Opportunity opp2 = opp1;
 opp2.StageName = 'Closed Won';
-System.debug(opp1.StageName);   // Closed Won`,
-      },
-      caption: {
-        es: "opp2 = opp1 no fabrica otra oportunidad: copia el enlace. Solo hay un new, así que solo hay un objeto.",
-        en: "opp2 = opp1 does not produce another opportunity: it copies the link. There is only one new, so there is only one object.",
-      },
-    },
-    {
-      type: "diagram",
-      id: "m05-references",
-      caption: {
-        es: "Cuenta los new: ese es el número de objetos. Las variables son solo flechas hacia ellos.",
-        en: "Count the news: that is the number of objects. The variables are just arrows pointing at them.",
-      },
+System.debug(opp1.StageName);
+
+Opportunity renewal = opp1.clone();
+renewal.StageName = 'Prospecting';
+System.debug(opp1 === opp2);
+System.debug(opp1 === renewal);`,
+            en: `Opportunity opp1 = new Opportunity(
+    Name = 'Acme', StageName = 'Prospecting');
+Opportunity opp2 = opp1;
+opp2.StageName = 'Closed Won';
+System.debug(opp1.StageName);
+
+Opportunity renewal = opp1.clone();
+renewal.StageName = 'Prospecting';
+System.debug(opp1 === opp2);
+System.debug(opp1 === renewal);`,
+          },
+        },
+      ],
+      steps: [
+        {
+          title: { es: "Copiar un número", en: "Copying a number" },
+          text: {
+            es: "b = a copia el valor. Desde ese momento hay dos números, cada uno en su variable.",
+            en: "b = a copies the value. From that moment there are two numbers, each in its own variable.",
+          },
+          at: [0, 1, 2],
+          objects: [
+            { name: "a", fields: [], result: { es: "5", en: "5" } },
+            { name: "b", fields: [], result: { es: "5", en: "5" } },
+          ],
+        },
+        {
+          title: { es: "Cambiar la copia", en: "Changing the copy" },
+          text: {
+            es: "b pasa a 10 y a sigue en 5: el debug imprime 5. Hasta aquí, lo que esperabas.",
+            en: "b becomes 10 and a stays at 5: the debug prints 5. So far, just what you expected.",
+          },
+          at: [0, 3, 4],
+          objects: [
+            { name: "a", fields: [], result: { es: "5", en: "5" } },
+            { name: "b", fields: [], result: { es: "10", en: "10" } },
+          ],
+        },
+        {
+          title: { es: "Un new, un objeto", en: "One new, one object" },
+          text: {
+            es: "Ahora con una oportunidad. opp1 no guarda la oportunidad: guarda un enlace que lleva hasta ella. Es la flecha que ves encima.",
+            en: "Now with an opportunity. opp1 does not hold the opportunity: it holds a link that leads to it. That is the arrow you see on top.",
+          },
+          at: [1, 1, 2],
+          objects: [
+            {
+              name: "Opportunity",
+              refs: ["opp1"],
+              fields: [
+                { name: "Name", value: { es: "Acme", en: "Acme" }, fresh: true },
+                { name: "StageName", value: { es: "Prospecting", en: "Prospecting" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "opp2 = opp1 no crea nada", en: "opp2 = opp1 creates nothing" },
+          text: {
+            es: "Copia el enlace, no la oportunidad. Cuenta los new: solo hay uno, así que solo hay un objeto, ahora con dos variables.",
+            en: "It copies the link, not the opportunity. Count the news: there is only one, so there is only one object, now with two variables.",
+          },
+          at: [1, 3, 3],
+          objects: [
+            {
+              name: "Opportunity",
+              refs: ["opp1", "opp2"],
+              fields: [
+                { name: "Name", value: { es: "Acme", en: "Acme" } },
+                { name: "StageName", value: { es: "Prospecting", en: "Prospecting" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿qué imprime?", en: "Your turn: what does it print?" },
+          text: {
+            es: "Cambias la etapa a través de opp2 y luego lees la de opp1. Sigue las flechas antes de responder.",
+            en: "You change the stage through opp2 and then read opp1's. Follow the arrows before you answer.",
+          },
+          at: [1, 4, 5],
+          guess: {
+            options: ["Prospecting", "Closed Won"],
+            answer: 1,
+            right: {
+              es: "Eso es. Las dos variables llegan al mismo objeto: lo que cambias por una se ve por la otra.",
+              en: "That is it. Both variables lead to the same object: what you change through one shows through the other.",
+            },
+            wrong: {
+              es: "Imprime Closed Won. No hay dos oportunidades: opp1 y opp2 llegan al mismo objeto.",
+              en: "It prints Closed Won. There are not two opportunities: opp1 and opp2 lead to the same object.",
+            },
+          },
+          objects: [
+            {
+              name: "Opportunity",
+              refs: ["opp1", "opp2"],
+              fields: [
+                { name: "Name", value: { es: "Acme", en: "Acme" } },
+                { name: "StageName", value: { es: "Closed Won", en: "Closed Won" }, fresh: true, secret: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Una copia de verdad: clone()", en: "A real copy: clone()" },
+          text: {
+            es: "clone() fabrica otro objeto con los mismos valores, como el botón Clonar de un registro. Las listas también lo tienen.",
+            en: "clone() makes another object with the same values, like the Clone button on a record. Lists have it too.",
+          },
+          at: [1, 7, 7],
+          objects: [
+            {
+              name: "Opportunity",
+              refs: ["opp1", "opp2"],
+              fields: [
+                { name: "Name", value: { es: "Acme", en: "Acme" } },
+                { name: "StageName", value: { es: "Closed Won", en: "Closed Won" } },
+              ],
+            },
+            {
+              name: "Opportunity",
+              refs: ["renewal"],
+              fields: [
+                { name: "Name", value: { es: "Acme", en: "Acme" }, fresh: true },
+                { name: "StageName", value: { es: "Closed Won", en: "Closed Won" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Cada una por su lado", en: "Each goes its own way" },
+          text: {
+            es: "Cambias la etapa de renewal y la original no se entera. Es lo que quieres en una renovación que parte de la oportunidad de este año.",
+            en: "You change renewal's stage and the original does not notice. It is what you want for a renewal that starts from this year's opportunity.",
+          },
+          at: [1, 8, 8],
+          objects: [
+            {
+              name: "Opportunity",
+              refs: ["opp1", "opp2"],
+              fields: [
+                { name: "Name", value: { es: "Acme", en: "Acme" } },
+                { name: "StageName", value: { es: "Closed Won", en: "Closed Won" } },
+              ],
+            },
+            {
+              name: "Opportunity",
+              refs: ["renewal"],
+              fields: [
+                { name: "Name", value: { es: "Acme", en: "Acme" } },
+                { name: "StageName", value: { es: "Prospecting", en: "Prospecting" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "¿Es el mismo objeto?", en: "Is it the same object?" },
+          text: {
+            es: "=== pregunta si dos variables llevan al mismo objeto. opp1 === opp2 imprime true. ¿Y opp1 === renewal?",
+            en: "=== asks whether two variables lead to the same object. opp1 === opp2 prints true. And opp1 === renewal?",
+          },
+          at: [1, 9, 10],
+          guess: {
+            options: ["true", "false"],
+            answer: 1,
+            right: {
+              es: "Eso es: clone() creó otro objeto, así que las flechas llevan a sitios distintos.",
+              en: "That is it: clone() created another object, so the arrows lead to different places.",
+            },
+            wrong: {
+              es: "Imprime false: clone() creó otro objeto, así que las flechas llevan a sitios distintos.",
+              en: "It prints false: clone() created another object, so the arrows lead to different places.",
+            },
+          },
+          objects: [
+            {
+              name: "Opportunity",
+              refs: ["opp1", "opp2"],
+              fields: [
+                { name: "Name", value: { es: "Acme", en: "Acme" } },
+                { name: "StageName", value: { es: "Closed Won", en: "Closed Won" } },
+              ],
+            },
+            {
+              name: "Opportunity",
+              refs: ["renewal"],
+              fields: [
+                { name: "Name", value: { es: "Acme", en: "Acme" } },
+                { name: "StageName", value: { es: "Prospecting", en: "Prospecting" } },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "p",
       text: {
         es: "Integer, Decimal, Boolean, Date y String se comportan como valores: puedes copiarlos sin miedo. Los sObjects, las colecciones y las instancias de tus clases se comportan como referencias. Regla práctica: si se creó con new, piensa en enlaces.",
         en: "Integer, Decimal, Boolean, Date and String behave as values: you can copy them without fear. sObjects, collections and instances of your classes behave as references. Rule of thumb: if it was made with new, think in links.",
+      },
+    },
+    {
+      type: "callout",
+      variant: "warn",
+      title: { es: "¿El mismo objeto o dos iguales?", en: "The same object, or two equal ones?" },
+      text: {
+        es: "Para dos sObjects, == compara los valores de sus campos: una copia hecha con clone() es == al original. Si lo que quieres saber es si dos variables apuntan al mismo objeto, Apex tiene ===. opp1 === opp2 es true solo si son la misma pestaña del mismo registro.",
+        en: "For two sObjects, == compares their field values: a copy made with clone() is == to the original. If what you want to know is whether two variables point to the same object, Apex has ===. opp1 === opp2 is true only if they are the same tab of the same record.",
       },
     },
     {
@@ -134,37 +325,6 @@ System.debug(leads[0].Rating);   // Hot`,
     l.Rating = 'Hot';        // changes the lead that is in the list
 }
 System.debug(leads[0].Rating);   // Hot`,
-      },
-    },
-    {
-      type: "h",
-      text: { es: "Cuando necesitas una copia de verdad: clone()", en: "When you need a real copy: clone()" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Si lo que quieres es un segundo registro independiente (una renovación que parte de la oportunidad de este año), pide una copia: original.clone() fabrica un objeto nuevo con los mismos valores. A partir de ahí, cambiar uno no toca el otro. Las listas también tienen clone().",
-        en: "If what you want is a second, independent record — a renewal starting from this year's opportunity — ask for a copy: original.clone() produces a new object with the same values. From then on, changing one does not touch the other. Lists have clone() too.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Opportunity renewal = original.clone();   // otro objeto, mismos valores
-renewal.StageName = 'Prospecting';
-System.debug(original.StageName);           // sigue igual`,
-        en: `Opportunity renewal = original.clone();   // another object, same values
-renewal.StageName = 'Prospecting';
-System.debug(original.StageName);           // unchanged`,
-      },
-    },
-    {
-      type: "callout",
-      variant: "warn",
-      title: { es: "¿El mismo objeto o dos iguales?", en: "The same object, or two equal ones?" },
-      text: {
-        es: "Para dos sObjects, == compara los valores de sus campos: una copia hecha con clone() es == al original. Si lo que quieres saber es si dos variables apuntan al mismo objeto, Apex tiene ===. opp1 === opp2 es true solo si son la misma pestaña del mismo registro.",
-        en: "For two sObjects, == compares their field values: a copy made with clone() is == to the original. If what you want to know is whether two variables point to the same object, Apex has ===. opp1 === opp2 is true only if they are the same tab of the same record.",
       },
     },
     {
@@ -214,6 +374,7 @@ System.debug(accounts[0].Rating); // Hot: it is the same object`,
     {
       type: "callout",
       variant: "tip",
+      fold: true,
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
         es: "El ejemplo del libro (miPunto p3 = p2, y cualquier cambio a través de p2 se ve en p3) funciona exactamente igual en Apex. Lo que cambia es la limpieza: el libro habla del recolector de basura y de finalize(). En Apex no existen destructores ni finalize(); la memoria se libera sola al terminar la transacción. Tu preocupación no es liberarla, sino no pasarte del límite de memoria por transacción, el [[heap]].",
