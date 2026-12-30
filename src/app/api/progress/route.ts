@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
+import { currentAccount } from "@/lib/auth";
 import {
-  getSnapshot,
+  type ChallengePatch,
+  type Draft,
+  type LessonPatch,
   type Store,
+  getSnapshot,
+  mergeProgress,
   patchChallenge,
   patchLesson,
   recordDays,
@@ -12,17 +17,13 @@ import {
   resetModule,
   saveDraft,
 } from "@/lib/db";
-import { supabaseServer } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 /** The signed-in user's store, or null: progress is never reachable without a session. */
 async function userStore(): Promise<Store | null> {
-  const sb = await supabaseServer();
-  const {
-    data: { user },
-  } = await sb.auth.getUser();
-  return user ? { sb, userId: user.id } : null;
+  const account = await currentAccount();
+  return account ? { userId: account.id } : null;
 }
 
 /** YYYY-MM-DD, not more than two days ahead of now (time zones reach +14 h). */
@@ -35,9 +36,9 @@ function validDay(d: unknown): d is string {
 const unauthorized = () => NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
 export async function GET() {
-  const store = await userStore();
-  if (!store) return unauthorized();
   try {
+    const store = await userStore();
+    if (!store) return unauthorized();
     return NextResponse.json(await getSnapshot(store));
   } catch (err) {
     // An error, not an empty snapshot: the client must not read it as "no progress".
@@ -47,14 +48,15 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const store = await userStore();
-  if (!store) return unauthorized();
   const body = (await req.json().catch(() => null)) as any;
   if (!body?.action) {
     return NextResponse.json({ error: "missing action" }, { status: 400 });
   }
 
   try {
+    const store = await userStore();
+    if (!store) return unauthorized();
+
     switch (body.action) {
       case "theory":
         await patchLesson(store, {
@@ -65,20 +67,13 @@ export async function POST(req: Request) {
         break;
 
       case "quiz":
-        await recordQuiz(
-          store,
-          body.lessonId,
-          body.moduleId,
-          body.answers ?? [],
-          body.score ?? 0,
-          body.total ?? 0,
-        );
-        await patchLesson(store, {
+        await recordQuiz(store, {
           lessonId: body.lessonId,
           moduleId: body.moduleId,
-          quizDone: Boolean(body.passed),
-          quizScore: body.score ?? null,
-          quizTotal: body.total ?? null,
+          answers: body.answers ?? [],
+          score: body.score ?? 0,
+          total: body.total ?? 0,
+          passed: Boolean(body.passed),
         });
         break;
 
@@ -92,20 +87,6 @@ export async function POST(req: Request) {
           hintsUsed: body.hintsUsed ?? 0,
           results: body.results ?? null,
         });
-        await saveDraft(
-          store,
-          body.componentId ? `${body.lessonId}::${body.componentId}` : body.lessonId,
-          body.lessonId,
-          body.componentId ?? null,
-          body.code ?? "",
-        );
-        if (body.passed) {
-          await patchLesson(store, {
-            lessonId: body.lessonId,
-            moduleId: body.moduleId,
-            exerciseDone: true,
-          });
-        }
         break;
 
       case "day":
@@ -136,7 +117,12 @@ export async function POST(req: Request) {
       }
 
       case "draft":
-        await saveDraft(store, body.key, body.lessonId, body.componentId ?? null, body.code ?? "");
+        await saveDraft(store, {
+          key: body.key,
+          lessonId: body.lessonId,
+          componentId: body.componentId ?? null,
+          code: body.code ?? "",
+        });
         break;
 
       case "challenge":
@@ -152,9 +138,12 @@ export async function POST(req: Request) {
       // that the server did not. Only "done" flags and better scores are sent,
       // so a merge can add progress but never erase it.
       case "merge": {
+        const lessons: LessonPatch[] = [];
+        const challenges: ChallengePatch[] = [];
+        const drafts: Draft[] = [];
         for (const l of (body.lessons ?? []) as Array<Record<string, any>>) {
           if (typeof l?.lessonId !== "string" || typeof l?.moduleId !== "string") continue;
-          await patchLesson(store, {
+          lessons.push({
             lessonId: l.lessonId,
             moduleId: l.moduleId,
             theoryDone: l.theoryDone ? true : undefined,
@@ -166,7 +155,7 @@ export async function POST(req: Request) {
         }
         for (const c of (body.challenges ?? []) as Array<Record<string, any>>) {
           if (typeof c?.challengeId !== "string") continue;
-          await patchChallenge(store, {
+          challenges.push({
             challengeId: c.challengeId,
             status: c.status,
             passedComponents: Array.isArray(c.passedComponents) ? c.passedComponents : undefined,
@@ -178,15 +167,10 @@ export async function POST(req: Request) {
           const [keyBase, componentId] = key.split("::");
           // a versioned key ("m05-l06@v2") still belongs to lesson m05-l06
           const lessonId = keyBase.split("@")[0];
-          await saveDraft(store, key, lessonId, componentId ?? null, code);
+          drafts.push({ key, lessonId, componentId: componentId ?? null, code });
         }
-        // Last and on its own: a streak problem must not undo the merge above.
-        try {
-          const days = Array.isArray(body.days) ? (body.days as unknown[]).filter(validDay).slice(0, 3650) : [];
-          await recordDays(store, days);
-        } catch (err) {
-          console.error("merge days failed", err);
-        }
+        const days = Array.isArray(body.days) ? (body.days as unknown[]).filter(validDay).slice(0, 3650) : [];
+        await mergeProgress(store, { lessons, challenges, drafts, days });
         break;
       }
 
