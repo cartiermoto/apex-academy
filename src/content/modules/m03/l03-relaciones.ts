@@ -57,12 +57,314 @@ export const l03Relaciones: Lesson = {
       },
     },
     {
-      type: "diagram",
-      id: "m03-relationships",
-      caption: {
-        es: "Hacia el padre, un punto. Hacia los hijos, una consulta dentro de la consulta.",
-        en: "Towards the parent, a dot. Towards the children, a query inside the query.",
-      },
+      type: "livecode",
+      parts: [
+        {
+          file: { es: "Al padre", en: "Parent" },
+          code: {
+            es: `List<Contact> contacts = [
+    SELECT LastName, Account.Name
+    FROM Contact
+    WHERE Account.Industry = 'Retail'
+];
+
+Contact c = contacts[0];
+String company = c.Account.Name;`,
+            en: `List<Contact> contacts = [
+    SELECT LastName, Account.Name
+    FROM Contact
+    WHERE Account.Industry = 'Retail'
+];
+
+Contact c = contacts[0];
+String company = c.Account.Name;`,
+          },
+        },
+        {
+          file: { es: "A los hijos", en: "Children" },
+          code: {
+            es: `List<Account> accounts = [
+    SELECT Name,
+        (SELECT LastName FROM Contacts)
+    FROM Account
+];
+
+Integer ofAcme = accounts[0].Contacts.size();
+Integer ofGlobex = accounts[1].Contacts.size();`,
+            en: `List<Account> accounts = [
+    SELECT Name,
+        (SELECT LastName FROM Contacts)
+    FROM Account
+];
+
+Integer ofAcme = accounts[0].Contacts.size();
+Integer ofGlobex = accounts[1].Contacts.size();`,
+          },
+        },
+        {
+          file: "IN / NOT IN",
+          code: {
+            es: `List<Account> withContacts = [
+    SELECT Name FROM Account
+    WHERE Id IN (SELECT AccountId FROM Contact)
+];
+
+List<Account> withoutContacts = [
+    SELECT Name FROM Account
+    WHERE Id NOT IN (SELECT AccountId FROM Contact)
+];`,
+            en: `List<Account> withContacts = [
+    SELECT Name FROM Account
+    WHERE Id IN (SELECT AccountId FROM Contact)
+];
+
+List<Account> withoutContacts = [
+    SELECT Name FROM Account
+    WHERE Id NOT IN (SELECT AccountId FROM Contact)
+];`,
+          },
+        },
+      ],
+      panel: { es: "En la base de datos y en memoria", en: "In the database and in memory" },
+      steps: [
+        {
+          title: { es: "Un hijo sabe quién es su padre", en: "A child knows its parent" },
+          text: {
+            es: "Cada contacto lleva el Id de su cuenta en AccountId, tu campo de búsqueda. Partimos de Contact.",
+            en: "Every contact carries its account's Id in AccountId, your lookup field. We start from Contact.",
+          },
+          at: [0, 3, 3],
+          objects: [
+            {
+              name: "Contact",
+              db: true,
+              fields: [
+                { name: "Ruiz →", value: { es: "Acme", en: "Acme" } },
+                { name: "Vega →", value: { es: "Acme", en: "Acme" } },
+              ],
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Acme", value: { es: "Retail", en: "Retail" } },
+                { name: "Globex", value: { es: "Banking", en: "Banking" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Un punto sube al padre", en: "One dot goes up to the parent" },
+          text: {
+            es: "Es el mismo Account.Name que escribirías en una fórmula de Contacto. Puedes subir hasta cinco niveles.",
+            en: "It is the same Account.Name you would write in a Contact formula. You can go up as many as five levels.",
+          },
+          at: [0, 2, 2],
+          objects: [
+            {
+              name: "Contact",
+              db: true,
+              fields: [
+                { name: "Ruiz →", value: { es: "Acme", en: "Acme" } },
+                { name: "Vega →", value: { es: "Acme", en: "Acme" } },
+              ],
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Acme", value: { es: "Retail", en: "Retail" } },
+                { name: "Globex", value: { es: "Banking", en: "Banking" } },
+              ],
+            },
+            {
+              name: "contacts",
+              fields: [
+                { name: "[0]", value: { es: "Ruiz · Acme", en: "Ruiz · Acme" } },
+                { name: "[1]", value: { es: "Vega · Acme", en: "Vega · Acme" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "También sirve para filtrar", en: "It works for filtering too" },
+          text: {
+            es: "Como un filtro de informe sobre un campo de la cuenta: solo contactos de cuentas Retail.",
+            en: "Like a report filter on an account field: only contacts of Retail accounts.",
+          },
+          at: [0, 4, 4],
+          objects: [
+            {
+              name: "Contact",
+              db: true,
+              fields: [
+                { name: "Ruiz →", value: { es: "Acme", en: "Acme" } },
+                { name: "Vega →", value: { es: "Acme", en: "Acme" } },
+              ],
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Acme", value: { es: "Retail", en: "Retail" } },
+                { name: "Globex", value: { es: "Banking", en: "Banking" } },
+              ],
+            },
+            {
+              name: "contacts",
+              fields: [
+                { name: "[0]", value: { es: "Ruiz · Acme", en: "Ruiz · Acme" } },
+                { name: "[1]", value: { es: "Vega · Acme", en: "Vega · Acme" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Y así lo lees después", en: "And this is how you read it" },
+          text: {
+            es: "Si un contacto pudiera no tener cuenta, usa c.Account?.Name: con el punto normal saltaría un NullPointerException.",
+            en: "If a contact might have no account, use c.Account?.Name: with the plain dot it would throw a NullPointerException.",
+          },
+          at: [0, 7, 8],
+          objects: [
+            {
+              name: "contacts",
+              fields: [
+                { name: "[0]", value: { es: "Ruiz · Acme", en: "Ruiz · Acme" } },
+                { name: "[1]", value: { es: "Vega · Acme", en: "Vega · Acme" } },
+              ],
+            },
+            {
+              name: "company",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Acme'", en: "'Acme'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Entre paréntesis, bajas a los hijos", en: "In parentheses, you go down" },
+          text: {
+            es: "Es la related list: cada cuenta llega con sus contactos colgando. En el FROM va el nombre de la relación, en plural: Contacts.",
+            en: "It is the related list: each account arrives with its contacts attached. The FROM takes the relationship name, in the plural: Contacts.",
+          },
+          at: [1, 3, 3],
+          objects: [
+            {
+              name: "Contact",
+              db: true,
+              fields: [
+                { name: "Ruiz →", value: { es: "Acme", en: "Acme" } },
+                { name: "Vega →", value: { es: "Acme", en: "Acme" } },
+              ],
+            },
+            {
+              name: "List<Account>",
+              refs: ["accounts"],
+              fields: [
+                { name: "[0]", value: { es: "Acme: Ruiz, Vega", en: "Acme: Ruiz, Vega" } },
+                { name: "[1]", value: { es: "Globex: lista vacía", en: "Globex: empty list" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "IN: solo los que tienen", en: "IN: only those that have some" },
+          text: {
+            es: "Ahora la subconsulta decide qué cuentas entran, no qué cuelga de ellas. Es el filtro cruzado «Cuentas CON contactos».",
+            en: "Now the subquery decides which accounts get in, not what hangs from them. It is the cross filter “Accounts WITH contacts”.",
+          },
+          at: [2, 1, 3],
+          objects: [
+            {
+              name: "Contact",
+              db: true,
+              fields: [
+                { name: "Ruiz →", value: { es: "Acme", en: "Acme" } },
+                { name: "Vega →", value: { es: "Acme", en: "Acme" } },
+              ],
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Acme", value: { es: "Retail", en: "Retail" } },
+                { name: "Globex", value: { es: "Banking", en: "Banking" } },
+              ],
+            },
+            {
+              name: "withContacts",
+              fields: [
+                { name: "[0]", value: { es: "Acme", en: "Acme" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "NOT IN: solo los que no", en: "NOT IN: only those that do not" },
+          text: {
+            es: "El filtro cruzado «SIN». Globex no aparece en ningún contacto, así que es la que sale.",
+            en: "The “WITHOUT” cross filter. No contact mentions Globex, so that is the one that comes out.",
+          },
+          at: [2, 6, 8],
+          objects: [
+            {
+              name: "Contact",
+              db: true,
+              fields: [
+                { name: "Ruiz →", value: { es: "Acme", en: "Acme" } },
+                { name: "Vega →", value: { es: "Acme", en: "Acme" } },
+              ],
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Acme", value: { es: "Retail", en: "Retail" } },
+                { name: "Globex", value: { es: "Banking", en: "Banking" } },
+              ],
+            },
+            {
+              name: "withoutContacts",
+              fields: [
+                { name: "[0]", value: { es: "Globex", en: "Globex" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: una cuenta sin hijos", en: "Your turn: an account with no children" },
+          text: {
+            es: "Volvemos a la consulta de antes. Globex no tiene contactos. ¿Qué vale ofGlobex?",
+            en: "Back to the earlier query. Globex has no contacts. What is ofGlobex?",
+          },
+          at: [1, 7, 8],
+          guess: {
+            options: ["0", "null", "NullPointerException"],
+            answer: 0,
+            right: { es: "Eso es: la lista de hijos llega vacía, no null, y puedes recorrerla sin miedo.", en: "That is it: the list of children arrives empty, not null, and you can loop over it safely." },
+            wrong: { es: "Vale 0: la lista de hijos llega vacía, no null, y puedes recorrerla sin miedo.", en: "It is 0: the list of children arrives empty, not null, and you can loop over it safely." },
+          },
+          objects: [
+            {
+              name: "ofAcme",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "2", en: "2" },
+            },
+            {
+              name: "ofGlobex",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "h",
@@ -77,37 +379,6 @@ export const l03Relaciones: Lesson = {
         en: "When I created a formula on Contact showing its account's industry, I wrote Account.Industry: with a dot I went up the lookup field to the parent. In SOQL it is exactly the same dot, and it works the same way: you can go up to five levels, as in Account.Owner.Manager.Name.",
       },
       voice: "otter",
-    },
-    {
-      type: "code",
-      code: {
-        es: `List<Contact> contacts = [
-    SELECT Id, LastName, Email,
-           Account.Name, Account.Industry,
-           Owner.Name
-    FROM Contact
-    WHERE Account.Industry = 'Retail'
-];
-
-for (Contact c : contacts) {
-    System.debug(c.LastName + ' trabaja en ' + c.Account.Name);
-}`,
-        en: `List<Contact> contacts = [
-    SELECT Id, LastName, Email,
-           Account.Name, Account.Industry,
-           Owner.Name
-    FROM Contact
-    WHERE Account.Industry = 'Retail'
-];
-
-for (Contact c : contacts) {
-    System.debug(c.LastName + ' works at ' + c.Account.Name);
-}`,
-      },
-      caption: {
-        es: "Puedes pedir campos del padre en el SELECT y también filtrar por ellos en el WHERE, como un filtro de informe sobre un campo de la cuenta.",
-        en: "You can ask for parent fields in the SELECT and also filter on them in the WHERE, like a report filter on an account field.",
-      },
     },
     {
       type: "callout",
@@ -162,41 +433,6 @@ for (Contact c : contacts) {
         en: "I understood it by thinking of an account's page: the Contacts related list shows you all its children under the record. A subquery does the same: inside the account's SELECT, in brackets, you ask for the contacts, and each account arrives with its own list of contacts hanging off it.",
       },
       voice: "otter",
-    },
-    {
-      type: "code",
-      code: {
-        es: `List<Account> accounts = [
-    SELECT Id, Name,
-           (SELECT Id, LastName, Email FROM Contacts ORDER BY LastName)
-    FROM Account
-    WHERE Industry = 'Retail'
-];
-
-for (Account a : accounts) {
-    System.debug(a.Name + ' tiene ' + a.Contacts.size() + ' contactos');
-    for (Contact c : a.Contacts) {
-        System.debug('   · ' + c.LastName);
-    }
-}`,
-        en: `List<Account> accounts = [
-    SELECT Id, Name,
-           (SELECT Id, LastName, Email FROM Contacts ORDER BY LastName)
-    FROM Account
-    WHERE Industry = 'Retail'
-];
-
-for (Account a : accounts) {
-    System.debug(a.Name + ' has ' + a.Contacts.size() + ' contacts');
-    for (Contact c : a.Contacts) {
-        System.debug('   · ' + c.LastName);
-    }
-}`,
-      },
-      caption: {
-        es: "a.Contacts es una List<Contact>. Recorrer padres y, dentro, sus hijos es el bucle anidado del Módulo 2, pero aquí sí está justificado: cada interior solo recorre los hijos de esa cuenta.",
-        en: "a.Contacts is a List<Contact>. Looping parents and, inside, their children is the nested loop from Module 2, but here it is justified: each inner loop only walks that account's children.",
-      },
     },
     {
       type: "list",
@@ -460,6 +696,7 @@ List<Account> neverSold = [
     {
       type: "callout",
       variant: "tip",
+      fold: true,
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
         es: "El formulario de facturas del libro busca el cliente con una consulta, y luego, cada vez que pulsas «Agregar», abre otra conexión y lanza otra consulta para cada producto. En SQL clásico, unir tablas se hace con JOIN; en SOQL no existe JOIN. En su lugar, recorres las relaciones que ya definiste en Object Manager: el punto hacia el padre y la subconsulta hacia los hijos. Una factura con todas sus líneas y el nombre del cliente sale en una sola consulta: [SELECT Name, Customer__r.Name, (SELECT Product__r.Name, Quantity__c FROM Lines__r) FROM Invoice__c WHERE Id = :invoiceId]. Una consulta en lugar de una por línea: en el Módulo 4 verás por qué eso es cuestión de supervivencia.",

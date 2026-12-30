@@ -51,25 +51,6 @@ export const l01Variables: Lesson = {
       },
     },
     {
-      type: "code",
-      code: {
-        es: `// Guarda 20 en la caja maxDiscount
-Integer maxDiscount = 20;
-
-// La pide por su nombre: también vale 20
-Integer approvedDiscount = maxDiscount;`,
-        en: `// Keeps 20 in the box maxDiscount
-Integer maxDiscount = 20;
-
-// Asks for it by name: also 20
-Integer approvedDiscount = maxDiscount;`,
-      },
-      caption: {
-        es: "Para eso sirve: si el descuento cambia, lo cambias en un solo sitio, y el resto del código usa el valor nuevo al leer la variable.",
-        en: "That is what it is for: if the discount changes, you change it in one place, and the rest of the code gets the new value by reading the variable.",
-      },
-    },
-    {
       type: "callout",
       variant: "admin",
       title: { es: "Ya las usaste: las variables de Flow", en: "You already used them: Flow variables" },
@@ -78,6 +59,246 @@ Integer approvedDiscount = maxDiscount;`,
         en: "If you have created a Variable resource in Flow Builder, you know the idea: you give it a name and a data type, keep a value there with an Assignment, use it later and, when the flow ends, it is gone. An Apex variable works the same way. This is a simplified parallel, because Apex has more rules about where each variable can be used, which later modules cover.",
       },
       voice: "otter",
+    },
+    {
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `Integer maxDiscount = 20;
+
+String accountName;
+accountName = 'Acme Corp';
+
+maxDiscount = 25;
+Integer approved = maxDiscount;
+
+final Integer MAX_RETRIES = 3;
+
+maxDiscount = 30;
+System.debug(approved);`,
+            en: `Integer maxDiscount = 20;
+
+String accountName;
+accountName = 'Acme Corp';
+
+maxDiscount = 25;
+Integer approved = maxDiscount;
+
+final Integer MAX_RETRIES = 3;
+
+maxDiscount = 30;
+System.debug(approved);`,
+          },
+        },
+      ],
+      empty: { es: "Todavía no hay ninguna variable", en: "No variables yet" },
+      steps: [
+        {
+          title: { es: "Tipo, nombre, igual y valor", en: "Type, name, equals and value" },
+          text: {
+            es: "Integer dice qué cabe dentro, maxDiscount es la etiqueta de la caja, el signo igual mete el valor y 20 es lo que entra. El punto y coma cierra la instrucción.",
+            en: "Integer says what fits inside, maxDiscount is the label on the box, the equals sign puts the value in and 20 is what goes in. The semicolon ends the instruction.",
+          },
+          at: [0, 1, 1],
+          objects: [
+            {
+              name: "maxDiscount",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "20", en: "20" },
+            },
+          ],
+        },
+        {
+          title: { es: "Declarar: una caja vacía", en: "Declaring: an empty box" },
+          text: {
+            es: "Puedes crear la caja sin meter nada dentro. Existe, pero su valor es [[null]]: no hay nada.",
+            en: "You can create the box without putting anything in it. It exists, but its value is [[null]]: there is nothing there.",
+          },
+          at: [0, 3, 3],
+          objects: [
+            {
+              name: "maxDiscount",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "20", en: "20" },
+            },
+            {
+              name: "accountName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+          ],
+        },
+        {
+          title: { es: "Asignar: meter algo dentro", en: "Assigning: putting something in" },
+          text: {
+            es: "El tipo se escribe solo la primera vez: repetirlo aquí no compila. Y tampoco puedes asignar a una variable que nadie declaró.",
+            en: "The type is written only the first time: repeating it here does not compile. Nor can you assign to a variable nobody declared.",
+          },
+          at: [0, 4, 4],
+          objects: [
+            {
+              name: "maxDiscount",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "20", en: "20" },
+            },
+            {
+              name: "accountName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Acme Corp'", en: "'Acme Corp'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Reasignar: otro contenido", en: "Reassigning: new contents" },
+          text: {
+            es: "La caja es la misma y el 20 desaparece. Una variable guarda un solo valor: el último.",
+            en: "The box is the same and the 20 is gone. A variable keeps a single value: the latest one.",
+          },
+          at: [0, 6, 6],
+          objects: [
+            {
+              name: "maxDiscount",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "25", en: "25" },
+            },
+            {
+              name: "accountName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Acme Corp'", en: "'Acme Corp'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Leerla por su nombre", en: "Reading it by its name" },
+          text: {
+            es: "A la derecha del igual, maxDiscount significa «lo que hay ahora en esa caja». approved recibe una copia: 25.",
+            en: "To the right of the equals sign, maxDiscount means “whatever is in that box now”. approved gets a copy: 25.",
+          },
+          at: [0, 7, 7],
+          objects: [
+            {
+              name: "maxDiscount",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "25", en: "25" },
+            },
+            {
+              name: "accountName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Acme Corp'", en: "'Acme Corp'" },
+            },
+            {
+              name: "approved",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "25", en: "25" },
+            },
+          ],
+        },
+        {
+          title: { es: "final: el valor que no cambia", en: "final: the value that never changes" },
+          text: {
+            es: "Es tu campo de solo lectura: si después escribes MAX_RETRIES = 5, no compila. Las constantes van en MAYÚSCULAS_CON_GUIONES para que se vean de lejos.",
+            en: "It is your read-only field: if you later write MAX_RETRIES = 5, it does not compile. Constants go in UPPER_SNAKE_CASE so they stand out.",
+          },
+          at: [0, 9, 9],
+          objects: [
+            {
+              name: "maxDiscount",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "25", en: "25" },
+            },
+            {
+              name: "accountName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Acme Corp'", en: "'Acme Corp'" },
+            },
+            {
+              name: "approved",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "25", en: "25" },
+            },
+            {
+              name: "MAX_RETRIES",
+              fields: [
+                { name: "final Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "3", en: "3" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿qué imprime?", en: "Your turn: what does it print?" },
+          text: {
+            es: "maxDiscount pasa a valer 30. ¿Y approved?",
+            en: "maxDiscount now holds 30. What about approved?",
+          },
+          at: [0, 11, 12],
+          guess: {
+            options: ["30", "25", "null"],
+            answer: 1,
+            right: { es: "Eso es: recibió una copia del 25 y no se entera de lo que le pase después a maxDiscount.", en: "That is it: it got a copy of the 25 and does not notice what happens to maxDiscount later." },
+            wrong: { es: "Imprime 25: recibió una copia y no se entera de lo que le pase después a maxDiscount.", en: "It prints 25: it got a copy and does not notice what happens to maxDiscount later." },
+          },
+          objects: [
+            {
+              name: "maxDiscount",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "30", en: "30" },
+            },
+            {
+              name: "accountName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Acme Corp'", en: "'Acme Corp'" },
+            },
+            {
+              name: "approved",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "25", en: "25" },
+              secret: { es: "?", en: "?" },
+            },
+            {
+              name: "MAX_RETRIES",
+              fields: [
+                { name: "final Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "3", en: "3" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "h",
@@ -110,66 +331,6 @@ Integer approvedDiscount = maxDiscount;`,
     },
     {
       type: "h",
-      text: { es: "Las cuatro partes de una declaración", en: "The four parts of a declaration" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Una declaración completa tiene el tipo, el nombre, el signo igual y el valor. Y termina en punto y coma, que en Apex significa «esta instrucción se ha acabado».",
-        en: "A complete declaration has the type, the name, an equals sign and the value. And it ends in a semicolon, which in Apex means “this instruction is finished”.",
-      },
-    },
-    {
-      type: "diagram",
-      id: "m01-variable-anatomy",
-      caption: {
-        es: "Cada parte responde a una pregunta distinta. Si te falta una, el código no compila.",
-        en: "Each part answers a different question. Miss one and the code does not compile.",
-      },
-    },
-    {
-      type: "scene3d",
-      id: "m01-3d-variable",
-      caption: { es: "Mete un valor en la caja: solo entra si es del tipo de la etiqueta.", en: "Put a value in the box: it only goes in if it matches the label's type." },
-    },
-    {
-      type: "code",
-      code: {
-        es: `// Declaración con valor inicial
-Integer maxDiscount = 20;
-
-// Declarar ahora, asignar después
-String accountName;
-accountName = 'Acme Corp';
-
-// Reasignar: la caja es la misma, el contenido cambia
-maxDiscount = 25;`,
-        en: `// Declaration with an initial value
-Integer maxDiscount = 20;
-
-// Declare now, assign later
-String accountName;
-accountName = 'Acme Corp';
-
-// Reassign: same box, different contents
-maxDiscount = 25;`,
-      },
-      caption: {
-        es: "El tipo solo se escribe la primera vez. Repetirlo al reasignar es un error de compilación.",
-        en: "The type is written only the first time. Repeating it when reassigning is a compile error.",
-      },
-    },
-    {
-      type: "callout",
-      variant: "warn",
-      title: { es: "Declarar y asignar no son lo mismo", en: "Declaring and assigning are not the same" },
-      text: {
-        es: "Declarar es crear la caja. Asignar es meter algo dentro. Puedes declarar sin asignar (la variable existe y está vacía), pero no puedes asignar a algo que no has declarado: Apex no crea variables sobre la marcha.",
-        en: "Declaring creates the box. Assigning puts something in it. You can declare without assigning (the variable exists and is empty), but you cannot assign to something you never declared: Apex does not invent variables on the fly.",
-      },
-    },
-    {
-      type: "h",
       text: { es: "El tipo es una promesa", en: "The type is a promise" },
     },
     {
@@ -178,6 +339,11 @@ maxDiscount = 25;`,
         es: "Cuando escribes Integer delante de un nombre, le estás prometiendo a la plataforma que ahí solo habrá números enteros. Si más adelante intentas meter texto, el código ni siquiera llega a ejecutarse: falla al [[compilar]], igual que Salesforce te impide guardar «N/A» en un campo Number.",
         en: "When you write Integer before a name, you are promising the platform that only whole numbers will live there. If you later try to put text in, the code never even runs: it fails to [[compilar|compile]], just as Salesforce refuses to save “N/A” into a Number field.",
       },
+    },
+    {
+      type: "scene3d",
+      id: "m01-3d-variable",
+      caption: { es: "Mete un valor en la caja: solo entra si es del tipo de la etiqueta.", en: "Put a value in the box: it only goes in if it matches the label's type." },
     },
     {
       type: "h",
@@ -210,30 +376,6 @@ maxDiscount = 25;`,
     },
     {
       type: "h",
-      text: { es: "Variables que no cambian", en: "Variables that never change" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Si un valor no debe cambiar nunca (un porcentaje fijo, un nombre de estado), se declara con final. Es el equivalente a un campo de solo lectura: intentar reasignarlo es un error de compilación, no una sorpresa en ejecución.",
-        en: "If a value must never change — a fixed percentage, a status name — declare it final. It is the equivalent of a read-only field: trying to reassign it is a compile error, not a runtime surprise.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `final Integer MAX_RETRIES = 3;
-MAX_RETRIES = 5;   // ❌ no compila: es final`,
-        en: `final Integer MAX_RETRIES = 3;
-MAX_RETRIES = 5;   // ❌ does not compile: it is final`,
-      },
-      caption: {
-        es: "Las constantes se escriben en MAYÚSCULAS_CON_GUIONES para que se vean de lejos.",
-        en: "Constants are written in UPPER_SNAKE_CASE so they stand out at a glance.",
-      },
-    },
-    {
-      type: "h",
       text: { es: "Qué tipo elegir: contar, dinero y sí o no", en: "Which type to pick: counts, money and yes or no" },
     },
     {
@@ -245,35 +387,225 @@ MAX_RETRIES = 5;   // ❌ does not compile: it is final`,
       },
     },
     {
-      type: "h",
-      text: { es: "Integer y Long: contar cosas", en: "Integer and Long: counting things" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Integer guarda números enteros entre unos -2.100 millones y +2.100 millones. Sirve para todo lo que se cuenta en unidades: contactos, días, intentos, posiciones. Cuando ese rango se queda corto (milisegundos desde 1970, identificadores de un sistema externo) se usa Long, que se escribe con una L al final.",
-        en: "Integer holds whole numbers between roughly -2.1 billion and +2.1 billion. It covers everything counted in units: contacts, days, attempts, positions. When that range is not enough — milliseconds since 1970, identifiers from an external system — you use Long, written with a trailing L.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Integer daysOpen = 47;
-Long externalRecordId = 9000000000L;   // la L es obligatoria`,
-        en: `Integer daysOpen = 47;
-Long externalRecordId = 9000000000L;   // the L is mandatory`,
-      },
-    },
-    {
-      type: "h",
-      text: { es: "Decimal: el tipo del dinero", en: "Decimal: the money type" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Decimal guarda decimales de forma exacta, cifra a cifra. Es el tipo que Salesforce te devuelve cuando lees un campo Currency, y es el único en el que deberías pensar cuando hay importes de por medio. Double también guarda decimales, pero de forma aproximada, en [[binario]]: perfecto para cálculos científicos y pésimo para facturas.",
-        en: "Decimal stores decimals exactly, digit by digit. It is the type Salesforce hands you when you read a Currency field, and the only one you should consider when money is involved. Double also stores decimals, but approximately, in [[binario|binary]]: perfect for scientific maths and terrible for invoices.",
-      },
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `Integer daysOpen = 47;
+Long externalId = 9000000000L;
+
+Decimal unitPrice = 19.99;
+Decimal total = unitPrice * 3;
+
+Boolean isRenewal = true;
+Boolean hasDiscount;
+
+Integer won = 7;
+Integer played = 2;
+Decimal ratioA = won / played;
+Decimal ratioB = Decimal.valueOf(won) / played;`,
+            en: `Integer daysOpen = 47;
+Long externalId = 9000000000L;
+
+Decimal unitPrice = 19.99;
+Decimal total = unitPrice * 3;
+
+Boolean isRenewal = true;
+Boolean hasDiscount;
+
+Integer won = 7;
+Integer played = 2;
+Decimal ratioA = won / played;
+Decimal ratioB = Decimal.valueOf(won) / played;`,
+          },
+        },
+      ],
+      empty: { es: "Todavía no hay ninguna variable", en: "No variables yet" },
+      steps: [
+        {
+          title: { es: "Integer: contar cosas", en: "Integer: counting things" },
+          text: {
+            es: "Números enteros entre unos -2.100 y +2.100 millones: contactos, días, intentos, posiciones.",
+            en: "Whole numbers between roughly -2.1 and +2.1 billion: contacts, days, attempts, positions.",
+          },
+          at: [0, 1, 1],
+          objects: [
+            {
+              name: "daysOpen",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "47", en: "47" },
+            },
+          ],
+        },
+        {
+          title: { es: "Long: cuando Integer se queda corto", en: "Long: when Integer is too small" },
+          text: {
+            es: "Para milisegundos o identificadores de otros sistemas. La L del final es obligatoria.",
+            en: "For milliseconds or identifiers from other systems. The trailing L is mandatory.",
+          },
+          at: [0, 2, 2],
+          objects: [
+            {
+              name: "daysOpen",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "47", en: "47" },
+            },
+            {
+              name: "externalId",
+              fields: [
+                { name: "Long", value: { es: "", en: "" } },
+              ],
+              result: { es: "9000000000", en: "9000000000" },
+            },
+          ],
+        },
+        {
+          title: { es: "Decimal: el tipo del dinero", en: "Decimal: the money type" },
+          text: {
+            es: "Guarda los decimales exactos, cifra a cifra, y es lo que recibes al leer un campo Currency. Double también guarda decimales, pero aproximados: para mediciones, nunca para facturas.",
+            en: "It stores decimals exactly, digit by digit, and it is what you get when you read a Currency field. Double also stores decimals, but approximately: for measurements, never for invoices.",
+          },
+          at: [0, 4, 5],
+          objects: [
+            {
+              name: "unitPrice",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "19.99", en: "19.99" },
+            },
+            {
+              name: "total",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "59.97", en: "59.97" },
+            },
+          ],
+        },
+        {
+          title: { es: "Boolean: tu checkbox", en: "Boolean: your checkbox" },
+          text: {
+            es: "true o false, sin comillas. Se nombra como una pregunta de sí o no: isRenewal.",
+            en: "true or false, with no quotes. Name it like a yes or no question: isRenewal.",
+          },
+          at: [0, 7, 7],
+          objects: [
+            {
+              name: "isRenewal",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "true", en: "true" },
+            },
+          ],
+        },
+        {
+          title: { es: "Pero con un tercer estado", en: "But with a third state" },
+          text: {
+            es: "Un checkbox de la base de datos nunca está vacío. Un Boolean al que nadie le dio valor no es false: es [[null]], «no se sabe».",
+            en: "A checkbox in the database is never empty. A Boolean nobody gave a value to is not false: it is [[null]], “unknown”.",
+          },
+          at: [0, 8, 8],
+          objects: [
+            {
+              name: "isRenewal",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "true", en: "true" },
+            },
+            {
+              name: "hasDiscount",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+          ],
+        },
+        {
+          title: { es: "Dividir dos Integer corta", en: "Dividing two Integers truncates" },
+          text: {
+            es: "7 entre 2 da 3: Apex se queda con la parte entera, sin redondear ni avisar. Que ratioA sea Decimal no lo salva, porque la división ya ocurrió entre enteros.",
+            en: "7 divided by 2 gives 3: Apex keeps the whole part, without rounding or warning you. Making ratioA a Decimal does not save it, because the division already happened between integers.",
+          },
+          at: [0, 10, 12],
+          objects: [
+            {
+              name: "won",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "7", en: "7" },
+            },
+            {
+              name: "played",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "2", en: "2" },
+            },
+            {
+              name: "ratioA",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "3", en: "3" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿y ahora?", en: "Your turn: and now?" },
+          text: {
+            es: "Esta vez uno de los dos se convierte a Decimal antes de dividir (lo verás a fondo en la lección 4). ¿Cuánto vale ratioB?",
+            en: "This time one of the two becomes a Decimal before dividing (lesson 4 covers it in depth). What is ratioB?",
+          },
+          at: [0, 13, 13],
+          guess: {
+            options: ["3", "3.5", "4"],
+            answer: 1,
+            right: { es: "Eso es: con un Decimal en la cuenta, Apex conserva los decimales.", en: "That is it: with a Decimal in the sum, Apex keeps the decimals." },
+            wrong: { es: "Vale 3.5: con un Decimal en la cuenta, Apex conserva los decimales.", en: "It is 3.5: with a Decimal in the sum, Apex keeps the decimals." },
+          },
+          objects: [
+            {
+              name: "won",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "7", en: "7" },
+            },
+            {
+              name: "played",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "2", en: "2" },
+            },
+            {
+              name: "ratioA",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "3", en: "3" },
+            },
+            {
+              name: "ratioB",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "3.5", en: "3.5" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "callout",
@@ -282,71 +614,6 @@ Long externalRecordId = 9000000000L;   // the L is mandatory`,
       text: {
         es: "Un Double guarda 0,1 como «lo más cerca de 0,1 que se puede llegar en binario». Sumando muchos de esos «casi» acabas con un total que se desvía un céntimo, y ese céntimo aparece en un informe que alguien firma. Decimal no tiene ese problema porque guarda el número tal cual lo escribiste.",
         en: "A Double stores 0.1 as “the closest thing to 0.1 binary can reach”. Add enough of those near-misses and the total drifts by a cent — and that cent shows up in a report someone signs. Decimal has no such problem, because it stores the number exactly as you wrote it.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Decimal unitPrice = 19.99;
-Decimal taxRate = 0.21;
-Decimal total = unitPrice * 3;    // 59.97, exacto
-
-Double temperature = 36.6;        // medición, no dinero`,
-        en: `Decimal unitPrice = 19.99;
-Decimal taxRate = 0.21;
-Decimal total = unitPrice * 3;    // 59.97, exact
-
-Double temperature = 36.6;        // a measurement, not money`,
-      },
-    },
-    {
-      type: "h",
-      text: { es: "La trampa de la división entre enteros", en: "The integer division trap" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Cuando divides dos Integer, Apex responde con un Integer: se queda con la parte entera y tira los decimales sin avisar. No redondea, corta. Es un error muy común en quien viene de fórmulas, donde 7/2 siempre da 3,5.",
-        en: "When you divide two Integers, Apex answers with an Integer: it keeps the whole part and throws the decimals away without warning. It does not round, it truncates. This is the number-one gotcha for anyone coming from formulas, where 7/2 always gives 3.5.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Integer won = 7;
-Integer total = 2;
-
-Decimal ratioA = won / total;                   // 3   ← ya se perdió antes de guardar
-Decimal ratioB = Decimal.valueOf(won) / total;  // 3.5 ← uno de los dos es Decimal`,
-        en: `Integer won = 7;
-Integer total = 2;
-
-Decimal ratioA = won / total;                   // 3   ← lost before it was ever stored
-Decimal ratioB = Decimal.valueOf(won) / total;  // 3.5 ← one of the two is a Decimal`,
-      },
-      caption: {
-        es: "Declarar el resultado como Decimal no salva nada: la división ya ocurrió entre enteros. Convertir uno de los dos antes de dividir tiene nombre (conversión de tipos) y está en la lección 4; por ahora quédate con el síntoma.",
-        en: "Declaring the result as a Decimal saves nothing: the division already happened between integers. Converting one operand before dividing has a name — type conversion — and it is in lesson 4; for now, just note the symptom.",
-      },
-    },
-    {
-      type: "h",
-      text: { es: "Boolean: el checkbox, con un matiz", en: "Boolean: the checkbox, with a twist" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Boolean guarda true o false, igual que un checkbox. El matiz es que un Boolean declarado y no asignado no vale false: vale [[null]], que es un tercer estado («no se sabe») del que hablaremos en detalle más adelante. Un checkbox en la base de datos nunca está vacío; una variable Boolean en memoria sí puede estarlo.",
-        en: "Boolean holds true or false, like a checkbox. The twist is that a Boolean that was declared but never assigned is not false: it is [[null]], a third state meaning “unknown”, which gets its own sub-lesson later. A checkbox in the database is never empty; a Boolean variable in memory can be.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Boolean isRenewal = true;
-Boolean hasDiscount;        // null, no false`,
-        en: `Boolean isRenewal = true;
-Boolean hasDiscount;        // null, not false`,
       },
     },
     {

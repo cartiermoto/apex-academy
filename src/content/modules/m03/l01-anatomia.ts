@@ -64,57 +64,220 @@ export const l01Anatomia: Lesson = {
       voice: "otter",
     },
     {
-      type: "h",
-      text: { es: "La consulta más pequeña", en: "The smallest query" },
-    },
-    {
-      type: "code",
-      code: {
-        es: `List<Account> accounts = [SELECT Id, Name, Industry FROM Account];
-
-for (Account a : accounts) {
-    System.debug(a.Name + ' · ' + a.Industry);
-}`,
-        en: `List<Account> accounts = [SELECT Id, Name, Industry FROM Account];
-
-for (Account a : accounts) {
-    System.debug(a.Name + ' · ' + a.Industry);
-}`,
-      },
-      caption: {
-        es: "Los corchetes le dicen a Apex «esto es una consulta». El resultado ya es una List<Account>: la recorres con el for del Módulo 2.",
-        en: "The square brackets tell Apex “this is a query”. The result is already a List<Account>: you loop it with the for from Module 2.",
-      },
-    },
-    {
-      type: "diagram",
-      id: "m03-anatomy",
-      caption: { es: "Cada pieza de la consulta tiene su equivalente en el constructor de informes.", en: "Each piece of the query has its equivalent in the report builder." },
-    },
-    {
-      type: "list",
-      items: [
+      type: "livecode",
+      parts: [
         {
-          es: "SELECT: los campos, separados por comas. Usa el nombre de API (Industry, Rating__c), no la etiqueta.",
-          en: "SELECT: the fields, comma-separated. Use the API name (Industry, Rating__c), not the label.",
-        },
-        { es: "FROM: un solo objeto, también por su nombre de API (Account, Invoice__c).", en: "FROM: a single object, also by its API name (Account, Invoice__c)." },
-        {
-          es: "El Id siempre viene, lo pidas o no. Pídelo igualmente: deja claro que lo usarás.",
-          en: "The Id always comes back, whether you ask for it or not. Ask anyway: it makes clear you will use it.",
+          file: "Execute Anonymous",
+          code: {
+            es: `List<Account> accounts = [
+    SELECT Id, Name, Industry
+    FROM Account
+    WHERE Industry = 'Retail'
+    ORDER BY Name
+    LIMIT 2
+];
+
+Account first = accounts[0];
+System.debug(first.Phone);`,
+            en: `List<Account> accounts = [
+    SELECT Id, Name, Industry
+    FROM Account
+    WHERE Industry = 'Retail'
+    ORDER BY Name
+    LIMIT 2
+];
+
+Account first = accounts[0];
+System.debug(first.Phone);`,
+          },
         },
       ],
-    },
-    {
-      type: "h",
-      text: { es: "Solo ves lo que pediste", en: "You only see what you asked for" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Si consultas SELECT Id, Name y luego lees a.Phone, Apex no va a buscarlo por ti: lanza una [[excepcion|excepción]] SObjectException que dice que el campo se consultó sin incluirlo en el SELECT. No hay «SELECT *» en SOQL: pides campo a campo. Es una ventaja, no una molestia: cada campo que traes ocupa memoria de la [[transaccion|transacción]].",
-        en: "If you query SELECT Id, Name and then read a.Phone, Apex does not go and fetch it for you: it throws an SObjectException saying the field was retrieved without being queried in the SELECT. There is no “SELECT *” in SOQL: you ask field by field. It is an advantage, not a nuisance: every field you bring back takes memory in the [[transaccion|transaction]].",
-      },
+      panel: { es: "En la base de datos y en memoria", en: "In the database and in memory" },
+      steps: [
+        {
+          title: { es: "FROM: tu Report Type", en: "FROM: your Report Type" },
+          text: {
+            es: "Los corchetes dicen «esto es una consulta». Empieza a leerla por FROM: de qué objeto salen los registros, con su nombre de API.",
+            en: "The square brackets say “this is a query”. Start reading at FROM: which object the records come from, by its API name.",
+          },
+          at: [0, 3, 3],
+          objects: [
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Globex", value: { es: "Retail", en: "Retail" } },
+                { name: "Acme", value: { es: "Retail", en: "Retail" } },
+                { name: "Initech", value: { es: "Banking", en: "Banking" } },
+                { name: "Nimbus", value: { es: "Retail", en: "Retail" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "WHERE: el filtro", en: "WHERE: the filter" },
+          text: {
+            es: "Solo pasan las cuentas de Retail. Dentro de los corchetes se compara con un solo =: es otro lenguaje.",
+            en: "Only the Retail accounts get through. Inside the brackets you compare with a single =: it is another language.",
+          },
+          at: [0, 4, 4],
+          objects: [
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Globex", value: { es: "Retail", en: "Retail" } },
+                { name: "Acme", value: { es: "Retail", en: "Retail" } },
+                { name: "Initech", value: { es: "Banking", en: "Banking" } },
+                { name: "Nimbus", value: { es: "Retail", en: "Retail" } },
+              ],
+            },
+            {
+              name: { es: "Resultado", en: "Result" },
+              fields: [
+                { name: "Globex", value: { es: "Retail", en: "Retail" }, fresh: true },
+                { name: "Acme", value: { es: "Retail", en: "Retail" }, fresh: true },
+                { name: "Nimbus", value: { es: "Retail", en: "Retail" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "ORDER BY: en qué orden", en: "ORDER BY: in which order" },
+          text: {
+            es: "Por nombre, de la A a la Z. Si no lo pides, el orden no está garantizado.",
+            en: "By name, from A to Z. If you do not ask for it, the order is not guaranteed.",
+          },
+          at: [0, 5, 5],
+          objects: [
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Globex", value: { es: "Retail", en: "Retail" } },
+                { name: "Acme", value: { es: "Retail", en: "Retail" } },
+                { name: "Initech", value: { es: "Banking", en: "Banking" } },
+                { name: "Nimbus", value: { es: "Retail", en: "Retail" } },
+              ],
+            },
+            {
+              name: { es: "Resultado", en: "Result" },
+              fields: [
+                { name: "Acme", value: { es: "Retail", en: "Retail" } },
+                { name: "Globex", value: { es: "Retail", en: "Retail" } },
+                { name: "Nimbus", value: { es: "Retail", en: "Retail" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "LIMIT: cuántas como mucho", en: "LIMIT: how many at most" },
+          text: {
+            es: "Se queda con las dos primeras de ese orden.",
+            en: "It keeps the first two in that order.",
+          },
+          at: [0, 6, 6],
+          objects: [
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Globex", value: { es: "Retail", en: "Retail" } },
+                { name: "Acme", value: { es: "Retail", en: "Retail" } },
+                { name: "Initech", value: { es: "Banking", en: "Banking" } },
+                { name: "Nimbus", value: { es: "Retail", en: "Retail" } },
+              ],
+            },
+            {
+              name: { es: "Resultado", en: "Result" },
+              fields: [
+                { name: "Acme", value: { es: "Retail", en: "Retail" } },
+                { name: "Globex", value: { es: "Retail", en: "Retail" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "SELECT: las columnas", en: "SELECT: the columns" },
+          text: {
+            es: "De cada fila, solo estos campos viajan a tu código. No existe «SELECT *»: se piden uno a uno. El Id viene siempre, pero pídelo igual.",
+            en: "From each row, only these fields travel to your code. There is no “SELECT *”: you ask one by one. The Id always comes, but ask for it anyway.",
+          },
+          at: [0, 2, 2],
+          objects: [
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Globex", value: { es: "Retail", en: "Retail" } },
+                { name: "Acme", value: { es: "Retail", en: "Retail" } },
+                { name: "Initech", value: { es: "Banking", en: "Banking" } },
+                { name: "Nimbus", value: { es: "Retail", en: "Retail" } },
+              ],
+            },
+            {
+              name: { es: "Resultado", en: "Result" },
+              fields: [
+                { name: "Id, Name, Industry", value: { es: "", en: "" } },
+                { name: "× 2", value: { es: "filas", en: "rows" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Y llega como una lista", en: "And it arrives as a list" },
+          text: {
+            es: "Ya es una List<Account> normal, en memoria: la recorres con el for del Módulo 2.",
+            en: "It is now an ordinary List<Account>, in memory: you go through it with the for from Module 2.",
+          },
+          at: [0, 1, 1],
+          objects: [
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Globex", value: { es: "Retail", en: "Retail" } },
+                { name: "Acme", value: { es: "Retail", en: "Retail" } },
+                { name: "Initech", value: { es: "Banking", en: "Banking" } },
+                { name: "Nimbus", value: { es: "Retail", en: "Retail" } },
+              ],
+            },
+            {
+              name: "List<Account>",
+              refs: ["accounts"],
+              fields: [
+                { name: "[0]", value: { es: "Acme · Retail", en: "Acme · Retail" } },
+                { name: "[1]", value: { es: "Globex · Retail", en: "Globex · Retail" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿y el teléfono?", en: "Your turn: and the phone?" },
+          text: {
+            es: "Acme tiene un teléfono en su ficha. ¿Qué pasa al leer first.Phone?",
+            en: "Acme has a phone on its record. What happens when reading first.Phone?",
+          },
+          at: [0, 9, 10],
+          guess: {
+            options: ["null", "''", "SObjectException"],
+            answer: 2,
+            right: { es: "Eso es: Phone no está en el SELECT, y Apex no va a buscarlo por ti: avisa de que el campo no se consultó.", en: "That is it: Phone is not in the SELECT, and Apex will not fetch it for you: it tells you the field was not queried." },
+            wrong: { es: "Salta un SObjectException: Phone no está en el SELECT y Apex no va a buscarlo por ti.", en: "It throws an SObjectException: Phone is not in the SELECT and Apex will not fetch it for you." },
+          },
+          objects: [
+            {
+              name: "Account",
+              refs: ["first"],
+              fields: [
+                { name: "Id", value: { es: "001…", en: "001…" } },
+                { name: "Name", value: { es: "'Acme'", en: "'Acme'" } },
+                { name: "Industry", value: { es: "'Retail'", en: "'Retail'" } },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "h",
@@ -157,6 +320,7 @@ if (!found.isEmpty()) {
     {
       type: "callout",
       variant: "tip",
+      fold: true,
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
         es: "En la capa de datos del libro, consultar clientes cuesta cinco pasos: cargar un driver con Class.forName, abrir una conexión con usuario y contraseña, crear un Statement, lanzar el texto \"SELECT * FROM clientes\" y recorrer un ResultSet pidiendo cada columna con getString(\"nomcli\"). En Apex no hay driver, ni conexión, ni contraseña: ya estás dentro de la base de datos. La consulta va entre corchetes, el compilador comprueba que el objeto y los campos existen al guardar, y el resultado ya llega como registros con sus campos (a.Name), no como texto que tienes que leer columna a columna.",

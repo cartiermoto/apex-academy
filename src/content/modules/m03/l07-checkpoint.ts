@@ -187,6 +187,7 @@ export const l07Checkpoint: Lesson = {
     {
       type: "callout",
       variant: "tip",
+      fold: true,
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
         es: "Resumen de lo que no traduces de la capa de datos del libro: el driver ODBC y la conexión con usuario y contraseña (en Apex ya estás dentro); SELECT * (pides campo a campo); recorrer la tabla entera para encontrar una fila (usa WHERE); JOIN (recorres relaciones); y concatenar valores en la consulta (usa :variable). Lo que sí se mantiene es la idea de separar la capa de datos del resto: en el Módulo 7 la verás convertida en clases de servicio.",

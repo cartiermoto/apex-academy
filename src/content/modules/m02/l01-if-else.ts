@@ -61,77 +61,212 @@ export const l01IfElse: Lesson = {
       voice: "otter",
     },
     {
-      type: "h",
-      text: { es: "Anatomía de un if", en: "Anatomy of an if" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Un if tiene tres piezas: la palabra if, una condición entre paréntesis que vale true o false, y un [[bloque]] entre llaves con lo que se hace cuando es true. Si la condición es false, el bloque entero se salta y el código sigue debajo.",
-        en: "An if has three pieces: the word if, a condition in brackets that evaluates to true or false, and a [[bloque|block]] in braces with what to do when it is true. If the condition is false, the whole block is skipped and the code carries on below.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Decimal amount = 150000;
+      type: "livecode",
+      parts: [
+        {
+          file: "if / else",
+          code: {
+            es: `Decimal amount = 150000;
 
 if (amount >= 100000) {
     System.debug('Avisar a dirección');
 }
-System.debug('Esta línea se ejecuta siempre');`,
-        en: `Decimal amount = 150000;
 
-if (amount >= 100000) {
-    System.debug('Alert management');
-}
-System.debug('This line always runs');`,
-      },
-      caption: {
-        es: "Las líneas dentro de las llaves van sangradas cuatro espacios: no cambia nada para Apex, pero hace visible qué depende de la condición.",
-        en: "Lines inside the braces are indented four spaces: it changes nothing for Apex, but it makes visible what depends on the condition.",
-      },
-    },
-    {
-      type: "h",
-      text: { es: "else: la salida por defecto", en: "else: the default outcome" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "else no lleva condición: recoge todo lo que no entró en el if. De las dos ramas se ejecuta siempre exactamente una, nunca las dos y nunca ninguna.",
-        en: "else takes no condition: it catches everything that did not get into the if. Of the two branches exactly one always runs, never both and never neither.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `String approver;
-
-if (amount >= 100000) {
-    approver = 'Director comercial';
+String approver;
+if (amount >= 50000) {
+    approver = 'Director';
 } else {
     approver = 'Jefe de equipo';
 }`,
-        en: `String approver;
+            en: `Decimal amount = 150000;
 
 if (amount >= 100000) {
-    approver = 'Sales director';
+    System.debug('Tell management');
+}
+
+String approver;
+if (amount >= 50000) {
+    approver = 'Director';
 } else {
     approver = 'Team lead';
 }`,
-      },
+          },
+        },
+        {
+          file: "else if",
+          code: {
+            es: `Decimal amount = 150000;
+String tier;
+
+if (amount >= 10000) {
+    tier = 'Bronce';
+} else if (amount >= 100000) {
+    tier = 'Oro';
+}
+System.debug(tier);`,
+            en: `Decimal amount = 150000;
+String tier;
+
+if (amount >= 10000) {
+    tier = 'Bronze';
+} else if (amount >= 100000) {
+    tier = 'Gold';
+}
+System.debug(tier);`,
+          },
+        },
+      ],
+      empty: { es: "Todavía no hay ninguna variable", en: "No variables yet" },
+      steps: [
+        {
+          title: { es: "Una pregunta de sí o no", en: "A yes or no question" },
+          text: {
+            es: "Entre paréntesis va la condición, y siempre vale true o false. ¿150000 es mayor o igual que 100000? Sí: true.",
+            en: "The condition goes in parentheses, and it is always true or false. Is 150000 greater than or equal to 100000? Yes: true.",
+          },
+          at: [0, 1, 3],
+          objects: [
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "150000", en: "150000" },
+            },
+          ],
+        },
+        {
+          title: { es: "Si es true, entra en las llaves", en: "If true, it goes inside the braces" },
+          text: {
+            es: "Lo que hay entre { y } es el [[bloque]] que cuelga de la condición. Si fuera false, Apex lo saltaría entero y seguiría debajo.",
+            en: "What sits between { and } is the [[bloque|block]] that hangs from the condition. Were it false, Apex would skip it whole and carry on below.",
+          },
+          at: [0, 4, 5],
+          objects: [
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "150000", en: "150000" },
+            },
+            {
+              name: "Debug",
+              fields: [
+                { name: { es: "en el log", en: "in the log" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "Avisar a dirección", en: "Tell management" },
+            },
+          ],
+        },
+        {
+          title: { es: "La variable se declara fuera", en: "The variable is declared outside" },
+          text: {
+            es: "Está aquí a propósito: lo que se declara dentro de unas llaves desaparece al cerrarlas. Eso es su [[ambito|ámbito]].",
+            en: "It is here on purpose: whatever is declared inside braces is gone when they close. That is its [[ambito|scope]].",
+          },
+          at: [0, 7, 7],
+          objects: [
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "150000", en: "150000" },
+            },
+            {
+              name: "approver",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+          ],
+        },
+        {
+          title: { es: "Gana la primera rama", en: "The first branch wins" },
+          text: {
+            es: "150000 supera los 50000, así que approver recibe 'Director'.",
+            en: "150000 is over 50000, so approver gets 'Director'.",
+          },
+          at: [0, 8, 9],
+          objects: [
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "150000", en: "150000" },
+            },
+            {
+              name: "approver",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Director'", en: "'Director'" },
+            },
+          ],
+        },
+        {
+          title: { es: "else: la salida por defecto", en: "else: the default outcome" },
+          text: {
+            es: "No lleva condición: recoge todo lo que no entró arriba. De las dos ramas se ejecuta siempre una, nunca las dos. Esta vez, else se salta.",
+            en: "It takes no condition: it catches everything that did not get in above. Of the two branches exactly one always runs, never both. This time, else is skipped.",
+          },
+          at: [0, 10, 12],
+          objects: [
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "150000", en: "150000" },
+            },
+            {
+              name: "approver",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Director'", en: "'Director'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿Oro o Bronce?", en: "Your turn: Gold or Bronze?" },
+          text: {
+            es: "Con else if hay varias salidas, y Apex las mira de arriba abajo. ¿Qué nivel sale para 150000?",
+            en: "With else if there are several outcomes, and Apex checks them from top to bottom. Which tier comes out for 150000?",
+          },
+          at: [1, 4, 8],
+          guess: {
+            options: ["if", "else if", "null"],
+            answer: 0,
+            right: { es: "Eso es: entra en la primera condición que se cumple, Bronce, y ya no mira más. Con rangos, empieza siempre por el más alto.", en: "That is it: it takes the first condition that holds, Bronze, and looks no further. With ranges, always start with the highest." },
+            wrong: { es: "Sale la primera, Bronce: es la primera condición que se cumple y Apex ya no mira más. Con rangos, empieza por el más alto.", en: "The first one, Bronze: it is the first condition that holds and Apex looks no further. With ranges, start with the highest." },
+          },
+          objects: [
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "150000", en: "150000" },
+            },
+            {
+              name: "tier",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Bronce'", en: "'Bronze'" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "h",
       text: { es: "else if: varias salidas, en orden", en: "else if: several outcomes, in order" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Cuando hay más de dos casos encadenas else if. Apex evalúa las condiciones de arriba abajo y entra en la primera que se cumple; las demás ni se miran. Es la misma regla que el orden de las salidas en un Decision de Flow, y es la fuente del error más común con else if.",
-        en: "When there are more than two cases you chain else if. Apex evaluates the conditions top to bottom and enters the first one that holds; the rest are not even looked at. It is the same rule as the order of outcomes in a Flow Decision, and it is the source of the most common else if mistake.",
-      },
     },
     {
       type: "diagram",
@@ -255,74 +390,202 @@ if (amount >= 100000) {
       },
     },
     {
-      type: "h",
-      text: { es: "Anatomía de un switch", en: "Anatomy of a switch" },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Case support = new Case(Subject = 'No puedo entrar', Origin = 'Email');
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `Case support = new Case(Origin = 'Email');
 String queueName;
 
 switch on support.Origin {
     when 'Phone' {
-        queueName = 'Soporte telefónico';
+        queueName = 'Teléfono';
     }
     when 'Email', 'Web' {
-        queueName = 'Soporte digital';
+        queueName = 'Digital';
     }
     when null {
-        queueName = 'Revisión manual';
+        queueName = 'Revisión';
     }
     when else {
-        queueName = 'Soporte general';
+        queueName = 'General';
     }
 }`,
-        en: `Case support = new Case(Subject = 'Cannot log in', Origin = 'Email');
+            en: `Case support = new Case(Origin = 'Email');
 String queueName;
 
 switch on support.Origin {
     when 'Phone' {
-        queueName = 'Phone support';
+        queueName = 'Phone line';
     }
     when 'Email', 'Web' {
-        queueName = 'Digital support';
+        queueName = 'Digital';
     }
     when null {
-        queueName = 'Manual review';
+        queueName = 'Review';
     }
     when else {
-        queueName = 'General support';
+        queueName = 'General';
     }
 }`,
-      },
-      caption: {
-        es: "switch on + lo que se evalúa; cada when es una salida; when else es la salida por defecto y va siempre la última.",
-        en: "switch on + what is evaluated; each when is an outcome; when else is the default outcome and always goes last.",
-      },
-    },
-    {
-      type: "list",
-      items: [
-        { es: "Varios valores en una rama se separan con comas: when 'Email', 'Web'.", en: "Several values in one branch are separated by commas: when 'Email', 'Web'." },
-        {
-          es: "when null recoge el campo vacío. Sin esa rama, un null cae en when else; no lanza ninguna excepción.",
-          en: "when null catches the empty field. Without that branch, a null falls into when else; it does not throw any exception.",
+          },
         },
-        {
-          es: "Solo se ejecuta una rama y no hace falta ninguna palabra para «salir»: al terminar la rama, el switch termina.",
-          en: "Only one branch runs and no keyword is needed to “leave”: when the branch ends, the switch ends.",
-        },
-        { es: "Un mismo valor no puede aparecer en dos ramas: Apex no lo deja compilar.", en: "The same value cannot appear in two branches: Apex will not compile it." },
       ],
-    },
-    {
-      type: "diagram",
-      id: "m02-switch",
-      caption: {
-        es: "switch evalúa el campo una sola vez y lo reparte a la salida de su valor. Cambia el valor de c.Origin y mira qué rama se ilumina.",
-        en: "switch evaluates the field once and routes it to the outcome for its value. Change c.Origin and watch which arm lights up.",
-      },
+      empty: { es: "Todavía no hay ninguna variable", en: "No variables yet" },
+      steps: [
+        {
+          title: { es: "Un caso y una pregunta", en: "A case and a question" },
+          text: {
+            es: "¿A qué cola va? No es «¿es mayor que?», es «¿cuál de estos valores es?». Para eso está switch.",
+            en: "Which queue does it go to? It is not “is it greater than?” but “which of these values is it?”. That is what switch is for.",
+          },
+          at: [0, 1, 2],
+          objects: [
+            {
+              name: "Case",
+              refs: ["support"],
+              fields: [
+                { name: "Origin", value: { es: "'Email'", en: "'Email'" } },
+              ],
+            },
+            {
+              name: "queueName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+          ],
+        },
+        {
+          title: { es: "Mira el valor una sola vez", en: "It looks at the value once" },
+          text: {
+            es: "Detrás de switch on va lo que se evalúa. Cada when es una salida, como en un Decision.",
+            en: "What is evaluated goes after switch on. Each when is an outcome, like in a Decision.",
+          },
+          at: [0, 4, 4],
+          objects: [
+            {
+              name: "Case",
+              refs: ["support"],
+              fields: [
+                { name: "Origin", value: { es: "'Email'", en: "'Email'" } },
+              ],
+            },
+            {
+              name: "queueName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+          ],
+        },
+        {
+          title: { es: "'Phone' no es", en: "'Phone' is not it" },
+          text: {
+            es: "El valor no coincide y la rama se salta entera.",
+            en: "The value does not match and the whole branch is skipped.",
+          },
+          at: [0, 5, 7],
+          objects: [
+            {
+              name: "Case",
+              refs: ["support"],
+              fields: [
+                { name: "Origin", value: { es: "'Email'", en: "'Email'" } },
+              ],
+            },
+            {
+              name: "queueName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+          ],
+        },
+        {
+          title: { es: "Varios valores, una rama", en: "Several values, one branch" },
+          text: {
+            es: "La coma significa «o». Coincide con 'Email', se ejecuta y el switch termina ahí: no hace falta ninguna palabra para salir.",
+            en: "The comma means “or”. It matches 'Email', runs, and the switch ends there: no word is needed to leave.",
+          },
+          at: [0, 8, 10],
+          objects: [
+            {
+              name: "Case",
+              refs: ["support"],
+              fields: [
+                { name: "Origin", value: { es: "'Email'", en: "'Email'" } },
+              ],
+            },
+            {
+              name: "queueName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Digital'", en: "'Digital'" },
+            },
+          ],
+        },
+        {
+          title: { es: "El campo vacío tiene su rama", en: "The empty field has its own branch" },
+          text: {
+            es: "when null recoge un Origin sin rellenar. Si no la escribes, ese caso acaba en when else, sin ningún error.",
+            en: "when null catches an Origin nobody filled in. If you leave it out, that case ends up in when else, with no error.",
+          },
+          at: [0, 11, 13],
+          objects: [
+            {
+              name: "Case",
+              refs: ["support"],
+              fields: [
+                { name: "Origin", value: { es: "null", en: "null" } },
+              ],
+            },
+            {
+              name: "queueName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Revisión'", en: "'Review'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: 'phone' en minúsculas", en: "Your turn: 'phone' in lower case" },
+          text: {
+            es: "Llega un caso con el origen escrito a mano. ¿A qué cola va?",
+            en: "A case comes in with its origin typed by hand. Which queue does it go to?",
+          },
+          at: [0, 14, 16],
+          guess: {
+            options: ["when 'Phone'", "when else"],
+            answer: 1,
+            right: { es: "Eso es: == no mira las mayúsculas, pero switch sí: 'phone' no es 'Phone'.", en: "That is it: == ignores upper and lower case, but switch does not: 'phone' is not 'Phone'." },
+            wrong: { es: "Va a when else: == no mira las mayúsculas, pero switch sí, y 'phone' no es 'Phone'.", en: "It goes to when else: == ignores upper and lower case, but switch does not, and 'phone' is not 'Phone'." },
+          },
+          objects: [
+            {
+              name: "Case",
+              refs: ["support"],
+              fields: [
+                { name: "Origin", value: { es: "'phone'", en: "'phone'" } },
+              ],
+            },
+            {
+              name: "queueName",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'General'", en: "'General'" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "p",

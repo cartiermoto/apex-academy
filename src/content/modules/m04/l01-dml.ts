@@ -64,49 +64,264 @@ export const l01Dml: Lesson = {
       voice: "otter",
     },
     {
+      type: "livecode",
+      parts: [
+        {
+          file: "insert, update",
+          code: {
+            es: `Account acc = new Account(
+    Name = 'Nimbus', ERP_Id__c = 'C-1');
+insert acc;
+
+List<Contact> contacts = new List<Contact>{
+    new Contact(LastName = 'Ortega', AccountId = acc.Id),
+    new Contact(LastName = 'Silva', AccountId = acc.Id)
+};
+insert contacts;
+
+acc.Rating = 'Hot';
+update acc;`,
+            en: `Account acc = new Account(
+    Name = 'Nimbus', ERP_Id__c = 'C-1');
+insert acc;
+
+List<Contact> contacts = new List<Contact>{
+    new Contact(LastName = 'Ortega', AccountId = acc.Id),
+    new Contact(LastName = 'Silva', AccountId = acc.Id)
+};
+insert contacts;
+
+acc.Rating = 'Hot';
+update acc;`,
+          },
+        },
+        {
+          file: "upsert, delete",
+          code: {
+            es: `List<Account> fromErp = new List<Account>{
+    new Account(ERP_Id__c = 'C-1', Name = 'Nimbus'),
+    new Account(ERP_Id__c = 'C-2', Name = 'Aurora')
+};
+upsert fromErp Account.Fields.ERP_Id__c;
+
+delete acc;
+System.debug(acc.Name);`,
+            en: `List<Account> fromErp = new List<Account>{
+    new Account(ERP_Id__c = 'C-1', Name = 'Nimbus'),
+    new Account(ERP_Id__c = 'C-2', Name = 'Aurora')
+};
+upsert fromErp Account.Fields.ERP_Id__c;
+
+delete acc;
+System.debug(acc.Name);`,
+          },
+        },
+      ],
+      panel: { es: "En la base de datos y en memoria", en: "In the database and in memory" },
+      steps: [
+        {
+          title: { es: "De momento, solo en memoria", en: "For now, only in memory" },
+          text: {
+            es: "Es el formulario sin guardar: no tiene Id y nadie más lo ve.",
+            en: "It is the unsaved form: it has no Id and nobody else sees it.",
+          },
+          at: [0, 1, 2],
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Id", value: { es: "null", en: "null" }, fresh: true },
+                { name: "Name", value: { es: "'Nimbus'", en: "'Nimbus'" } },
+                { name: "Rating", value: { es: "null", en: "null" } },
+              ],
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [],
+              result: { es: "nada aún", en: "nothing yet" },
+            },
+          ],
+        },
+        {
+          title: { es: "insert: ahora existe", en: "insert: now it exists" },
+          text: {
+            es: "Salesforce la guarda y rellena el Id en tu variable, como el success.csv de Data Loader.",
+            en: "Salesforce saves it and fills in the Id on your variable, like Data Loader's success.csv.",
+          },
+          at: [0, 3, 3],
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Id", value: { es: "001A", en: "001A" }, fresh: true },
+                { name: "Name", value: { es: "'Nimbus'", en: "'Nimbus'" } },
+                { name: "Rating", value: { es: "null", en: "null" } },
+              ],
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Id", value: { es: "001A", en: "001A" }, fresh: true },
+                { name: "Name", value: { es: "Nimbus", en: "Nimbus" }, fresh: true },
+                { name: "Rating", value: { es: "null", en: "null" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Una instrucción para toda la lista", en: "One statement for the whole list" },
+          text: {
+            es: "Con ese Id creas los hijos. Dos contactos, un solo insert: a la base de datos se va una vez, no dos.",
+            en: "With that Id you create the children. Two contacts, a single insert: one trip to the database, not two.",
+          },
+          at: [0, 9, 9],
+          objects: [
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Id", value: { es: "001A", en: "001A" } },
+                { name: "Name", value: { es: "Nimbus", en: "Nimbus" } },
+                { name: "Rating", value: { es: "null", en: "null" } },
+              ],
+            },
+            {
+              name: "Contact",
+              db: true,
+              fields: [
+                { name: "Ortega →", value: { es: "001A", en: "001A" }, fresh: true },
+                { name: "Silva →", value: { es: "001A", en: "001A" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Cambiar un campo no lo guarda", en: "Changing a field does not save it" },
+          text: {
+            es: "acc ya dice Hot, pero la base de datos sigue como estaba. Si el código acabara aquí, el cambio se perdería.",
+            en: "acc already says Hot, but the database is still as it was. If the code ended here, the change would be lost.",
+          },
+          at: [0, 11, 11],
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Id", value: { es: "001A", en: "001A" } },
+                { name: "Name", value: { es: "'Nimbus'", en: "'Nimbus'" } },
+                { name: "Rating", value: { es: "'Hot'", en: "'Hot'" }, fresh: true },
+              ],
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Id", value: { es: "001A", en: "001A" } },
+                { name: "Name", value: { es: "Nimbus", en: "Nimbus" } },
+                { name: "Rating", value: { es: "null", en: "null" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "update: ahora sí", en: "update: now it is saved" },
+          text: {
+            es: "Usa el Id para saber qué registro cambiar. Sin Id, falla, igual que en Data Loader.",
+            en: "It uses the Id to know which record to change. With no Id it fails, just like in Data Loader.",
+          },
+          at: [0, 12, 12],
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Id", value: { es: "001A", en: "001A" } },
+                { name: "Name", value: { es: "'Nimbus'", en: "'Nimbus'" } },
+                { name: "Rating", value: { es: "'Hot'", en: "'Hot'" } },
+              ],
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "Id", value: { es: "001A", en: "001A" } },
+                { name: "Name", value: { es: "Nimbus", en: "Nimbus" } },
+                { name: "Rating", value: { es: "Hot", en: "Hot" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "upsert: crea o actualiza", en: "upsert: creates or updates" },
+          text: {
+            es: "Compara por el [[id-externo|External ID]]. C-1 ya existía y se actualiza; C-2 no estaba y se crea.",
+            en: "It matches by [[id-externo|External ID]]. C-1 was already there and is updated; C-2 was not and is created.",
+          },
+          at: [1, 5, 5],
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Id", value: { es: "001A", en: "001A" } },
+                { name: "Name", value: { es: "'Nimbus'", en: "'Nimbus'" } },
+                { name: "Rating", value: { es: "'Hot'", en: "'Hot'" } },
+              ],
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "C-1", value: { es: "Nimbus", en: "Nimbus" } },
+                { name: "C-2", value: { es: "Aurora", en: "Aurora" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: después de borrar", en: "Your turn: after deleting" },
+          text: {
+            es: "delete manda la cuenta a la Papelera. ¿Qué imprime acc.Name?",
+            en: "delete sends the account to the Recycle Bin. What does acc.Name print?",
+          },
+          at: [1, 7, 8],
+          guess: {
+            options: ["Nimbus", "null", "NullPointerException"],
+            answer: 0,
+            right: { es: "Eso es: delete borra en la base de datos. Lo que tenías en memoria sigue ahí hasta que el código termina.", en: "That is it: delete removes it from the database. What you had in memory is still there until the code ends." },
+            wrong: { es: "Imprime Nimbus: delete borra en la base de datos, y lo que tenías en memoria sigue ahí.", en: "It prints Nimbus: delete removes it from the database, and what you had in memory is still there." },
+          },
+          objects: [
+            {
+              name: "Account",
+              refs: ["acc"],
+              fields: [
+                { name: "Id", value: { es: "001A", en: "001A" } },
+                { name: "Name", value: { es: "'Nimbus'", en: "'Nimbus'" } },
+                { name: "Rating", value: { es: "'Hot'", en: "'Hot'" } },
+              ],
+            },
+            {
+              name: "Account",
+              db: true,
+              fields: [
+                { name: "C-2", value: { es: "Aurora", en: "Aurora" } },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
       type: "diagram",
       id: "m04-dml-ops",
       caption: {
         es: "Cada operación de Data Loader tiene su instrucción, y cada una necesita lo mismo que allí.",
         en: "Each Data Loader operation has its statement, and each needs the same as it does there.",
-      },
-    },
-    {
-      type: "h",
-      text: { es: "insert: crear", en: "insert: create" },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Account acc = new Account(Name = 'Nimbus Logistics', Industry = 'Transportation');
-System.debug(acc.Id);   // null: todavía no existe en la base de datos
-
-insert acc;
-System.debug(acc.Id);   // 001...: Salesforce le ha dado un Id`,
-        en: `Account acc = new Account(Name = 'Nimbus Logistics', Industry = 'Transportation');
-System.debug(acc.Id);   // null: it does not exist in the database yet
-
-insert acc;
-System.debug(acc.Id);   // 001...: Salesforce has given it an Id`,
-      },
-      caption: {
-        es: "Después del insert, la variable ya tiene su Id, como el archivo success.csv de Data Loader. Con ese Id puedes crear los hijos enseguida.",
-        en: "After the insert, the variable already has its Id, like Data Loader's success.csv file. With that Id you can create the children right away.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `List<Contact> contacts = new List<Contact>{
-    new Contact(LastName = 'Ortega', AccountId = acc.Id),
-    new Contact(LastName = 'Lindqvist', AccountId = acc.Id)
-};
-insert contacts;   // una sola instrucción para toda la lista`,
-        en: `List<Contact> contacts = new List<Contact>{
-    new Contact(LastName = 'Ortega', AccountId = acc.Id),
-    new Contact(LastName = 'Lindqvist', AccountId = acc.Id)
-};
-insert contacts;   // a single statement for the whole list`,
       },
     },
     {
@@ -247,6 +462,7 @@ upsert fromErp Account.Fields.ERP_Id__c;`,
     {
       type: "callout",
       variant: "tip",
+      fold: true,
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
         es: "En la capa de datos del libro, grabar es escribir el texto \"INSERT INTO productos values (\" + cod + \",'\" + wnom1 + \"',...)\", con los valores en la posición exacta de cada columna. Y su método Modificar de productos lanza \"UPDATE productos set nompro = ...\" sin WHERE: cambia todos los productos de la tabla con los datos de uno solo. En Apex no escribes texto: insert recibe objetos con sus campos por nombre, y update cambia exactamente los registros cuyos Ids le pasas, ni uno más. El error de la tabla entera no se puede cometer con una sola línea.",
@@ -275,69 +491,188 @@ upsert fromErp Account.Fields.ERP_Id__c;`,
       voice: "otter",
     },
     {
-      type: "diagram",
-      id: "m04-all-or-none",
-      caption: { es: "Misma lista, mismo registro malo, dos resultados distintos.", en: "Same list, same bad record, two different outcomes." },
-    },
-    {
-      type: "h",
-      text: { es: "insert: todo o nada", en: "insert: all or nothing" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Con la instrucción insert (y update, delete, upsert), si un solo registro de la lista falla, no se guarda ninguno y se lanza una DmlException que detiene tu código. Es lo que quieres cuando los registros solo tienen sentido juntos: un pedido y sus líneas, una cuenta y su contacto principal.",
-        en: "With the insert statement (and update, delete, upsert), if a single record in the list fails, none is saved and a DmlException is thrown that stops your code. It is what you want when the records only make sense together: an order and its lines, an account and its main contact.",
-      },
-    },
-    {
-      type: "h",
-      text: { es: "Database.insert(lista, false): lo que se pueda", en: "Database.insert(list, false): whatever it can" },
-    },
-    {
-      type: "code",
-      code: {
-        es: `List<Lead> leads = new List<Lead>{
-    new Lead(LastName = 'Ruiz', Company = 'Acme', Email = 'ruiz@acme.com'),
-    new Lead(LastName = 'Kim',  Company = 'Globex', Email = 'no-es-un-email'),
-    new Lead(LastName = 'Silva', Company = 'Initech', Email = 'silva@initech.com')
+      type: "livecode",
+      parts: [
+        {
+          file: { es: "Todo o nada", en: "All or nothing" },
+          code: {
+            es: `List<Lead> leads = new List<Lead>{
+    new Lead(LastName = 'Ruiz', Company = 'Acme'),
+    new Lead(LastName = 'Kim', Company = 'Globex',
+        Email = 'no-es-un-email'),
+    new Lead(LastName = 'Silva', Company = 'Initech')
 };
-
-List<Database.SaveResult> results = Database.insert(leads, false);
+insert leads;`,
+            en: `List<Lead> leads = new List<Lead>{
+    new Lead(LastName = 'Ruiz', Company = 'Acme'),
+    new Lead(LastName = 'Kim', Company = 'Globex',
+        Email = 'not-an-email'),
+    new Lead(LastName = 'Silva', Company = 'Initech')
+};
+insert leads;`,
+          },
+        },
+        {
+          file: { es: "Lo que se pueda", en: "Whatever it can" },
+          code: {
+            es: `List<Database.SaveResult> results =
+    Database.insert(leads, false);
 
 for (Integer i = 0; i < results.size(); i++) {
     Database.SaveResult sr = results[i];
-    if (sr.isSuccess()) {
-        System.debug('Guardado: ' + sr.getId());
-    } else {
-        for (Database.Error err : sr.getErrors()) {
-            System.debug(leads[i].LastName + ' falló: ' + err.getMessage());
-        }
+    if (!sr.isSuccess()) {
+        System.debug(leads[i].LastName + ': '
+            + sr.getErrors()[0].getMessage());
     }
 }`,
-        en: `List<Lead> leads = new List<Lead>{
-    new Lead(LastName = 'Ruiz', Company = 'Acme', Email = 'ruiz@acme.com'),
-    new Lead(LastName = 'Kim',  Company = 'Globex', Email = 'not-an-email'),
-    new Lead(LastName = 'Silva', Company = 'Initech', Email = 'silva@initech.com')
-};
-
-List<Database.SaveResult> results = Database.insert(leads, false);
+            en: `List<Database.SaveResult> results =
+    Database.insert(leads, false);
 
 for (Integer i = 0; i < results.size(); i++) {
     Database.SaveResult sr = results[i];
-    if (sr.isSuccess()) {
-        System.debug('Saved: ' + sr.getId());
-    } else {
-        for (Database.Error err : sr.getErrors()) {
-            System.debug(leads[i].LastName + ' failed: ' + err.getMessage());
-        }
+    if (!sr.isSuccess()) {
+        System.debug(leads[i].LastName + ': '
+            + sr.getErrors()[0].getMessage());
     }
 }`,
-      },
-      caption: {
-        es: "Ruiz y Silva se guardan; Kim no. El código no se detiene: tú decides qué hacer con el error.",
-        en: "Ruiz and Silva are saved; Kim is not. The code does not stop: you decide what to do with the error.",
-      },
+          },
+        },
+      ],
+      panel: { es: "En la base de datos y en memoria", en: "In the database and in memory" },
+      steps: [
+        {
+          title: { es: "Tres leads, uno con un fallo", en: "Three leads, one with a fault" },
+          text: {
+            es: "El campo Email rechaza por sí solo el correo de Kim. Ruiz y Silva están bien.",
+            en: "The Email field rejects Kim's address all by itself. Ruiz and Silva are fine.",
+          },
+          at: [0, 3, 4],
+          objects: [
+            {
+              name: "List<Lead>",
+              refs: ["leads"],
+              fields: [
+                { name: "[0]", value: { es: "Ruiz", en: "Ruiz" } },
+                { name: "[1]", value: { es: "Kim · correo malo", en: "Kim · bad email" } },
+                { name: "[2]", value: { es: "Silva", en: "Silva" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿cuántos se guardan?", en: "Your turn: how many are saved?" },
+          text: {
+            es: "Un insert de los de siempre, con dos leads buenos y uno malo.",
+            en: "An ordinary insert, with two good leads and one bad.",
+          },
+          at: [0, 7, 7],
+          guess: {
+            options: ["0", "2", "3"],
+            answer: 0,
+            right: { es: "Eso es: insert es todo o nada. Salta una DmlException y no queda ninguno: perfecto para una factura y sus líneas.", en: "That is it: insert is all or nothing. It throws a DmlException and none is left: perfect for an invoice and its lines." },
+            wrong: { es: "Se guardan 0: insert es todo o nada. Salta una DmlException y no queda ninguno.", en: "0 are saved: insert is all or nothing. It throws a DmlException and none is left." },
+          },
+          objects: [
+            {
+              name: "List<Lead>",
+              refs: ["leads"],
+              fields: [
+                { name: "[0]", value: { es: "Ruiz", en: "Ruiz" } },
+                { name: "[1]", value: { es: "Kim · correo malo", en: "Kim · bad email" } },
+                { name: "[2]", value: { es: "Silva", en: "Silva" } },
+              ],
+            },
+            {
+              name: "Lead",
+              db: true,
+              fields: [],
+              result: { es: "0 leads", en: "0 leads" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+        {
+          title: { es: "Con false, lo que se pueda", en: "With false, whatever it can" },
+          text: {
+            es: "Esta es la otra forma de guardar los mismos leads. Los buenos entran, el malo se queda fuera y tu código no se detiene.",
+            en: "This is the other way of saving the same leads. The good ones get in, the bad one stays out and your code does not stop.",
+          },
+          at: [1, 1, 2],
+          objects: [
+            {
+              name: "List<Lead>",
+              refs: ["leads"],
+              fields: [
+                { name: "[0]", value: { es: "Ruiz", en: "Ruiz" } },
+                { name: "[1]", value: { es: "Kim · correo malo", en: "Kim · bad email" } },
+                { name: "[2]", value: { es: "Silva", en: "Silva" } },
+              ],
+            },
+            {
+              name: "Lead",
+              db: true,
+              fields: [
+                { name: "Ruiz", value: { es: "", en: "" }, fresh: true },
+                { name: "Silva", value: { es: "", en: "" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Un resultado por lead", en: "One result per lead" },
+          text: {
+            es: "Vienen en el mismo orden: results[1] habla de leads[1]. Por eso el for con contador y no el for-each.",
+            en: "They come in the same order: results[1] is about leads[1]. Hence the for with a counter and not the for-each.",
+          },
+          at: [1, 4, 5],
+          objects: [
+            {
+              name: "List<Lead>",
+              refs: ["leads"],
+              fields: [
+                { name: "[0]", value: { es: "Ruiz", en: "Ruiz" } },
+                { name: "[1]", value: { es: "Kim · correo malo", en: "Kim · bad email" } },
+                { name: "[2]", value: { es: "Silva", en: "Silva" } },
+              ],
+            },
+            {
+              name: "List<SaveResult>",
+              refs: ["results"],
+              fields: [
+                { name: "[0]", value: { es: "guardado", en: "saved" } },
+                { name: "[1]", value: { es: "error", en: "error" } },
+                { name: "[2]", value: { es: "guardado", en: "saved" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Tu error.csv, fila a fila", en: "Your error.csv, row by row" },
+          text: {
+            es: "Si uno no se guardó, getErrors() te dice por qué. No te saltes nunca esta parte: sin ella, los fallos desaparecen en silencio.",
+            en: "If one was not saved, getErrors() tells you why. Never skip this part: without it, failures vanish in silence.",
+          },
+          at: [1, 7, 8],
+          objects: [
+            {
+              name: "List<SaveResult>",
+              refs: ["results"],
+              fields: [
+                { name: "[0]", value: { es: "guardado", en: "saved" } },
+                { name: "[1]", value: { es: "error", en: "error" } },
+                { name: "[2]", value: { es: "guardado", en: "saved" } },
+              ],
+            },
+            {
+              name: "Debug",
+              refs: ["log"],
+              fields: [
+                { name: "Kim:", value: { es: "correo no válido", en: "invalid email" } },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "list",

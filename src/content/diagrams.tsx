@@ -2,28 +2,20 @@
 
 import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/types";
-import { CollectionsPlay, MethodFlow, ShortCircuit } from "./diagrams-anim";
 import {
-  AggregatePlay,
   BindPlay,
   FilterFunnelPlay,
-  QueryAnatomyPlay,
   QueryChooserPlay,
-  RelationshipsPlay,
   SoqlLive,
   SoslPlay,
   SubqueryCost,
   SubqueryPlay,
 } from "./diagrams-anim-m03";
 import {
-  BreakContinuePlay,
   ControlChooserPlay,
-  ForEachPlay,
   IfChainPlay,
   NestedVsSetPlay,
   ScopePlay,
-  SwitchPlay,
-  WhilePlay,
 } from "./diagrams-anim-m02";
 import { GuardBypassPlay, LayerChooserPlay, ServiceDoorsPlay, ThinTriggerPlay, TwoTriggersPlay } from "./diagrams-anim-m07";
 import { BeforeAfterPlay, ContextPlay, FlowToTriggerPlay, RecursionPlay, TriggerAnatomyPlay } from "./diagrams-anim-m06";
@@ -32,7 +24,7 @@ import { AuditPlay, CrudFlsPlay, InjectionPlay, RunAsPlay, SharingPlay, UserMode
 import { AssertPlay, CoveragePlay, EdgeCasesPlay, MockPlay, StopTestPlay, SuitePlay, TestDataPlay } from "./diagrams-anim-m10";
 import { AsyncChooserPlay, BatchPlay, CronPlay, FuturePlay, NightlyPipelinePlay, QueueableChainPlay, SyncAsyncPlay } from "./diagrams-anim-m09";
 import { AddErrorPlay, CustomExceptionPlay, ErrorDictionaryPlay, ExceptionTypesPlay, PropagationPlay, TryFlowPlay } from "./diagrams-anim-m08";
-import { AllOrNonePlay, BulkPlay, DmlOpsPlay, LimitsPlay, RecipeOrderPlay, SavepointPlay } from "./diagrams-anim-m04";
+import { BulkPlay, DmlOpsPlay, LimitsPlay, RecipeOrderPlay } from "./diagrams-anim-m04";
 import {
   AbstractPlay,
   AccessPlay,
@@ -45,17 +37,11 @@ import {
   ThisPlay,
 } from "./diagrams-anim-m05";
 import {
-  CastingPlay,
   CheckpointFlowPlay,
   DateTimePlay,
   FormulaVsApexPlay,
-  MethodAnatomyPlay,
   ModuleOneDepsPlay,
-  NullPlay,
   NumberTypesPlay,
-  OperatorsPlay,
-  SObjectPlay,
-  VariableAnatomyPlay,
 } from "./diagrams-anim-m01";
 
 /**
@@ -503,36 +489,20 @@ function OrderOfExecution({ lang }: P) {
 /* --------------------------------------------------------------- registry -- */
 
 const REGISTRY: Record<string, (p: P) => React.ReactElement> = {
-  "m01-variable-anatomy": VariableAnatomyPlay,
   "m01-number-types": NumberTypesPlay,
-  "m01-method-anatomy": MethodAnatomyPlay,
-  "m01-method-chain": MethodFlow,
   "m01-datetime": DateTimePlay,
-  "m01-sobject": SObjectPlay,
-  "m01-null": NullPlay,
-  "m01-operators": OperatorsPlay,
-  "m01-short-circuit": ShortCircuit,
-  "m01-collections": CollectionsPlay,
-  "m01-casting": CastingPlay,
   "m01-cp-flow": CheckpointFlowPlay,
   "m01-cp-formula-vs-apex": FormulaVsApexPlay,
   "m01-cp-deps": ModuleOneDepsPlay,
   "m02-if-chain": IfChainPlay,
-  "m02-switch": SwitchPlay,
   "m02-scope": ScopePlay,
-  "m02-while": WhilePlay,
-  "m02-for-each": ForEachPlay,
-  "m02-break-continue": BreakContinuePlay,
   "m02-nested-vs-lookup": NestedVsSetPlay,
   "m02-cp-choose": ControlChooserPlay,
-  "m03-anatomy": QueryAnatomyPlay,
   "m03-soql-live": SoqlLive,
   "m03-subquery": SubqueryPlay,
   "m03-subquery-cost": SubqueryCost,
   "m03-filter-funnel": FilterFunnelPlay,
-  "m03-relationships": RelationshipsPlay,
   "m03-bind": BindPlay,
-  "m03-aggregate": AggregatePlay,
   "m03-sosl": SoslPlay,
   "m03-cp-choose": QueryChooserPlay,
   "m07-two-triggers": TwoTriggersPlay,
@@ -541,10 +511,8 @@ const REGISTRY: Record<string, (p: P) => React.ReactElement> = {
   "m07-guard-bypass": GuardBypassPlay,
   "m07-architecture": LayerChooserPlay,
   "m04-dml-ops": DmlOpsPlay,
-  "m04-all-or-none": AllOrNonePlay,
   "m04-bulk": BulkPlay,
   "m04-limits": LimitsPlay,
-  "m04-savepoint": SavepointPlay,
   "m04-cp-recipe": RecipeOrderPlay,
   "m08-try-flow": TryFlowPlay,
   "m08-exception-types": ExceptionTypesPlay,

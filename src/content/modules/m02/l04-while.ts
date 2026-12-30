@@ -58,47 +58,207 @@ export const l04While: Lesson = {
       voice: "otter",
     },
     {
-      type: "h",
-      text: { es: "Anatomía de un while", en: "Anatomy of a while" },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Decimal debt = 10000;
-Decimal installment = 1500;
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `Decimal debt = 4000;
 Integer payments = 0;
 
 while (debt > 0) {
-    debt = debt - installment;
+    debt = debt - 1500;
     payments++;
 }
-System.debug(payments);   // 7`,
-        en: `Decimal debt = 10000;
-Decimal installment = 1500;
+System.debug(payments);`,
+            en: `Decimal debt = 4000;
 Integer payments = 0;
 
 while (debt > 0) {
-    debt = debt - installment;
+    debt = debt - 1500;
     payments++;
 }
-System.debug(payments);   // 7`,
-      },
-      caption: { es: "payments++ suma 1 a payments. Es el atajo de payments = payments + 1.", en: "payments++ adds 1 to payments. It is the shortcut for payments = payments + 1." },
-    },
-    {
-      type: "p",
-      text: {
-        es: "La condición se comprueba antes de cada vuelta, o [[iteracion|iteración]]. Si es true, se ejecuta el bloque entero y se vuelve a comprobar. En cuanto es false, el código sigue debajo del bucle. Si ya era false la primera vez, el cuerpo no se ejecuta ni una vez.",
-        en: "The condition is checked before every pass, or [[iteracion|iteration]]. If it is true, the whole block runs and the condition is checked again. As soon as it is false, the code carries on below the loop. If it was already false the first time, the body does not run even once.",
-      },
-    },
-    {
-      type: "diagram",
-      id: "m02-while",
-      caption: {
-        es: "Comprobar, ejecutar, volver: el ciclo se rompe solo cuando la condición da false.",
-        en: "Check, run, go back: the cycle only breaks when the condition gives false.",
-      },
+System.debug(payments);`,
+          },
+        },
+      ],
+      empty: { es: "Todavía no hay ninguna variable", en: "No variables yet" },
+      steps: [
+        {
+          title: { es: "Antes de empezar", en: "Before it starts" },
+          text: {
+            es: "Una deuda de 4000 y cero pagos. No sabemos cuántos pagos harán falta: solo cuándo parar.",
+            en: "A debt of 4000 and zero payments. We do not know how many payments it will take: only when to stop.",
+          },
+          at: [0, 1, 2],
+          objects: [
+            {
+              name: "debt",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "4000", en: "4000" },
+            },
+            {
+              name: "payments",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+            },
+          ],
+        },
+        {
+          title: { es: "Primero, la pregunta", en: "First, the question" },
+          text: {
+            es: "¿4000 es mayor que 0? Sí, así que entra. Si fuera false ya la primera vez, el cuerpo no se ejecutaría nunca.",
+            en: "Is 4000 greater than 0? Yes, so it goes in. Were it false the very first time, the body would never run.",
+          },
+          at: [0, 4, 4],
+          objects: [
+            {
+              name: "debt",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "4000", en: "4000" },
+            },
+            {
+              name: "payments",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+            },
+          ],
+        },
+        {
+          title: { es: "Primera vuelta", en: "First lap" },
+          text: {
+            es: "La deuda baja y payments++ suma 1: es la forma corta de payments = payments + 1.",
+            en: "The debt goes down and payments++ adds 1: it is short for payments = payments + 1.",
+          },
+          at: [0, 5, 6],
+          objects: [
+            {
+              name: "debt",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "2500", en: "2500" },
+            },
+            {
+              name: "payments",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "1", en: "1" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿cuántos pagos en total?", en: "Your turn: how many payments in all?" },
+          text: {
+            es: "Vuelve arriba a preguntar: quedan 2500, así que sigue. ¿Cuánto valdrá payments al final?",
+            en: "Back to the top to ask again: 2500 left, so it goes on. What will payments be at the end?",
+          },
+          at: [0, 4, 7],
+          guess: {
+            options: ["2", "3", "4"],
+            answer: 1,
+            right: { es: "Eso es: 2500, 1000 y -500. Pulsa Siguiente y míralo vuelta a vuelta.", en: "That is it: 2500, 1000 and -500. Press Next and watch it lap by lap." },
+            wrong: { es: "Serán 3: la deuda pasa por 2500, 1000 y -500. Pulsa Siguiente y míralo vuelta a vuelta.", en: "It will be 3: the debt goes through 2500, 1000 and -500. Press Next and watch it lap by lap." },
+          },
+          objects: [
+            {
+              name: "debt",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "2500", en: "2500" },
+            },
+            {
+              name: "payments",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "1", en: "1" },
+            },
+          ],
+        },
+        {
+          title: { es: "Segunda vuelta", en: "Second lap" },
+          text: {
+            es: "Quedan 1000. La condición sigue siendo true.",
+            en: "1000 left. The condition is still true.",
+          },
+          at: [0, 5, 6],
+          objects: [
+            {
+              name: "debt",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "1000", en: "1000" },
+            },
+            {
+              name: "payments",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "2", en: "2" },
+            },
+          ],
+        },
+        {
+          title: { es: "Tercera vuelta", en: "Third lap" },
+          text: {
+            es: "La deuda queda en -500, pero el bucle no se corta a mitad: termina la vuelta y vuelve a preguntar.",
+            en: "The debt lands on -500, but the loop does not stop halfway: it finishes the lap and asks again.",
+          },
+          at: [0, 5, 6],
+          objects: [
+            {
+              name: "debt",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "-500", en: "-500" },
+            },
+            {
+              name: "payments",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "3", en: "3" },
+            },
+          ],
+        },
+        {
+          title: { es: "La condición ya es false", en: "The condition is now false" },
+          text: {
+            es: "-500 no es mayor que 0. Apex salta el bloque y sigue debajo: imprime 3.",
+            en: "-500 is not greater than 0. Apex skips the block and carries on below: it prints 3.",
+          },
+          at: [0, 8, 8],
+          objects: [
+            {
+              name: "debt",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "-500", en: "-500" },
+            },
+            {
+              name: "payments",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "3", en: "3" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "h",
@@ -161,37 +321,221 @@ while (attempts < 3) {
       voice: "otter",
     },
     {
-      type: "code",
-      code: {
-        es: `List<Opportunity> opps = new List<Opportunity>{
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `List<Opportunity> opps = new List<Opportunity>{
     new Opportunity(Name = 'Acme', Amount = 12000),
-    new Opportunity(Name = 'Globex', Amount = 45000)
+    new Opportunity(Name = 'Globex', Amount = 45000),
+    new Opportunity(Name = 'Initech')
 };
+Decimal total = 0;
+List<Opportunity> bigDeals = new List<Opportunity>();
 
 for (Opportunity opp : opps) {
-    System.debug(opp.Name + ': ' + opp.Amount);
+    Decimal amount = opp.Amount ?? 0;
+    total += amount;
+    if (amount >= 40000) {
+        bigDeals.add(opp);
+    }
 }`,
-        en: `List<Opportunity> opps = new List<Opportunity>{
+            en: `List<Opportunity> opps = new List<Opportunity>{
     new Opportunity(Name = 'Acme', Amount = 12000),
-    new Opportunity(Name = 'Globex', Amount = 45000)
+    new Opportunity(Name = 'Globex', Amount = 45000),
+    new Opportunity(Name = 'Initech')
 };
+Decimal total = 0;
+List<Opportunity> bigDeals = new List<Opportunity>();
 
 for (Opportunity opp : opps) {
-    System.debug(opp.Name + ': ' + opp.Amount);
+    Decimal amount = opp.Amount ?? 0;
+    total += amount;
+    if (amount >= 40000) {
+        bigDeals.add(opp);
+    }
 }`,
-      },
-      caption: {
-        es: "Léelo como «para cada Opportunity opp de opps». opp es el elemento actual; en cada vuelta apunta al siguiente registro.",
-        en: "Read it as “for each Opportunity opp in opps”. opp is the current item; on each pass it points to the next record.",
-      },
-    },
-    {
-      type: "diagram",
-      id: "m02-for-each",
-      caption: {
-        es: "Las mismas piezas que el elemento Loop de Flow: la colección, el elemento actual y lo que se hace con él.",
-        en: "The same pieces as Flow's Loop element: the collection, the current item and what is done with it.",
-      },
+          },
+        },
+      ],
+      empty: { es: "Todavía no hay ninguna variable", en: "No variables yet" },
+      steps: [
+        {
+          title: { es: "Una lista de oportunidades", en: "A list of opportunities" },
+          text: {
+            es: "Aquí la construimos a mano. En una org de verdad casi siempre vendrá de una consulta [[soql|SOQL]], y eso es el Módulo 3. Fíjate: Initech no tiene importe.",
+            en: "Here we build it by hand. In a real org it will almost always come from a [[soql|SOQL]] query, and that is Module 3. Notice: Initech has no amount.",
+          },
+          at: [0, 2, 4],
+          objects: [
+            {
+              name: "List<Opportunity>",
+              refs: ["opps"],
+              fields: [
+                { name: "[0]", value: { es: "Acme · 12000", en: "Acme · 12000" } },
+                { name: "[1]", value: { es: "Globex · 45000", en: "Globex · 45000" } },
+                { name: "[2]", value: { es: "Initech · null", en: "Initech · null" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Lo que quieres conservar, fuera", en: "What you want to keep goes outside" },
+          text: {
+            es: "Un total para acumular y una lista vacía para filtrar. Si las declarases dentro, empezarían de cero en cada vuelta.",
+            en: "A total to add up and an empty list to filter into. Declared inside, they would start from scratch on every lap.",
+          },
+          at: [0, 6, 7],
+          objects: [
+            {
+              name: "total",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+            },
+            {
+              name: "bigDeals",
+              fields: [
+                { name: "List<Opportunity>", value: { es: "", en: "" } },
+              ],
+              result: { es: "vacía", en: "empty" },
+            },
+          ],
+        },
+        {
+          title: { es: "«Para cada opp de opps»", en: "“For each opp in opps”" },
+          text: {
+            es: "Son las dos cosas que pide el Loop de Flow: la colección y el elemento actual. En la primera vuelta, opp es Acme.",
+            en: "These are the two things Flow's Loop asks for: the collection and the current item. On the first lap, opp is Acme.",
+          },
+          at: [0, 9, 9],
+          objects: [
+            {
+              name: "opp",
+              fields: [
+                { name: "Opportunity", value: { es: "", en: "" } },
+              ],
+              result: { es: "Acme · 12000", en: "Acme · 12000" },
+            },
+            {
+              name: "total",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+            },
+            {
+              name: "bigDeals",
+              fields: [
+                { name: "List<Opportunity>", value: { es: "", en: "" } },
+              ],
+              result: { es: "vacía", en: "empty" },
+            },
+          ],
+        },
+        {
+          title: { es: "Primera vuelta: Acme", en: "First lap: Acme" },
+          text: {
+            es: "?? 0 significa «y si es null, usa 0». += suma sobre lo que ya había. Acme no llega a 40000, así que no entra en la lista.",
+            en: "?? 0 means “and if it is null, use 0”. += adds to what was already there. Acme does not reach 40000, so it stays out of the list.",
+          },
+          at: [0, 10, 12],
+          objects: [
+            {
+              name: "opp",
+              fields: [
+                { name: "Opportunity", value: { es: "", en: "" } },
+              ],
+              result: { es: "Acme · 12000", en: "Acme · 12000" },
+            },
+            {
+              name: "total",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "12000", en: "12000" },
+            },
+            {
+              name: "bigDeals",
+              fields: [
+                { name: "List<Opportunity>", value: { es: "", en: "" } },
+              ],
+              result: { es: "vacía", en: "empty" },
+            },
+          ],
+        },
+        {
+          title: { es: "Segunda vuelta: Globex", en: "Second lap: Globex" },
+          text: {
+            es: "Tú no llevas la cuenta de nada: opp apunta ahora al siguiente. Este sí pasa el filtro.",
+            en: "You keep no count of anything: opp now points to the next one. This one does pass the filter.",
+          },
+          at: [0, 11, 14],
+          objects: [
+            {
+              name: "opp",
+              fields: [
+                { name: "Opportunity", value: { es: "", en: "" } },
+              ],
+              result: { es: "Globex · 45000", en: "Globex · 45000" },
+            },
+            {
+              name: "total",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "57000", en: "57000" },
+            },
+            {
+              name: "bigDeals",
+              fields: [
+                { name: "List<Opportunity>", value: { es: "", en: "" } },
+              ],
+              result: { es: "[0] Globex", en: "[0] Globex" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: Initech, sin importe", en: "Your turn: Initech, no amount" },
+          text: {
+            es: "Última vuelta. ¿Cuánto vale total al terminar?",
+            en: "Last lap. What is total when it ends?",
+          },
+          at: [0, 10, 11],
+          guess: {
+            options: ["57000", "null", "NullPointerException"],
+            answer: 0,
+            right: { es: "Eso es: ?? 0 convierte el hueco en un cero y la suma no se rompe.", en: "That is it: ?? 0 turns the gap into a zero and the sum does not break." },
+            wrong: { es: "Sigue en 57000: ?? 0 convierte el hueco en un cero y la suma no se rompe.", en: "It stays at 57000: ?? 0 turns the gap into a zero and the sum does not break." },
+          },
+          objects: [
+            {
+              name: "opp",
+              fields: [
+                { name: "Opportunity", value: { es: "", en: "" } },
+              ],
+              result: { es: "Initech · null", en: "Initech · null" },
+            },
+            {
+              name: "total",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "57000", en: "57000" },
+              secret: { es: "?", en: "?" },
+            },
+            {
+              name: "bigDeals",
+              fields: [
+                { name: "List<Opportunity>", value: { es: "", en: "" } },
+              ],
+              result: { es: "[0] Globex", en: "[0] Globex" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "p",
@@ -253,32 +597,6 @@ for (Decimal quota : quotaByRegion.values()) {
         es: "Acumular: declaras un total antes del bucle y le sumas algo en cada vuelta. Filtrar: declaras una lista vacía antes del bucle y le añades solo los elementos que cumplen una condición. En los dos casos la variable se declara fuera: si la declarases dentro, se reiniciaría en cada vuelta y moriría al terminar, como viste en ámbito.",
         en: "Accumulate: you declare a total before the loop and add something to it on every pass. Filter: you declare an empty list before the loop and add only the items that meet a condition. In both cases the variable is declared outside: declared inside, it would reset on every pass and die at the end, as you saw with scope.",
       },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Decimal openPipeline = 0;                        // acumular
-List<Opportunity> bigDeals = new List<Opportunity>(); // filtrar
-
-for (Opportunity opp : opps) {
-    Decimal amount = opp.Amount ?? 0;
-    openPipeline += amount;
-    if (amount >= 40000) {
-        bigDeals.add(opp);
-    }
-}`,
-        en: `Decimal openPipeline = 0;                        // accumulate
-List<Opportunity> bigDeals = new List<Opportunity>(); // filter
-
-for (Opportunity opp : opps) {
-    Decimal amount = opp.Amount ?? 0;
-    openPipeline += amount;
-    if (amount >= 40000) {
-        bigDeals.add(opp);
-    }
-}`,
-      },
-      caption: { es: "amount sí se declara dentro: solo hace falta durante una vuelta.", en: "amount is declared inside: it is only needed for one pass." },
     },
     {
       type: "h",
@@ -343,31 +661,6 @@ for (Opportunity opp : opps) {
       },
     },
     {
-      type: "code",
-      code: {
-        es: `Integer openCases = 0;
-for (Case c : cases) {
-    if (c.Status == 'Closed') {
-        continue;              // este no cuenta: al siguiente
-    }
-    openCases++;
-    System.debug('Pendiente: ' + c.Subject);
-}`,
-        en: `Integer openCases = 0;
-for (Case c : cases) {
-    if (c.Status == 'Closed') {
-        continue;              // this one does not count: next
-    }
-    openCases++;
-    System.debug('Pending: ' + c.Subject);
-}`,
-      },
-      caption: {
-        es: "Una cláusula de guarda: «si no aplica, sigue». El trabajo real queda sin sangría extra.",
-        en: "A guard clause: “if it does not apply, move on”. The real work stays without extra indentation.",
-      },
-    },
-    {
       type: "h",
       text: { es: "break: ya lo tengo", en: "break: got it" },
     },
@@ -379,44 +672,217 @@ for (Case c : cases) {
       },
     },
     {
-      type: "code",
-      code: {
-        es: `Case firstUrgent;              // null = todavía no encontrado
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `Integer checked = 0;
+Case firstUrgent;
+
 for (Case c : cases) {
-    if (c.Priority == 'High' && c.Status == 'New') {
+    if (c.Status == 'Closed') {
+        continue;
+    }
+    checked++;
+    if (c.Priority == 'High') {
         firstUrgent = c;
-        break;                 // no hace falta mirar más
+        break;
     }
 }
+System.debug(checked);`,
+            en: `Integer checked = 0;
+Case firstUrgent;
 
-if (firstUrgent == null) {
-    System.debug('No hay casos urgentes nuevos');
-} else {
-    System.debug('Atender primero: ' + firstUrgent.Subject);
-}`,
-        en: `Case firstUrgent;              // null = not found yet
 for (Case c : cases) {
-    if (c.Priority == 'High' && c.Status == 'New') {
+    if (c.Status == 'Closed') {
+        continue;
+    }
+    checked++;
+    if (c.Priority == 'High') {
         firstUrgent = c;
-        break;                 // no need to look further
+        break;
     }
 }
-
-if (firstUrgent == null) {
-    System.debug('No new urgent cases');
-} else {
-    System.debug('Handle first: ' + firstUrgent.Subject);
-}`,
-      },
-      caption: {
-        es: "La variable del hallazgo se declara fuera y empieza en null. Después del bucle, null significa «no había ninguno».",
-        en: "The finding's variable is declared outside and starts as null. After the loop, null means “there was none”.",
-      },
-    },
-    {
-      type: "diagram",
-      id: "m02-break-continue",
-      caption: { es: "continue vuelve a la cabecera del bucle; break salta fuera de él.", en: "continue goes back to the top of the loop; break jumps out of it." },
+System.debug(checked);`,
+          },
+        },
+      ],
+      empty: { es: "Todavía no hay ninguna variable", en: "No variables yet" },
+      steps: [
+        {
+          title: { es: "Buscar el primer caso urgente", en: "Looking for the first urgent case" },
+          text: {
+            es: "firstUrgent empieza en null. Si al terminar sigue en null, es que no había ninguno.",
+            en: "firstUrgent starts as null. If it is still null at the end, there were none.",
+          },
+          at: [0, 1, 2],
+          objects: [
+            {
+              name: "cases",
+              fields: [
+                { name: "[0]", value: { es: "Closed · High", en: "Closed · High" } },
+                { name: "[1]", value: { es: "New · Low", en: "New · Low" } },
+                { name: "[2]", value: { es: "New · High", en: "New · High" } },
+                { name: "[3]", value: { es: "New · Low", en: "New · Low" } },
+              ],
+            },
+            {
+              name: "checked",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+            },
+            {
+              name: "firstUrgent",
+              fields: [
+                { name: "Case", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+          ],
+        },
+        {
+          title: { es: "continue: este no cuenta", en: "continue: this one does not count" },
+          text: {
+            es: "cases[0] está cerrado. continue abandona la vuelta y salta al siguiente: lo que hay debajo no se ejecuta para él.",
+            en: "cases[0] is closed. continue leaves this lap and jumps to the next: nothing below runs for it.",
+          },
+          at: [0, 5, 7],
+          objects: [
+            {
+              name: "cases",
+              fields: [
+                { name: "[0]", value: { es: "Closed · High", en: "Closed · High" } },
+                { name: "[1]", value: { es: "New · Low", en: "New · Low" } },
+                { name: "[2]", value: { es: "New · High", en: "New · High" } },
+                { name: "[3]", value: { es: "New · Low", en: "New · Low" } },
+              ],
+            },
+            {
+              name: "checked",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+            },
+            {
+              name: "firstUrgent",
+              fields: [
+                { name: "Case", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+          ],
+        },
+        {
+          title: { es: "cases[1]: abierto, pero no urgente", en: "cases[1]: open, but not urgent" },
+          text: {
+            es: "Pasa el filtro de arriba y se cuenta. Su prioridad es Low, así que el bucle sigue buscando.",
+            en: "It gets past the filter at the top and is counted. Its priority is Low, so the loop keeps looking.",
+          },
+          at: [0, 8, 9],
+          objects: [
+            {
+              name: "cases",
+              fields: [
+                { name: "[0]", value: { es: "Closed · High", en: "Closed · High" } },
+                { name: "[1]", value: { es: "New · Low", en: "New · Low" } },
+                { name: "[2]", value: { es: "New · High", en: "New · High" } },
+                { name: "[3]", value: { es: "New · Low", en: "New · Low" } },
+              ],
+            },
+            {
+              name: "checked",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "1", en: "1" },
+            },
+            {
+              name: "firstUrgent",
+              fields: [
+                { name: "Case", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+          ],
+        },
+        {
+          title: { es: "break: ya lo tengo", en: "break: got it" },
+          text: {
+            es: "cases[2] es urgente. Se guarda y break sale del bucle en ese mismo instante.",
+            en: "cases[2] is urgent. It is kept, and break leaves the loop at that very moment.",
+          },
+          at: [0, 9, 12],
+          objects: [
+            {
+              name: "cases",
+              fields: [
+                { name: "[0]", value: { es: "Closed · High", en: "Closed · High" } },
+                { name: "[1]", value: { es: "New · Low", en: "New · Low" } },
+                { name: "[2]", value: { es: "New · High", en: "New · High" } },
+                { name: "[3]", value: { es: "New · Low", en: "New · Low" } },
+              ],
+            },
+            {
+              name: "checked",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "?", en: "?" },
+            },
+            {
+              name: "firstUrgent",
+              fields: [
+                { name: "Case", value: { es: "", en: "" } },
+              ],
+              result: { es: "cases[2]", en: "cases[2]" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿cuántos se miraron?", en: "Your turn: how many were checked?" },
+          text: {
+            es: "Hay cuatro casos en la lista. ¿Cuánto vale checked?",
+            en: "There are four cases in the list. What is checked?",
+          },
+          at: [0, 14, 14],
+          guess: {
+            options: ["2", "3", "4"],
+            answer: 0,
+            right: { es: "Eso es: el cerrado se saltó y al último ni se llegó.", en: "That is it: the closed one was skipped and the last one was never reached." },
+            wrong: { es: "Vale 2: el cerrado se saltó y al último ni se llegó.", en: "It is 2: the closed one was skipped and the last one was never reached." },
+          },
+          objects: [
+            {
+              name: "cases",
+              fields: [
+                { name: "[0]", value: { es: "Closed · High", en: "Closed · High" } },
+                { name: "[1]", value: { es: "New · Low", en: "New · Low" } },
+                { name: "[2]", value: { es: "New · High", en: "New · High" } },
+                { name: "[3]", value: { es: "New · Low", en: "New · Low" } },
+              ],
+            },
+            {
+              name: "checked",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "2", en: "2" },
+              secret: { es: "?", en: "?" },
+            },
+            {
+              name: "firstUrgent",
+              fields: [
+                { name: "Case", value: { es: "", en: "" } },
+              ],
+              result: { es: "cases[2]", en: "cases[2]" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "callout",

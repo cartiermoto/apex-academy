@@ -45,9 +45,259 @@ export const l07Operadores: Lesson = {
       },
     },
     {
-      type: "diagram",
-      id: "m01-operators",
-      caption: { es: "Un carácter de diferencia entre guardar un valor y preguntar por él.", en: "One character between storing a value and asking about it." },
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `Decimal amount = 25000;
+Decimal withTax = amount * 1.21;
+Integer remainder = Math.mod(17, 5);
+
+String stage = 'Negotiation';
+Boolean isBigDeal = amount >= 20000;
+Boolean isWon = stage == 'Closed Won';
+Boolean celebrate = isBigDeal && isWon;
+
+String region = null;
+Boolean isEmea = region != null
+    && region.toUpperCase() == 'EMEA';
+
+String shown = String.isBlank(region)
+    ? 'Sin región' : region;
+Boolean review = isBigDeal || isWon;`,
+            en: `Decimal amount = 25000;
+Decimal withTax = amount * 1.21;
+Integer remainder = Math.mod(17, 5);
+
+String stage = 'Negotiation';
+Boolean isBigDeal = amount >= 20000;
+Boolean isWon = stage == 'Closed Won';
+Boolean celebrate = isBigDeal && isWon;
+
+String region = null;
+Boolean isEmea = region != null
+    && region.toUpperCase() == 'EMEA';
+
+String shown = String.isBlank(region)
+    ? 'No region' : region;
+Boolean review = isBigDeal || isWon;`,
+          },
+        },
+      ],
+      empty: { es: "Todavía no hay ninguna variable", en: "No variables yet" },
+      steps: [
+        {
+          title: { es: "Hacer cuentas", en: "Doing sums" },
+          text: {
+            es: "Los signos son + - * y /. El resto de una división se pide con Math.mod(): 17 entre 5 deja 2, y en Apex no existe el operador %.",
+            en: "The signs are + - * and /. You ask for the remainder of a division with Math.mod(): 17 over 5 leaves 2, and Apex has no % operator.",
+          },
+          at: [0, 1, 3],
+          objects: [
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "25000", en: "25000" },
+            },
+            {
+              name: "withTax",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "30250", en: "30250" },
+            },
+            {
+              name: "remainder",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "2", en: "2" },
+            },
+          ],
+        },
+        {
+          title: { es: "Preguntar devuelve un Boolean", en: "Asking returns a Boolean" },
+          text: {
+            es: "¿Es 25000 mayor o igual que 20000? Sí. Guardar la respuesta con un buen nombre convierte la condición en una frase.",
+            en: "Is 25000 greater than or equal to 20000? Yes. Keeping the answer under a good name turns the condition into a sentence.",
+          },
+          at: [0, 5, 6],
+          objects: [
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "25000", en: "25000" },
+            },
+            {
+              name: "stage",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Negotiation'", en: "'Negotiation'" },
+            },
+            {
+              name: "isBigDeal",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "true", en: "true" },
+            },
+          ],
+        },
+        {
+          title: { es: "Un igual guarda, dos preguntan", en: "One equals stores, two ask" },
+          text: {
+            es: "El primer = mete el resultado en isWon. El == compara la etapa con 'Closed Won', y no es la misma.",
+            en: "The first = puts the result into isWon. The == compares the stage with 'Closed Won', and it is not the same.",
+          },
+          at: [0, 7, 7],
+          objects: [
+            {
+              name: "stage",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Negotiation'", en: "'Negotiation'" },
+            },
+            {
+              name: "isBigDeal",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "true", en: "true" },
+            },
+            {
+              name: "isWon",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "false", en: "false" },
+            },
+          ],
+        },
+        {
+          title: { es: "&&: tienen que cumplirse las dos", en: "&&: both must be true" },
+          text: {
+            es: "Es el AND() de tus fórmulas. Una es falsa, así que el resultado es false. El signo ! es NOT(): !isWon valdría true.",
+            en: "It is AND() from your formulas. One of them is false, so the result is false. The ! sign is NOT(): !isWon would be true.",
+          },
+          at: [0, 8, 8],
+          objects: [
+            {
+              name: "isBigDeal",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "true", en: "true" },
+            },
+            {
+              name: "isWon",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "false", en: "false" },
+            },
+            {
+              name: "celebrate",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "false", en: "false" },
+            },
+          ],
+        },
+        {
+          title: { es: "La primera protege a la segunda", en: "The first protects the second" },
+          text: {
+            es: "region es null: la primera parte ya es falsa y Apex ni mira la segunda. Con el orden al revés, region.toUpperCase() saltaría por los aires.",
+            en: "region is null: the first part is already false and Apex never looks at the second. The other way round, region.toUpperCase() would blow up.",
+          },
+          at: [0, 10, 12],
+          objects: [
+            {
+              name: "region",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+            {
+              name: "isEmea",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "false", en: "false" },
+            },
+          ],
+        },
+        {
+          title: { es: "Un IF() en una línea", en: "An IF() in one line" },
+          text: {
+            es: "Condición, un ?, el valor si se cumple, dos puntos y el valor si no. Se llama operador ternario, y aquí hace de BLANKVALUE().",
+            en: "Condition, a ?, the value if it is true, a colon and the value if not. It is called the ternary operator, and here it does the job of BLANKVALUE().",
+          },
+          at: [0, 14, 15],
+          objects: [
+            {
+              name: "region",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "null", en: "null" },
+            },
+            {
+              name: "shown",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'Sin región'", en: "'No region'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿y con ||?", en: "Your turn: and with ||?" },
+          text: {
+            es: "|| es el OR() de tus fórmulas. ¿Qué vale review?",
+            en: "|| is OR() from your formulas. What is review?",
+          },
+          at: [0, 16, 16],
+          guess: {
+            options: ["true", "false"],
+            answer: 0,
+            right: { es: "Eso es: con || basta que se cumpla una, e isBigDeal es true.", en: "That is it: with || one is enough, and isBigDeal is true." },
+            wrong: { es: "Vale true: con || basta que se cumpla una, e isBigDeal es true.", en: "It is true: with || one is enough, and isBigDeal is true." },
+          },
+          objects: [
+            {
+              name: "isBigDeal",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "true", en: "true" },
+            },
+            {
+              name: "isWon",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "false", en: "false" },
+            },
+            {
+              name: "review",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "true", en: "true" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "scene3d",
@@ -55,30 +305,6 @@ export const l07Operadores: Lesson = {
       caption: {
         es: "Cambia el operador y el valor: la balanza compara y el resultado es un Boolean.",
         en: "Change the operator and the value: the scale compares and the result is a Boolean.",
-      },
-    },
-    {
-      type: "h",
-      text: { es: "Aritméticos", en: "Arithmetic" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Suma, resta, multiplicación y división. Y una ausencia que sorprende a quien viene de otros lenguajes: Apex no tiene operador de módulo. Para el resto de una división se usa el método Math.mod().",
-        en: "Add, subtract, multiply and divide. Plus one absence that surprises anyone arriving from another language: Apex has no modulo operator. For the remainder of a division you use the Math.mod() method.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Decimal amount = 1000;
-Decimal withTax = amount * 1.21;
-Decimal perQuarter = amount / 4;
-Integer remainder = Math.mod(17, 5);   // 2: no existe el operador %`,
-        en: `Decimal amount = 1000;
-Decimal withTax = amount * 1.21;
-Decimal perQuarter = amount / 4;
-Integer remainder = Math.mod(17, 5);   // 2 — there is no % operator`,
       },
     },
     {
@@ -137,71 +363,6 @@ Integer remainder = Math.mod(17, 5);   // 2 — there is no % operator`,
       ],
     },
     {
-      type: "code",
-      code: {
-        es: `Decimal amount = 25000;
-String stage = 'Closed Won';
-
-Boolean isBigDeal = amount >= 20000;
-Boolean isWon = stage == 'Closed Won';
-Boolean celebrate = isBigDeal && isWon;
-Boolean pending = !isWon;`,
-        en: `Decimal amount = 25000;
-String stage = 'Closed Won';
-
-Boolean isBigDeal = amount >= 20000;
-Boolean isWon = stage == 'Closed Won';
-Boolean celebrate = isBigDeal && isWon;
-Boolean pending = !isWon;`,
-      },
-      caption: {
-        es: "Guardar cada condición en un Boolean con buen nombre convierte una expresión ilegible en una frase.",
-        en: "Storing each condition in a well-named Boolean turns an unreadable expression into a sentence.",
-      },
-    },
-    {
-      type: "h",
-      text: { es: "Evaluación en corto: tu red de seguridad", en: "Short-circuiting: your safety net" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Apex evalúa && de izquierda a derecha y para en cuanto sabe la respuesta. Si la primera condición es falsa, la segunda ni se mira. Eso convierte al && en la forma idiomática de protegerse de un null: primero compruebas que existe, después lo usas.",
-        en: "Apex evaluates && left to right and stops as soon as it knows the answer. If the first condition is false, the second is never looked at. That makes && the idiomatic way to guard against a null: first check it exists, then use it.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `String region = null;
-
-// Seguro: si el primero es false, el segundo no llega a ejecutarse
-Boolean isEmea = region != null && region.toUpperCase() == 'EMEA';
-
-// Peligroso: el orden invertido explota
-Boolean broken = region.toUpperCase() == 'EMEA' && region != null;`,
-        en: `String region = null;
-
-// Safe: if the first is false, the second is never reached
-Boolean isEmea = region != null && region.toUpperCase() == 'EMEA';
-
-// Dangerous: the reversed order explodes
-Boolean broken = region.toUpperCase() == 'EMEA' && region != null;`,
-      },
-      caption: {
-        es: "El orden de las condiciones no es estético: es lo que separa un código que aguanta de uno que cae.",
-        en: "The order of the conditions is not cosmetic: it is what separates code that holds from code that falls over.",
-      },
-    },
-    {
-      type: "diagram",
-      id: "m01-short-circuit",
-      caption: {
-        es: "Reprodúcelo con los tres escenarios. Fíjate en cuándo la parte derecha ni siquiera llega a ejecutarse.",
-        en: "Play it through all three scenarios. Watch when the right side never even runs.",
-      },
-    },
-    {
       type: "callout",
       variant: "admin",
       title: { es: "Como las condiciones de entrada de un Flow", en: "Like a Flow's entry conditions" },
@@ -210,36 +371,6 @@ Boolean broken = region.toUpperCase() == 'EMEA' && region != null;`,
         en: "When I built record-triggered Flows, the entry conditions decided whether the Flow even started: if the record did not meet them, no element inside ever ran. region != null && … works the same way: the first condition is the entry condition, and whatever comes after the && only runs if it passes. (Simplification: in a Flow you do not have to worry about the order of the conditions; in Apex it is exactly what protects you).",
       },
       voice: "otter",
-    },
-    {
-      type: "h",
-      text: { es: "El operador condicional: IF() en una línea", en: "The conditional operator: IF() on one line" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "También se le llama operador ternario, y así lo verás en muchos sitios. Se escribe condición ? valorSiVerdadero : valorSiFalso, y es una expresión: produce un valor que puedes guardar directamente en una variable. Es el equivalente de IF() en una fórmula, y resuelve el problema que dejó abierto la sub-lección anterior: qué poner cuando falta el dato.",
-        en: "It is also called the ternary operator, and you will see that name in many places. It is written condition ? valueIfTrue : valueIfFalse, and it is an expression: it produces a value you can store directly in a variable. It is the equivalent of IF() in a formula, and it solves the problem the previous sub-lesson left open: what to put when the data is missing.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `String region = incompleteLead.Region__c;
-
-// En fórmulas: BLANKVALUE(Region__c, 'Sin región')
-String displayRegion = String.isBlank(region) ? 'Sin región' : region;
-
-Decimal amount = opp.Amount;
-Decimal safeAmount = amount == null ? 0 : amount;`,
-        en: `String region = incompleteLead.Region__c;
-
-// In formulas: BLANKVALUE(Region__c, 'No region')
-String displayRegion = String.isBlank(region) ? 'No region' : region;
-
-Decimal amount = opp.Amount;
-Decimal safeAmount = amount == null ? 0 : amount;`,
-      },
     },
     {
       type: "h",
@@ -253,40 +384,205 @@ Decimal safeAmount = amount == null ? 0 : amount;`,
       },
     },
     {
-      type: "diagram",
-      id: "m01-casting",
-      caption: {
-        es: "Hacia arriba nunca se pierde nada, así que Apex no pregunta. Hacia abajo sí, así que tienes que pedirlo.",
-        en: "Going up loses nothing, so Apex does not ask. Going down does, so you have to ask for it.",
-      },
-    },
-    {
-      type: "h",
-      text: { es: "Lo que Apex hace por su cuenta", en: "What Apex does on its own" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Si el valor cabe sin perder nada en el tipo de destino, la conversión es automática. Un Integer cabe en un Decimal, así que puedes asignarlo directamente y nadie protesta. Es la misma lógica que permite ampliar un campo de Texto(40) a Texto(255) sin advertencias.",
-        en: "If the value fits into the target type without loss, the conversion is automatic. An Integer fits inside a Decimal, so you can assign it directly and nobody complains. It is the same logic that lets you widen a Text(40) field to Text(255) with no warning.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `Integer units = 5;
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `Integer units = 5;
+Decimal price = units;
 
-Decimal price = units;       // automático: 5 cabe en un Decimal
-Long bigNumber = units;      // automático
+Decimal rate = 19.99;
+Integer cut = rate.intValue();
+Long rounded = rate.round();
 
-Decimal total = units * 19.99;   // el Integer se amplía para operar`,
-        en: `Integer units = 5;
+Integer fromText = Integer.valueOf('42');
+String label = String.valueOf(42);
 
-Decimal price = units;       // automatic: 5 fits inside a Decimal
-Long bigNumber = units;      // automatic
+sObject record = new Account(Name = 'Northwind');
+Account acc = (Account) record;
 
-Decimal total = units * 19.99;   // the Integer widens to take part`,
-      },
+Contact wrong = (Contact) record;`,
+            en: `Integer units = 5;
+Decimal price = units;
+
+Decimal rate = 19.99;
+Integer cut = rate.intValue();
+Long rounded = rate.round();
+
+Integer fromText = Integer.valueOf('42');
+String label = String.valueOf(42);
+
+sObject record = new Account(Name = 'Northwind');
+Account acc = (Account) record;
+
+Contact wrong = (Contact) record;`,
+          },
+        },
+      ],
+      empty: { es: "Todavía no hay ninguna variable", en: "No variables yet" },
+      steps: [
+        {
+          title: { es: "Si cabe, Apex lo hace solo", en: "If it fits, Apex does it alone" },
+          text: {
+            es: "Un entero cabe en un Decimal sin perder nada, como ampliar un campo de Texto(40) a Texto(255).",
+            en: "A whole number fits in a Decimal without losing anything, like growing a Text(40) field to Text(255).",
+          },
+          at: [0, 1, 2],
+          objects: [
+            {
+              name: "units",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "5", en: "5" },
+            },
+            {
+              name: "price",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "5", en: "5" },
+            },
+          ],
+        },
+        {
+          title: { es: "Si se pierde algo, lo pides tú", en: "If something is lost, you ask" },
+          text: {
+            es: "Pasar 19.99 a un Integer deja fuera los decimales, así que Apex no lo hace por su cuenta. intValue() corta: 19.",
+            en: "Turning 19.99 into an Integer drops the decimals, so Apex will not do it on its own. intValue() truncates: 19.",
+          },
+          at: [0, 4, 5],
+          objects: [
+            {
+              name: "rate",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "19.99", en: "19.99" },
+            },
+            {
+              name: "cut",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "19", en: "19" },
+            },
+          ],
+        },
+        {
+          title: { es: "Cortar no es redondear", en: "Truncating is not rounding" },
+          text: {
+            es: "round() va al entero más cercano, 20, y devuelve un Long. Con dinero, elige siempre a propósito.",
+            en: "round() goes to the nearest whole number, 20, and returns a Long. With money, always choose on purpose.",
+          },
+          at: [0, 6, 6],
+          objects: [
+            {
+              name: "rate",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "19.99", en: "19.99" },
+            },
+            {
+              name: "cut",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "19", en: "19" },
+            },
+            {
+              name: "rounded",
+              fields: [
+                { name: "Long", value: { es: "", en: "" } },
+              ],
+              result: { es: "20", en: "20" },
+            },
+          ],
+        },
+        {
+          title: { es: "Texto y número, siempre pidiéndolo", en: "Text and number, always on request" },
+          text: {
+            es: "'42' no es 42. valueOf() se le pide al tipo de destino, como VALUE() y TEXT() en tus fórmulas.",
+            en: "'42' is not 42. You ask the target type for valueOf(), like VALUE() and TEXT() in your formulas.",
+          },
+          at: [0, 8, 9],
+          objects: [
+            {
+              name: "fromText",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "42", en: "42" },
+            },
+            {
+              name: "label",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'42'", en: "'42'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Un registro visto en genérico", en: "A record seen generically" },
+          text: {
+            es: "record guarda una cuenta, pero su tipo solo dice «un registro de algo». Con esa variable no puedes escribir record.Name.",
+            en: "record holds an account, but its type only says “a record of something”. With that variable you cannot write record.Name.",
+          },
+          at: [0, 11, 11],
+          objects: [
+            {
+              name: "Account",
+              refs: ["record"],
+              fields: [
+                { name: "Name", value: { es: "'Northwind'", en: "'Northwind'" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Casting: decir qué es en realidad", en: "Casting: saying what it really is" },
+          text: {
+            es: "El tipo entre paréntesis no transforma nada: es la misma fila, y ahora acc sí puede leer Name.",
+            en: "The type in parentheses transforms nothing: it is the same row, and now acc can read Name.",
+          },
+          at: [0, 12, 12],
+          objects: [
+            {
+              name: "Account",
+              refs: ["record", "acc"],
+              fields: [
+                { name: "Name", value: { es: "'Northwind'", en: "'Northwind'" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿y si te equivocas?", en: "Your turn: what if you are wrong?" },
+          text: {
+            es: "record es una cuenta y aquí se trata como un contacto. La línea compila. ¿Qué pasa al ejecutarla?",
+            en: "record is an account and here it is treated as a contact. The line compiles. What happens when it runs?",
+          },
+          at: [0, 14, 14],
+          guess: {
+            options: ["null", "Contact", "TypeException"],
+            answer: 2,
+            right: { es: "Eso es: el compilador confía en ti; el error llega al ejecutar.", en: "That is it: the compiler trusts you; the error comes at run time." },
+            wrong: { es: "Salta un TypeException: el compilador confía en ti y el error llega al ejecutar.", en: "It throws a TypeException: the compiler trusts you and the error comes at run time." },
+          },
+          objects: [
+            {
+              name: "Account",
+              refs: ["record", "acc"],
+              fields: [
+                { name: "Name", value: { es: "'Northwind'", en: "'Northwind'" } },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "h",
@@ -339,74 +635,12 @@ Decimal total = units * 19.99;   // the Integer widens to take part`,
       },
     },
     {
-      type: "h",
-      text: { es: "Texto y número nunca se convierten solos", en: "Text and number never convert on their own" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Un texto que parece un número sigue siendo un texto: '42' no es 42, igual que en una fórmula necesitabas VALUE() y TEXT(). La conversión se pide con valueOf(), que se le escribe al tipo de destino.",
-        en: "Text that looks like a number is still text: '42' is not 42, exactly as a formula needed VALUE() and TEXT(). The conversion is requested with valueOf(), written on the destination type.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `String raw = '42';
-
-Integer units = Integer.valueOf(raw);       // texto → número entero
-Decimal price = Decimal.valueOf('19.99');   // texto → decimal
-String label = String.valueOf(42);          // número → texto
-
-// Y funciona con cualquier cosa, no solo números:
-String dateText = String.valueOf(Date.today());`,
-        en: `String raw = '42';
-
-Integer units = Integer.valueOf(raw);       // text → whole number
-Decimal price = Decimal.valueOf('19.99');   // text → decimal
-String label = String.valueOf(42);          // number → text
-
-// And it works with anything, not only numbers:
-String dateText = String.valueOf(Date.today());`,
-      },
-    },
-    {
       type: "callout",
       variant: "warn",
       title: { es: "Si el texto no es un número, revienta", en: "If the text is not a number, it blows up" },
       text: {
         es: "Integer.valueOf('N/A') lanza una excepción en ejecución. Y como los datos de formularios y de integraciones llegan como texto, esta es la línea que más veces falla en producción por un dato que nadie previó. El Módulo 8 enseña a capturarla; por ahora, recuerda que puede ocurrir.",
         en: "Integer.valueOf('N/A') throws at runtime. And because form and integration data arrives as text, this is the line that most often fails in production over a value nobody anticipated. Module 8 teaches how to catch it; for now, just remember it can happen.",
-      },
-    },
-    {
-      type: "h",
-      text: { es: "El operador de casting: los paréntesis", en: "The cast operator: the brackets" },
-    },
-    {
-      type: "p",
-      text: {
-        es: "Hay un tercer caso, y es el que de verdad se llama casting en Apex: cuando tienes un valor guardado en un tipo genérico y quieres tratarlo como el tipo concreto que sabes que es. Se escribe el tipo destino entre paréntesis delante del valor.",
-        en: "There is a third case, and it is the one genuinely called casting in Apex: when you hold a value in a generic type and want to treat it as the specific type you know it is. You write the target type in brackets in front of the value.",
-      },
-    },
-    {
-      type: "code",
-      code: {
-        es: `sObject record = new Account(Name = 'Northwind');
-
-// Como sObject, solo se ven los métodos genéricos
-Account account = (Account) record;     // casting: ahora es una Account
-String name = account.Name;`,
-        en: `sObject record = new Account(Name = 'Northwind');
-
-// As an sObject, only the generic methods are visible
-Account account = (Account) record;     // cast: now it is an Account
-String name = account.Name;`,
-      },
-      caption: {
-        es: "El casting no transforma el dato: solo cambia cómo lo mira Apex. Debajo siempre fue una Account.",
-        en: "A cast does not transform the value: it only changes how Apex looks at it. Underneath it was always an Account.",
       },
     },
     {
@@ -418,15 +652,6 @@ String name = account.Name;`,
         en: "Picturing it like this helped me: an sObject is «a record of something»; you know it is a row, but not of which object. Casting is the moment you say «this is an Account», and from then on you can ask it for Name, Industry or AnnualRevenue. Get the object wrong and the error does not arrive at compile time but at run time, as a TypeException.",
       },
       voice: "otter",
-    },
-    {
-      type: "code",
-      code: {
-        es: `sObject record = new Account(Name = 'Northwind');
-Contact wrong = (Contact) record;   // 💥 TypeException en ejecución`,
-        en: `sObject record = new Account(Name = 'Northwind');
-Contact wrong = (Contact) record;   // 💥 TypeException at runtime`,
-      },
     },
     {
       type: "callout",

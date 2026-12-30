@@ -62,42 +62,279 @@ export const l03Bulkificacion: Lesson = {
       text: { es: "El código que funciona… hasta que no", en: "The code that works… until it does not" },
     },
     {
-      type: "code",
-      code: {
-        es: `// Marcar como Hot las cuentas de las oportunidades ganadas hoy
-List<Opportunity> wonToday = [SELECT Id, AccountId FROM Opportunity
-                              WHERE IsWon = true AND CloseDate = TODAY];
-
+      type: "livecode",
+      parts: [
+        {
+          file: { es: "Dentro del bucle", en: "Inside the loop" },
+          code: {
+            es: `List<Opportunity> wonToday = [
+    SELECT AccountId FROM Opportunity
+    WHERE IsWon = true AND CloseDate = TODAY
+];
 for (Opportunity o : wonToday) {
-    Account acc = [SELECT Id, Rating FROM Account WHERE Id = :o.AccountId];  // ❌ consulta en el bucle
+    Account acc = [SELECT Id FROM Account
+                   WHERE Id = :o.AccountId];
     acc.Rating = 'Hot';
-    update acc;                                                              // ❌ DML en el bucle
+    update acc;
 }`,
-        en: `// Mark as Hot the accounts of opportunities won today
-List<Opportunity> wonToday = [SELECT Id, AccountId FROM Opportunity
-                              WHERE IsWon = true AND CloseDate = TODAY];
-
+            en: `List<Opportunity> wonToday = [
+    SELECT AccountId FROM Opportunity
+    WHERE IsWon = true AND CloseDate = TODAY
+];
 for (Opportunity o : wonToday) {
-    Account acc = [SELECT Id, Rating FROM Account WHERE Id = :o.AccountId];  // ❌ query in the loop
+    Account acc = [SELECT Id FROM Account
+                   WHERE Id = :o.AccountId];
     acc.Rating = 'Hot';
-    update acc;                                                              // ❌ DML in the loop
+    update acc;
 }`,
-      },
-      caption: {
-        es: "Con 3 oportunidades: 4 consultas y 3 DML. Con 150: 151 consultas y la transacción muere en la 101.",
-        en: "With 3 opportunities: 4 queries and 3 DML. With 150: 151 queries and the transaction dies at 101.",
-      },
+          },
+        },
+        {
+          file: { es: "Fuera del bucle", en: "Outside the loop" },
+          code: {
+            es: `// wonToday: la misma consulta de antes
+Set<Id> accountIds = new Set<Id>();
+for (Opportunity o : wonToday) {
+    accountIds.add(o.AccountId);
+}
+
+List<Account> accounts = [
+    SELECT Id FROM Account WHERE Id IN :accountIds];
+
+for (Account a : accounts) {
+    a.Rating = 'Hot';
+}
+update accounts;`,
+            en: `// wonToday: the same query as before
+Set<Id> accountIds = new Set<Id>();
+for (Opportunity o : wonToday) {
+    accountIds.add(o.AccountId);
+}
+
+List<Account> accounts = [
+    SELECT Id FROM Account WHERE Id IN :accountIds];
+
+for (Account a : accounts) {
+    a.Rating = 'Hot';
+}
+update accounts;`,
+          },
+        },
+      ],
+      panel: { es: "En memoria y en el contador de límites", en: "In memory and on the limits counter" },
+      steps: [
+        {
+          title: { es: "Las ganadas de hoy", en: "Today's won deals" },
+          text: {
+            es: "Es cierre de trimestre: vuelven 150 oportunidades. De momento, una sola consulta.",
+            en: "It is quarter end: 150 opportunities come back. So far, a single query.",
+          },
+          at: [0, 1, 4],
+          objects: [
+            {
+              name: { es: "Consultas", en: "Queries" },
+              fields: [
+                { name: { es: "de 100", en: "of 100" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "1", en: "1" },
+            },
+            {
+              name: "DML",
+              fields: [
+                { name: { es: "de 150", en: "of 150" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+            },
+          ],
+        },
+        {
+          title: { es: "Primera vuelta", en: "First lap" },
+          text: {
+            es: "Una consulta y un update más. En tu prueba, con una oportunidad ganada a mano, funciona de maravilla.",
+            en: "One more query and one more update. In your test, with one deal won by hand, it works beautifully.",
+          },
+          at: [0, 6, 9],
+          objects: [
+            {
+              name: { es: "Consultas", en: "Queries" },
+              fields: [
+                { name: { es: "de 100", en: "of 100" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "2", en: "2" },
+            },
+            {
+              name: "DML",
+              fields: [
+                { name: { es: "de 150", en: "of 150" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "1", en: "1" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿llega al final?", en: "Your turn: does it get to the end?" },
+          text: {
+            es: "Quedan 149 vueltas, cada una con su consulta. ¿En qué consulta se detiene?",
+            en: "149 laps to go, each with its own query. At which query does it stop?",
+          },
+          at: [0, 5, 7],
+          guess: {
+            options: ["101", "150", "151"],
+            answer: 0,
+            right: { es: "Eso es: el tope son 100. Salta una LimitException, nadie puede capturarla y se deshace todo lo que había hecho la transacción.", en: "That is it: the cap is 100. A LimitException is thrown, nobody can catch it, and everything the transaction had done is undone." },
+            wrong: { es: "En la 101: el tope son 100. Salta una LimitException y se deshace todo.", en: "At 101: the cap is 100. A LimitException is thrown and everything is undone." },
+          },
+          objects: [
+            {
+              name: { es: "Consultas", en: "Queries" },
+              fields: [
+                { name: { es: "de 100", en: "of 100" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "101: se detiene", en: "101: it stops" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+        {
+          title: { es: "1. Juntar los Ids", en: "1. Gather the Ids" },
+          text: {
+            es: "El mismo trabajo, en otro orden. El bucle solo recoge Ids en un Set, que descarta los repetidos, y no gasta nada.",
+            en: "The same work, in another order. The loop only collects Ids in a Set, which drops repeats, and it costs nothing.",
+          },
+          at: [1, 2, 5],
+          objects: [
+            {
+              name: "Set<Id>",
+              refs: ["accountIds"],
+              fields: [
+                { name: "001A", value: { es: "", en: "" } },
+                { name: "001B", value: { es: "", en: "" } },
+                { name: "…", value: { es: "", en: "" } },
+              ],
+            },
+            {
+              name: { es: "Consultas", en: "Queries" },
+              fields: [
+                { name: { es: "de 100", en: "of 100" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "1", en: "1" },
+            },
+            {
+              name: "DML",
+              fields: [
+                { name: { es: "de 150", en: "of 150" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+            },
+          ],
+        },
+        {
+          title: { es: "2. Consultar una vez", en: "2. Query once" },
+          text: {
+            es: "Todas las cuentas en un solo viaje, con IN.",
+            en: "All the accounts in a single trip, with IN.",
+          },
+          at: [1, 7, 8],
+          objects: [
+            {
+              name: "List<Account>",
+              refs: ["accounts"],
+              fields: [
+                { name: "001A", value: { es: "", en: "" } },
+                { name: "001B", value: { es: "", en: "" } },
+                { name: "…", value: { es: "", en: "" } },
+              ],
+            },
+            {
+              name: { es: "Consultas", en: "Queries" },
+              fields: [
+                { name: { es: "de 100", en: "of 100" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "2", en: "2" },
+            },
+            {
+              name: "DML",
+              fields: [
+                { name: { es: "de 150", en: "of 150" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+            },
+          ],
+        },
+        {
+          title: { es: "3. Trabajar en memoria", en: "3. Work in memory" },
+          text: {
+            es: "Cambiar los registros de la lista no toca la base de datos: el contador no se mueve.",
+            en: "Changing the records in the list does not touch the database: the counter does not move.",
+          },
+          at: [1, 10, 12],
+          objects: [
+            {
+              name: "List<Account>",
+              refs: ["accounts"],
+              fields: [
+                { name: "001A", value: { es: "Hot", en: "Hot" }, fresh: true },
+                { name: "001B", value: { es: "Hot", en: "Hot" }, fresh: true },
+                { name: "…", value: { es: "", en: "" } },
+              ],
+            },
+            {
+              name: { es: "Consultas", en: "Queries" },
+              fields: [
+                { name: { es: "de 100", en: "of 100" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "2", en: "2" },
+            },
+            {
+              name: "DML",
+              fields: [
+                { name: { es: "de 150", en: "of 150" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+            },
+          ],
+        },
+        {
+          title: { es: "4. Guardar una vez", en: "4. Save once" },
+          text: {
+            es: "Dos consultas y un DML. Con 3 oportunidades y con 200: exactamente lo mismo.",
+            en: "Two queries and one DML. With 3 opportunities and with 200: exactly the same.",
+          },
+          at: [1, 13, 13],
+          objects: [
+            {
+              name: "List<Account>",
+              refs: ["accounts"],
+              fields: [
+                { name: "001A", value: { es: "Hot", en: "Hot" } },
+                { name: "001B", value: { es: "Hot", en: "Hot" } },
+                { name: "…", value: { es: "", en: "" } },
+              ],
+            },
+            {
+              name: { es: "Consultas", en: "Queries" },
+              fields: [
+                { name: { es: "de 100", en: "of 100" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "2", en: "2" },
+            },
+            {
+              name: "DML",
+              fields: [
+                { name: { es: "de 150", en: "of 150" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "1", en: "1" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "p",
       text: {
-        es: "Este código pasa cualquier prueba hecha a mano, porque a mano ganas una oportunidad cada vez. El día que Ventas cierra el trimestre con una carga masiva, falla. Y falla entero: la [[governor-limits|LimitException]] no se puede capturar, así que se deshace todo lo que había hecho la transacción, incluido lo que guardaron los flows.",
-        en: "This code passes any test done by hand, because by hand you win one opportunity at a time. The day Sales closes the quarter with a mass load, it fails. And it fails completely: the [[governor-limits|LimitException]] cannot be caught, so everything the transaction had done is undone, including what the flows saved.",
+        es: "La primera versión, con la consulta dentro del bucle, pasa cualquier prueba hecha a mano, porque a mano ganas una oportunidad cada vez. El día que Ventas cierra el trimestre con una carga masiva, falla. Y falla entero: la [[governor-limits|LimitException]] no se puede capturar, así que se deshace todo lo que había hecho la transacción, incluido lo que guardaron los flows.",
+        en: "The first version, with the query inside the loop, passes any test done by hand, because by hand you win one opportunity at a time. The day Sales closes the quarter with a mass load, it fails. And it fails completely: the [[governor-limits|LimitException]] cannot be caught, so everything the transaction had done is undone, including what the flows saved.",
       },
-    },
-    {
-      type: "h",
-      text: { es: "La receta en cuatro pasos", en: "The four-step recipe" },
     },
     {
       type: "diagram",
@@ -106,50 +343,6 @@ for (Opportunity o : wonToday) {
         es: "Mueve el número de oportunidades y cambia de versión: una hace un viaje a la base de datos por registro; la otra, dos viajes para todos.",
         en: "Move the number of opportunities and switch versions: one makes a trip to the database per record; the other, two trips for all of them.",
       },
-    },
-    {
-      type: "code",
-      code: {
-        es: `List<Opportunity> wonToday = [SELECT Id, AccountId FROM Opportunity
-                              WHERE IsWon = true AND CloseDate = TODAY];
-
-// 1. Juntar: los Ids que necesitas, sin repetir
-Set<Id> accountIds = new Set<Id>();
-for (Opportunity o : wonToday) {
-    accountIds.add(o.AccountId);
-}
-
-// 2. Consultar una vez
-List<Account> accounts = [SELECT Id, Rating FROM Account WHERE Id IN :accountIds];
-
-// 3. Trabajar en memoria
-for (Account a : accounts) {
-    a.Rating = 'Hot';
-}
-
-// 4. Guardar una vez
-update accounts;`,
-        en: `List<Opportunity> wonToday = [SELECT Id, AccountId FROM Opportunity
-                              WHERE IsWon = true AND CloseDate = TODAY];
-
-// 1. Gather: the Ids you need, no repeats
-Set<Id> accountIds = new Set<Id>();
-for (Opportunity o : wonToday) {
-    accountIds.add(o.AccountId);
-}
-
-// 2. Query once
-List<Account> accounts = [SELECT Id, Rating FROM Account WHERE Id IN :accountIds];
-
-// 3. Work in memory
-for (Account a : accounts) {
-    a.Rating = 'Hot';
-}
-
-// 4. Save once
-update accounts;`,
-      },
-      caption: { es: "Con 3 oportunidades: 2 consultas y 1 DML. Con 200: 2 consultas y 1 DML.", en: "With 3 opportunities: 2 queries and 1 DML. With 200: 2 queries and 1 DML." },
     },
     {
       type: "callout",
@@ -222,6 +415,7 @@ update toUpdate.values();   // each account once, without having queried it`,
     {
       type: "callout",
       variant: "tip",
+      fold: true,
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
         es: "El formulario de facturas del libro crea un objeto DatosBDproductos y abre una conexión nueva cada vez que pulsas «Agregar», y su método grabar recorre toda la tabla antes de insertar un solo producto. En una aplicación de escritorio con un usuario, eso solo es lento. En Salesforce, donde un mismo guardado puede traer 200 registros y los límites se cuentan por transacción, ese estilo de «un viaje a la base de datos por cada cosa» es exactamente lo que la bulkificación prohíbe.",

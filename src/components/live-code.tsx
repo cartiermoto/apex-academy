@@ -9,7 +9,14 @@ import { RichText } from "./term";
 
 /** Paper colours of the objects in memory: the same in every palette and theme. */
 const PAPER = ["#ffcf87", "#a9d3f2", "#f7b3a4"];
+/** Records in the database, so they are never mistaken for a copy in memory. */
+const STORED = "#cfe3c2";
 const INK = "#2b2118";
+
+const plain = (x: string | L, lang: Lang) => (typeof x === "string" ? x : t(x, lang));
+
+/** Long type names may only break after a bracket: List< / AggregateResult> */
+const breakable = (x: string) => x.replace(/</g, "<\u200b");
 
 /**
  * Code that explains itself: the steps on one side, the code on the other with
@@ -31,7 +38,6 @@ export function LiveCode({ block, lang }: { block: LiveCodeBlock; lang: Lang }) 
   const part = peek ?? stepPart;
   const lines = t(parts[part].code, lang).split("\n");
   const last = at === steps.length - 1;
-  const fileName = (f: string | L) => (typeof f === "string" ? f : t(f, lang));
 
   // On a narrow screen the code is a short window: bring the lit lines into it.
   // Only the window scrolls, never the page.
@@ -149,11 +155,11 @@ export function LiveCode({ block, lang }: { block: LiveCodeBlock; lang: Lang }) 
                   color: i === part ? "var(--c-text)" : "var(--c-text-faint)",
                 }}
               >
-                {fileName(p.file)}
+                {plain(p.file, lang)}
               </button>
             ))}
           </div>
-          <div ref={view} className="thin-scroll mt-2 h-[8.75rem] overflow-auto @3xl:h-auto" tabIndex={0} role="region" aria-label={fileName(parts[part].file)}>
+          <div ref={view} className="thin-scroll mt-2 h-[8.75rem] overflow-auto @3xl:h-auto" tabIndex={0} role="region" aria-label={plain(parts[part].file, lang)}>
             <pre className="whitespace-pre-wrap font-mono text-[12.5px] leading-[1.7] @3xl:w-max @3xl:min-w-full @3xl:whitespace-pre @3xl:leading-[1.9] @4xl:text-[14px]" style={{ minHeight: `${Math.max(...parts.map((p) => t(p.code, lang).split("\n").length)) * 1.9}em` }}>
               <code>
                 {lines.map((line, i) => {
@@ -174,7 +180,7 @@ export function LiveCode({ block, lang }: { block: LiveCodeBlock; lang: Lang }) 
 
           <div className="mt-auto pt-3 @3xl:pt-5">
             <p className="t-small mb-1.5 font-semibold @3xl:mb-2.5" style={{ color: "var(--c-text-muted)" }}>
-              {es ? "En memoria" : "In memory"}
+              {block.panel ? t(block.panel, lang) : es ? "En memoria" : "In memory"}
             </p>
             <div className="grid min-h-[9.5rem] grid-cols-2 @3xl:min-h-[11.5rem] gap-2.5 @4xl:gap-4">
               {step.objects.length === 0 && (
@@ -182,11 +188,11 @@ export function LiveCode({ block, lang }: { block: LiveCodeBlock; lang: Lang }) 
                   className="t-small col-span-2 grid place-items-center rounded-[14px] border-2 border-dashed p-5 text-center"
                   style={{ borderColor: "var(--c-border-strong)", color: "var(--c-text-muted)" }}
                 >
-                  {es ? "Todavía nada: solo existe el molde" : "Nothing yet: only the mould exists"}
+                  {block.empty ? t(block.empty, lang) : es ? "Todavía nada: solo existe el molde" : "Nothing yet: only the mould exists"}
                 </div>
               )}
               {step.objects.map((o, i) => (
-                <ObjectCard key={`${i}-${o.name}`} object={o} paper={PAPER[i % PAPER.length]} hidden={Boolean(step.guess) && picked === null} lang={lang} />
+                <ObjectCard key={`${i}-${plain(o.name, lang)}`} object={o} paper={o.db ? STORED : PAPER[i % PAPER.length]} hidden={Boolean(step.guess) && picked === null} lang={lang} />
               ))}
             </div>
           </div>
@@ -201,12 +207,13 @@ function ObjectCard({ object, paper, hidden, lang }: { object: LiveObject; paper
     <div className="flex min-w-0 flex-col">
       {object.refs && <Refs names={object.refs} paper={paper} lang={lang} />}
       <div className="diag-pop flex min-w-0 grow flex-col rounded-[14px] px-3 py-2.5 @4xl:p-4" style={{ background: paper, color: INK }}>
-        <p className="font-mono text-[14px] font-semibold">{object.name}</p>
+        {object.db && <p className="text-[12.5px] font-medium">{lang === "es" ? "Base de datos" : "Database"}</p>}
+        <p className="font-mono text-[12px] font-semibold @4xl:text-[14px]">{breakable(plain(object.name, lang))}</p>
         <dl className="mt-1 space-y-0.5 text-[13.5px] @3xl:mt-2 @3xl:space-y-1.5 leading-snug @4xl:text-[14.5px]">
-          {object.fields.map((f) => (
+          {object.fields.map((f, i) => (
             // The value drops to its own line before any word is split.
-            <div key={f.name} className="flex flex-wrap gap-x-2">
-              <dt className="font-mono">{f.name}</dt>
+            <div key={i} className="flex flex-wrap gap-x-2">
+              <dt className="font-mono">{breakable(plain(f.name, lang))}</dt>
               <dd className={f.fresh ? "font-bold" : "font-medium"}>{hidden && f.secret ? "?" : t(f.value, lang)}</dd>
             </div>
           ))}
