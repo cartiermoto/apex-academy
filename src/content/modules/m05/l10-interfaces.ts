@@ -64,41 +64,161 @@ export const l10Interfaces: Lesson = {
       text: { es: "Declarar e implementar", en: "Declaring and implementing" },
     },
     {
-      type: "code",
-      code: {
-        es: `public interface LeadScoringRule {
-    Integer score(Lead candidate);      // solo la firma: sin cuerpo
-}
-
-public class IndustryRule implements LeadScoringRule {
+      type: "livecode",
+      parts: [
+        {
+          file: "LeadScoringRule",
+          code: {
+            es: `public interface LeadScoringRule {
+    Integer score(Lead candidate);
+}`,
+            en: `public interface LeadScoringRule {
+    Integer score(Lead candidate);
+}`,
+          },
+        },
+        {
+          file: "IndustryRule",
+          code: {
+            es: `public class IndustryRule
+        implements LeadScoringRule {
     public Integer score(Lead candidate) {
-        return candidate.Industry == 'Technology' ? 20 : 0;
+        return candidate.Industry == 'Technology'
+            ? 20 : 0;
     }
-}
-
-public class SizeRule implements LeadScoringRule {
+}`,
+            en: `public class IndustryRule
+        implements LeadScoringRule {
     public Integer score(Lead candidate) {
-        Integer employees = candidate.NumberOfEmployees ?? 0;
+        return candidate.Industry == 'Technology'
+            ? 20 : 0;
+    }
+}`,
+          },
+        },
+        {
+          file: "SizeRule",
+          code: {
+            es: `public class SizeRule
+        implements LeadScoringRule {
+    public Integer score(Lead candidate) {
+        Integer employees =
+            candidate.NumberOfEmployees ?? 0;
         return employees >= 500 ? 30 : 0;
     }
 }`,
-        en: `public interface LeadScoringRule {
-    Integer score(Lead candidate);      // signature only: no body
-}
-
-public class IndustryRule implements LeadScoringRule {
+            en: `public class SizeRule
+        implements LeadScoringRule {
     public Integer score(Lead candidate) {
-        return candidate.Industry == 'Technology' ? 20 : 0;
-    }
-}
-
-public class SizeRule implements LeadScoringRule {
-    public Integer score(Lead candidate) {
-        Integer employees = candidate.NumberOfEmployees ?? 0;
+        Integer employees =
+            candidate.NumberOfEmployees ?? 0;
         return employees >= 500 ? 30 : 0;
     }
 }`,
-      },
+          },
+        },
+      ],
+      panel: { es: "Quién promete qué", en: "Who promises what" },
+      steps: [
+        {
+          title: { es: "Solo la promesa", en: "Just the promise" },
+          text: {
+            es: "Una interfaz dice qué hay que saber hacer: recibir un Lead y devolver un número. No dice cómo.",
+            en: "An interface says what you must know how to do: take a Lead and return a number. It does not say how.",
+          },
+          at: [0, 1, 3],
+          objects: [
+            {
+              name: { es: "El contrato", en: "The contract" },
+              fields: [
+                { name: "score(Lead)", value: { es: "Integer", en: "Integer" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Una clase la firma", en: "A class signs it" },
+          text: {
+            es: "implements es la firma del contrato. Desde ahora, esta clase tiene que tener un score igual que ese.",
+            en: "implements is the signature on the contract. From now on, this class must have a score just like that one.",
+          },
+          at: [1, 1, 2],
+          objects: [
+            {
+              name: { es: "El contrato", en: "The contract" },
+              fields: [
+                { name: "score(Lead)", value: { es: "Integer", en: "Integer" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Y la cumple a su manera", en: "And keeps it in its own way" },
+          text: {
+            es: "Mira el sector y da 20 puntos o ninguno.",
+            en: "It looks at the industry and gives 20 points or none.",
+          },
+          at: [1, 3, 6],
+          objects: [
+            {
+              name: { es: "El contrato", en: "The contract" },
+              fields: [
+                { name: "score(Lead)", value: { es: "Integer", en: "Integer" } },
+              ],
+            },
+            {
+              name: "IndustryRule",
+              fields: [
+                { name: "score(Lead)", value: { es: "por sector", en: "by industry" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Otra clase, otra manera", en: "Another class, another way" },
+          text: {
+            es: "Esta mira el tamaño. No se parecen en nada, salvo en que las dos saben puntuar.",
+            en: "This one looks at size. They have nothing in common except that both can score.",
+          },
+          at: [2, 4, 6],
+          objects: [
+            {
+              name: "IndustryRule",
+              fields: [
+                { name: "score(Lead)", value: { es: "por sector", en: "by industry" }, fresh: true },
+              ],
+            },
+            {
+              name: "SizeRule",
+              fields: [
+                { name: "score(Lead)", value: { es: "por tamaño", en: "by size" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: romper la promesa", en: "Your turn: breaking the promise" },
+          text: {
+            es: "Borras score de SizeRule y dejas el implements. ¿Qué pasa?",
+            en: "You delete score from SizeRule and leave the implements. What happens?",
+          },
+          at: [2, 3, 3],
+          guess: {
+            options: [{ es: "Puntúa 0", en: "It scores 0" }, { es: "No compila", en: "Does not compile" }],
+            answer: 1,
+            right: { es: "Eso es: no compila. Quien firma el contrato tiene que cumplirlo entero.", en: "That is it: it does not compile. Whoever signs the contract has to keep all of it." },
+            wrong: { es: "No compila. Quien firma el contrato tiene que cumplirlo entero.", en: "It does not compile. Whoever signs the contract has to keep all of it." },
+          },
+          objects: [
+            {
+              name: { es: "El contrato", en: "The contract" },
+              fields: [
+                { name: "score(Lead)", value: { es: "Integer", en: "Integer" } },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "list",
@@ -129,41 +249,224 @@ public class SizeRule implements LeadScoringRule {
       },
     },
     {
-      type: "code",
-      code: {
-        es: `List<LeadScoringRule> rules = new List<LeadScoringRule>{
-    new IndustryRule(),
-    new SizeRule()
-};
+      type: "livecode",
+      parts: [
+        {
+          file: { es: "El bucle", en: "The loop" },
+          code: {
+            es: `List<LeadScoringRule> rules =
+    new List<LeadScoringRule>{
+        new IndustryRule(),
+        new SizeRule()
+    };
+Lead candidate = new Lead(
+    Industry = 'Technology',
+    NumberOfEmployees = 800);
 
-Lead candidate = new Lead(LastName = 'Kim', Company = 'Globex',
-                          Industry = 'Technology', NumberOfEmployees = 800);
 Integer total = 0;
 for (LeadScoringRule rule : rules) {
-    total += rule.score(candidate);    // cada regla a su manera
-}
-System.debug(total);   // 50`,
-        en: `List<LeadScoringRule> rules = new List<LeadScoringRule>{
-    new IndustryRule(),
-    new SizeRule()
-};
+    total += rule.score(candidate);
+}`,
+            en: `List<LeadScoringRule> rules =
+    new List<LeadScoringRule>{
+        new IndustryRule(),
+        new SizeRule()
+    };
+Lead candidate = new Lead(
+    Industry = 'Technology',
+    NumberOfEmployees = 800);
 
-Lead candidate = new Lead(LastName = 'Kim', Company = 'Globex',
-                          Industry = 'Technology', NumberOfEmployees = 800);
 Integer total = 0;
 for (LeadScoringRule rule : rules) {
-    total += rule.score(candidate);    // each rule its own way
-}
-System.debug(total);   // 50`,
-      },
-    },
-    {
-      type: "diagram",
-      id: "m05-interface",
-      caption: {
-        es: "El bucle solo conoce el contrato. Detrás, cada clase lo cumple a su manera.",
-        en: "The loop only knows the contract. Behind it, each class meets it in its own way.",
-      },
+    total += rule.score(candidate);
+}`,
+          },
+        },
+        {
+          file: "IndustryRule",
+          code: {
+            es: `public class IndustryRule
+        implements LeadScoringRule {
+    public Integer score(Lead candidate) {
+        return candidate.Industry == 'Technology'
+            ? 20 : 0;
+    }
+}`,
+            en: `public class IndustryRule
+        implements LeadScoringRule {
+    public Integer score(Lead candidate) {
+        return candidate.Industry == 'Technology'
+            ? 20 : 0;
+    }
+}`,
+          },
+        },
+        {
+          file: "SizeRule",
+          code: {
+            es: `public class SizeRule
+        implements LeadScoringRule {
+    public Integer score(Lead candidate) {
+        Integer employees =
+            candidate.NumberOfEmployees ?? 0;
+        return employees >= 500 ? 30 : 0;
+    }
+}`,
+            en: `public class SizeRule
+        implements LeadScoringRule {
+    public Integer score(Lead candidate) {
+        Integer employees =
+            candidate.NumberOfEmployees ?? 0;
+        return employees >= 500 ? 30 : 0;
+    }
+}`,
+          },
+        },
+      ],
+      steps: [
+        {
+          title: { es: "Clases distintas, una lista", en: "Different classes, one list" },
+          text: {
+            es: "Caben juntas porque las dos cumplen el mismo contrato. Es lo único que pide la lista.",
+            en: "They fit together because both keep the same contract. It is all the list asks for.",
+          },
+          at: [0, 1, 5],
+          objects: [
+            {
+              name: "List<LeadScoringRule>",
+              refs: ["rules"],
+              fields: [
+                { name: "[0]", value: { es: "IndustryRule", en: "IndustryRule" }, fresh: true },
+                { name: "[1]", value: { es: "SizeRule", en: "SizeRule" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "El lead que hay que puntuar", en: "The lead to score" },
+          text: {
+            es: "Del sector tecnológico y con 800 empleados. El total empieza en 0.",
+            en: "In the technology industry and with 800 employees. The total starts at 0.",
+          },
+          at: [0, 6, 10],
+          objects: [
+            {
+              name: "Lead",
+              refs: ["candidate"],
+              fields: [
+                { name: "Industry", value: { es: "Technology", en: "Technology" } },
+                { name: { es: "empleados", en: "employees" }, value: { es: "800", en: "800" } },
+              ],
+            },
+            {
+              name: "total",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+            },
+          ],
+        },
+        {
+          title: { es: "Primera vuelta", en: "First lap" },
+          text: {
+            es: "rule es «alguna regla». El bucle no sabe cuál: solo sabe que tiene score().",
+            en: "rule is “some rule”. The loop does not know which: only that it has score().",
+          },
+          at: [0, 11, 12],
+          objects: [
+            {
+              name: "rule",
+              fields: [
+                { name: "LeadScoringRule", value: { es: "", en: "" } },
+              ],
+              result: { es: "IndustryRule", en: "IndustryRule" },
+            },
+            {
+              name: "total",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+            },
+          ],
+        },
+        {
+          title: { es: "Contesta la regla del sector", en: "The industry rule answers" },
+          text: {
+            es: "Se ejecuta el código del objeto que hay en la lista. Technology: 20 puntos.",
+            en: "The code that runs is that of the object in the list. Technology: 20 points.",
+          },
+          at: [1, 3, 6],
+          objects: [
+            {
+              name: "Lead",
+              refs: ["candidate"],
+              fields: [
+                { name: "Industry", value: { es: "Technology", en: "Technology" } },
+                { name: { es: "empleados", en: "employees" }, value: { es: "800", en: "800" } },
+              ],
+            },
+            {
+              name: "total",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "20", en: "20" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: segunda vuelta", en: "Your turn: second lap" },
+          text: {
+            es: "Ahora rule es SizeRule, y el lead tiene 800 empleados. ¿Cuánto vale total al acabar?",
+            en: "Now rule is SizeRule, and the lead has 800 employees. What is total at the end?",
+          },
+          at: [2, 4, 6],
+          guess: {
+            options: ["20", "30", "50"],
+            answer: 2,
+            right: { es: "Eso es: vale 50: los 20 que ya había y los 30 de esta regla. La misma línea, otro comportamiento: eso es polimorfismo.", en: "That is it: it is 50: the 20 already there plus this rule's 30. The same line, different behaviour: that is polymorphism." },
+            wrong: { es: "Vale 50: los 20 que ya había y los 30 de esta regla. La misma línea, otro comportamiento: eso es polimorfismo.", en: "It is 50: the 20 already there plus this rule's 30. The same line, different behaviour: that is polymorphism." },
+          },
+          objects: [
+            {
+              name: "rule",
+              fields: [
+                { name: "LeadScoringRule", value: { es: "", en: "" } },
+              ],
+              result: { es: "SizeRule", en: "SizeRule" },
+            },
+            {
+              name: "total",
+              fields: [
+                { name: "Integer", value: { es: "", en: "" } },
+              ],
+              result: { es: "50", en: "50" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+        {
+          title: { es: "¿Y una regla nueva mañana?", en: "And a new rule tomorrow?" },
+          text: {
+            es: "Escribes su clase y añades una línea aquí. El bucle no se toca, y lo que ya funcionaba no corre peligro.",
+            en: "You write its class and add one line here. The loop is not touched, and what already worked is not at risk.",
+          },
+          at: [0, 3, 4],
+          objects: [
+            {
+              name: "List<LeadScoringRule>",
+              refs: ["rules"],
+              fields: [
+                { name: "[0]", value: { es: "IndustryRule", en: "IndustryRule" } },
+                { name: "[1]", value: { es: "SizeRule", en: "SizeRule" } },
+                { name: "[2]", value: { es: "SourceRule", en: "SourceRule" }, fresh: true },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "h",
@@ -257,6 +560,7 @@ System.debug(total);   // 50`,
     },
     {
       type: "callout",
+      fold: true,
       variant: "tip",
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {

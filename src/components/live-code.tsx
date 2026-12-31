@@ -76,7 +76,7 @@ export function LiveCode({ block, lang }: { block: LiveCodeBlock; lang: Lang }) 
               const wrong = picked === i && !right;
               return (
                 <button
-                  key={o}
+                  key={i}
                   type="button"
                   disabled={picked !== null}
                   onClick={() => setPicked(i)}
@@ -87,7 +87,7 @@ export function LiveCode({ block, lang }: { block: LiveCodeBlock; lang: Lang }) 
                   }}
                 >
                   {right ? "✓ " : wrong ? "✕ " : ""}
-                  {o}
+                  {plain(o, lang)}
                 </button>
               );
             })}

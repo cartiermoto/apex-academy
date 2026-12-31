@@ -26,15 +26,9 @@ import { AsyncChooserPlay, BatchPlay, CronPlay, FuturePlay, NightlyPipelinePlay,
 import { AddErrorPlay, CustomExceptionPlay, ErrorDictionaryPlay, ExceptionTypesPlay, PropagationPlay, TryFlowPlay } from "./diagrams-anim-m08";
 import { BulkPlay, DmlOpsPlay, LimitsPlay, RecipeOrderPlay } from "./diagrams-anim-m04";
 import {
-  AbstractPlay,
   AccessPlay,
-  InheritancePlay,
-  InnerEnumPlay,
-  InterfacePlay,
   OopChooserPlay,
   OverloadOverridePlay,
-  StaticPlay,
-  ThisPlay,
 } from "./diagrams-anim-m05";
 import {
   CheckpointFlowPlay,
@@ -553,14 +547,8 @@ const REGISTRY: Record<string, (p: P) => React.ReactElement> = {
   "m06-recursion": RecursionPlay,
   "m06-cp-map": FlowToTriggerPlay,
   "m06-old-new": ContextPlay,
-  "m05-this": ThisPlay,
-  "m05-static": StaticPlay,
   "m05-access": AccessPlay,
-  "m05-inheritance": InheritancePlay,
-  "m05-abstract": AbstractPlay,
   "m05-overload-override": OverloadOverridePlay,
-  "m05-interface": InterfacePlay,
-  "m05-inner-enum": InnerEnumPlay,
   "m05-cp-map": OopChooserPlay,
 };
 

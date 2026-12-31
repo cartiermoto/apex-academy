@@ -64,31 +64,142 @@ export const l11InternasEnums: Lesson = {
       text: { es: "Enum: una lista cerrada de valores", en: "Enum: a closed list of values" },
     },
     {
-      type: "code",
-      code: {
-        es: `public enum Tier { STANDARD, PRIORITY, CRITICAL }
+      type: "livecode",
+      parts: [
+        {
+          file: "Tier.cls",
+          code: {
+            es: `public enum Tier { STANDARD, PRIORITY, CRITICAL }`,
+            en: `public enum Tier { STANDARD, PRIORITY, CRITICAL }`,
+          },
+        },
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `Tier current = Tier.CRITICAL;
+System.debug(current.name());
+System.debug(current.ordinal());
 
-Tier current = Tier.CRITICAL;
-Tier typo = Tier.CRITCAL;        // ❌ no compila: ese valor no existe
-String asText = 'CRITCAL';       // ✅ compila… y el error aparecerá en producción
+String asText = 'CRITCAL';
+Tier typo = Tier.CRITCAL;`,
+            en: `Tier current = Tier.CRITICAL;
+System.debug(current.name());
+System.debug(current.ordinal());
 
-System.debug(current.name());     // CRITICAL
-System.debug(current.ordinal());  // 2: su posición, empezando en 0
-System.debug(Tier.values());      // (STANDARD, PRIORITY, CRITICAL)`,
-        en: `public enum Tier { STANDARD, PRIORITY, CRITICAL }
-
-Tier current = Tier.CRITICAL;
-Tier typo = Tier.CRITCAL;        // ❌ does not compile: that value does not exist
-String asText = 'CRITCAL';       // ✅ compiles… and the bug will surface in production
-
-System.debug(current.name());     // CRITICAL
-System.debug(current.ordinal());  // 2: its position, starting at 0
-System.debug(Tier.values());      // (STANDARD, PRIORITY, CRITICAL)`,
-      },
-      caption: {
-        es: "Con un String, una errata es un bug silencioso. Con un enum, es un error al guardar que solo ves tú.",
-        en: "With a String, a typo is a silent bug. With an enum, it is a save error only you see.",
-      },
+String asText = 'CRITCAL';
+Tier typo = Tier.CRITCAL;`,
+          },
+        },
+      ],
+      steps: [
+        {
+          title: { es: "Una lista cerrada", en: "A closed list" },
+          text: {
+            es: "Tres valores y ni uno más, como un picklist restringido. Cada uno tiene su posición.",
+            en: "Three values and not one more, like a restricted picklist. Each has its position.",
+          },
+          at: [0, 1, 1],
+          objects: [
+            {
+              name: "Tier",
+              fields: [
+                { name: "0", value: { es: "STANDARD", en: "STANDARD" }, fresh: true },
+                { name: "1", value: { es: "PRIORITY", en: "PRIORITY" }, fresh: true },
+                { name: "2", value: { es: "CRITICAL", en: "CRITICAL" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Un valor de la lista", en: "A value from the list" },
+          text: {
+            es: "Se escribe con el nombre del enum delante y sin comillas. name() te lo da como texto.",
+            en: "You write it with the enum's name in front and no quotes. name() gives it to you as text.",
+          },
+          at: [1, 1, 2],
+          objects: [
+            {
+              name: "Tier",
+              fields: [
+                { name: "0", value: { es: "STANDARD", en: "STANDARD" } },
+                { name: "1", value: { es: "PRIORITY", en: "PRIORITY" } },
+                { name: "2", value: { es: "CRITICAL", en: "CRITICAL" } },
+              ],
+            },
+            {
+              name: "current",
+              fields: [
+                { name: "Tier", value: { es: "", en: "" } },
+              ],
+              result: { es: "CRITICAL", en: "CRITICAL" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: su posición", en: "Your turn: its position" },
+          text: {
+            es: "¿Qué imprime ordinal()?",
+            en: "What does ordinal() print?",
+          },
+          at: [1, 3, 3],
+          guess: {
+            options: ["1", "2", "3"],
+            answer: 1,
+            right: { es: "Eso es: imprime 2. Se cuenta desde 0, como en las listas.", en: "That is it: it prints 2. Counting starts at 0, as in lists." },
+            wrong: { es: "Imprime 2. Se cuenta desde 0, como en las listas.", en: "It prints 2. Counting starts at 0, as in lists." },
+          },
+          objects: [
+            {
+              name: "current",
+              fields: [
+                { name: "Tier", value: { es: "", en: "" } },
+              ],
+              result: { es: "CRITICAL", en: "CRITICAL" },
+            },
+            {
+              name: "Debug",
+              fields: [],
+              result: { es: "2", en: "2" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+        {
+          title: { es: "Con un texto, la errata se cuela", en: "With text, the typo slips in" },
+          text: {
+            es: "Falta una letra y Apex no dice nada. Lo descubrirás cuando un caso crítico no se trate como tal.",
+            en: "A letter is missing and Apex says nothing. You will find out when a critical case is not treated as one.",
+          },
+          at: [1, 5, 5],
+          objects: [
+            {
+              name: "asText",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'CRITCAL'", en: "'CRITCAL'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Con un enum, no", en: "With an enum, it does not" },
+          text: {
+            es: "La misma errata, y esta línea no compila: ese valor no está en la lista. El error lo ves tú, no tus usuarios.",
+            en: "The same typo, and this line does not compile: that value is not in the list. You see the error, not your users.",
+          },
+          at: [1, 6, 6],
+          objects: [
+            {
+              name: "Tier",
+              fields: [
+                { name: "0", value: { es: "STANDARD", en: "STANDARD" } },
+                { name: "1", value: { es: "PRIORITY", en: "PRIORITY" } },
+                { name: "2", value: { es: "CRITICAL", en: "CRITICAL" } },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "p",
@@ -124,12 +235,15 @@ System.debug(Tier.values());      // (STANDARD, PRIORITY, CRITICAL)`,
       },
     },
     {
-      type: "code",
-      code: {
-        es: `public class CaseRouter {
+      type: "livecode",
+      parts: [
+        {
+          file: "CaseRouter.cls",
+          code: {
+            es: `public class CaseRouter {
     public enum Tier { STANDARD, PRIORITY, CRITICAL }
 
-    public class Assignment {                 // clase interna (wrapper)
+    public class Assignment {
         public String caseSubject;
         public Tier tier;
         public Integer slaHours;
@@ -138,18 +252,17 @@ System.debug(Tier.values());      // (STANDARD, PRIORITY, CRITICAL)`,
     public static Assignment route(Case c) {
         Assignment result = new Assignment();
         result.caseSubject = c.Subject;
-        result.tier = c.Priority == 'High' ? Tier.CRITICAL : Tier.STANDARD;
-        result.slaHours = result.tier == Tier.CRITICAL ? 4 : 72;
+        result.tier = c.Priority == 'High'
+            ? Tier.CRITICAL : Tier.STANDARD;
+        result.slaHours =
+            result.tier == Tier.CRITICAL ? 4 : 72;
         return result;
     }
-}
-
-CaseRouter.Assignment a = CaseRouter.route(new Case(Subject = 'Portal caído', Priority = 'High'));
-System.debug(a.tier.name() + ' · ' + a.slaHours);   // CRITICAL · 4`,
-        en: `public class CaseRouter {
+}`,
+            en: `public class CaseRouter {
     public enum Tier { STANDARD, PRIORITY, CRITICAL }
 
-    public class Assignment {                 // inner class (wrapper)
+    public class Assignment {
         public String caseSubject;
         public Tier tier;
         public Integer slaHours;
@@ -158,27 +271,184 @@ System.debug(a.tier.name() + ' · ' + a.slaHours);   // CRITICAL · 4`,
     public static Assignment route(Case c) {
         Assignment result = new Assignment();
         result.caseSubject = c.Subject;
-        result.tier = c.Priority == 'High' ? Tier.CRITICAL : Tier.STANDARD;
-        result.slaHours = result.tier == Tier.CRITICAL ? 4 : 72;
+        result.tier = c.Priority == 'High'
+            ? Tier.CRITICAL : Tier.STANDARD;
+        result.slaHours =
+            result.tier == Tier.CRITICAL ? 4 : 72;
         return result;
     }
-}
+}`,
+          },
+        },
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `Case c = new Case(
+    Subject = 'Portal caído', Priority = 'High');
 
-CaseRouter.Assignment a = CaseRouter.route(new Case(Subject = 'Portal down', Priority = 'High'));
-System.debug(a.tier.name() + ' · ' + a.slaHours);   // CRITICAL · 4`,
-      },
-      caption: {
-        es: "Dentro de CaseRouter basta con Assignment y Tier; desde fuera se escriben CaseRouter.Assignment y CaseRouter.Tier.",
-        en: "Inside CaseRouter, Assignment and Tier are enough; from outside you write CaseRouter.Assignment and CaseRouter.Tier.",
-      },
-    },
-    {
-      type: "diagram",
-      id: "m05-inner-enum",
-      caption: {
-        es: "La clase externa agrupa su enum y su wrapper: quien la usa lo encuentra todo bajo un mismo nombre.",
-        en: "The outer class groups its enum and its wrapper: whoever uses it finds everything under one name.",
-      },
+CaseRouter.Assignment a = CaseRouter.route(c);
+System.debug(a.slaHours);`,
+            en: `Case c = new Case(
+    Subject = 'Portal down', Priority = 'High');
+
+CaseRouter.Assignment a = CaseRouter.route(c);
+System.debug(a.slaHours);`,
+          },
+        },
+      ],
+      steps: [
+        {
+          title: { es: "Una clase dentro de otra", en: "A class inside another" },
+          text: {
+            es: "Assignment es una cajita con tres datos que nadie más tiene juntos. Solo le sirve a CaseRouter, así que vive dentro.",
+            en: "Assignment is a little box with three pieces of data nobody else holds together. Only CaseRouter needs it, so it lives inside.",
+          },
+          at: [0, 4, 8],
+          objects: [],
+        },
+        {
+          title: { es: "Entra un caso", en: "A case comes in" },
+          text: {
+            es: "El registro de siempre, con sus campos.",
+            en: "The usual record, with its fields.",
+          },
+          at: [1, 1, 2],
+          objects: [
+            {
+              name: "Case",
+              refs: ["c"],
+              fields: [
+                { name: "Subject", value: { es: "Portal caído", en: "Portal down" }, fresh: true },
+                { name: "Priority", value: { es: "High", en: "High" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Se fabrica la cajita", en: "The little box is made" },
+          text: {
+            es: "Dentro de la clase basta con escribir Assignment. El asunto se copia del caso.",
+            en: "Inside the class you just write Assignment. The subject is copied from the case.",
+          },
+          at: [0, 11, 12],
+          objects: [
+            {
+              name: "Case",
+              refs: ["c"],
+              fields: [
+                { name: "Subject", value: { es: "Portal caído", en: "Portal down" } },
+                { name: "Priority", value: { es: "High", en: "High" } },
+              ],
+            },
+            {
+              name: "Assignment",
+              refs: ["result"],
+              fields: [
+                { name: "caseSubject", value: { es: "Portal caído", en: "Portal down" }, fresh: true },
+                { name: "tier", value: { es: "null", en: "null" } },
+                { name: "slaHours", value: { es: "null", en: "null" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Un nivel que el caso no tiene", en: "A tier the case does not have" },
+          text: {
+            es: "No es un campo del caso: lo decide este código a partir de la prioridad.",
+            en: "It is not a field on the case: this code decides it from the priority.",
+          },
+          at: [0, 13, 14],
+          objects: [
+            {
+              name: "Case",
+              refs: ["c"],
+              fields: [
+                { name: "Subject", value: { es: "Portal caído", en: "Portal down" } },
+                { name: "Priority", value: { es: "High", en: "High" } },
+              ],
+            },
+            {
+              name: "Assignment",
+              refs: ["result"],
+              fields: [
+                { name: "caseSubject", value: { es: "Portal caído", en: "Portal down" } },
+                { name: "tier", value: { es: "CRITICAL", en: "CRITICAL" }, fresh: true },
+                { name: "slaHours", value: { es: "null", en: "null" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Y las horas de respuesta", en: "And the response hours" },
+          text: {
+            es: "Critical son 4 horas. Lo demás, 72.",
+            en: "Critical means 4 hours. Anything else, 72.",
+          },
+          at: [0, 15, 16],
+          objects: [
+            {
+              name: "Case",
+              refs: ["c"],
+              fields: [
+                { name: "Subject", value: { es: "Portal caído", en: "Portal down" } },
+                { name: "Priority", value: { es: "High", en: "High" } },
+              ],
+            },
+            {
+              name: "Assignment",
+              refs: ["result"],
+              fields: [
+                { name: "caseSubject", value: { es: "Portal caído", en: "Portal down" } },
+                { name: "tier", value: { es: "CRITICAL", en: "CRITICAL" } },
+                { name: "slaHours", value: { es: "4", en: "4" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Desde fuera, con apellido", en: "From outside, with its surname" },
+          text: {
+            es: "Fuera de la clase se escribe CaseRouter.Assignment. Un solo objeto trae las tres cosas juntas: eso es un wrapper.",
+            en: "Outside the class you write CaseRouter.Assignment. A single object brings the three things together: that is a wrapper.",
+          },
+          at: [1, 4, 4],
+          objects: [
+            {
+              name: "Assignment",
+              refs: ["a"],
+              fields: [
+                { name: "caseSubject", value: { es: "Portal caído", en: "Portal down" } },
+                { name: "tier", value: { es: "CRITICAL", en: "CRITICAL" } },
+                { name: "slaHours", value: { es: "4", en: "4" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿y si es Medium?", en: "Your turn: what if it is Medium?" },
+          text: {
+            es: "El mismo caso, pero con Priority = 'Medium'. ¿Cuántas horas saldrían?",
+            en: "The same case, but with Priority = 'Medium'. How many hours would come out?",
+          },
+          at: [0, 15, 16],
+          guess: {
+            options: ["4", "24", "72"],
+            answer: 2,
+            right: { es: "Eso es: salen 72. Todo lo que no es High acaba en STANDARD.", en: "That is it: it comes out as 72. Anything that is not High ends up as STANDARD." },
+            wrong: { es: "Salen 72. Todo lo que no es High acaba en STANDARD.", en: "It comes out as 72. Anything that is not High ends up as STANDARD." },
+          },
+          objects: [
+            {
+              name: "Assignment",
+              refs: ["a"],
+              fields: [
+                { name: "tier", value: { es: "STANDARD", en: "STANDARD" }, secret: true },
+                { name: "slaHours", value: { es: "72", en: "72" }, secret: true },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "callout",
@@ -201,33 +471,150 @@ System.debug(a.tier.name() + ' · ' + a.slaHours);   // CRITICAL · 4`,
       },
     },
     {
-      type: "code",
-      code: {
-        es: `public class AccountPicker {
+      type: "livecode",
+      parts: [
+        {
+          file: "AccountPicker.cls",
+          code: {
+            es: `public class AccountPicker {
     public class Row {
-        public Boolean selected = false;   // lo que la cuenta no tiene
-        public Account record;             // el registro, entero
-        public Row(Account record) { this.record = record; }
+        public Boolean selected = false;
+        public Account record;
+
+        public Row(Account record) {
+            this.record = record;
+        }
     }
+}`,
+            en: `public class AccountPicker {
+    public class Row {
+        public Boolean selected = false;
+        public Account record;
+
+        public Row(Account record) {
+            this.record = record;
+        }
+    }
+}`,
+          },
+        },
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `List<AccountPicker.Row> rows =
+    new List<AccountPicker.Row>();
+for (Account a : [
+        SELECT Id, Name FROM Account LIMIT 20]) {
+    rows.add(new AccountPicker.Row(a));
 }
 
-List<AccountPicker.Row> rows = new List<AccountPicker.Row>();
-for (Account a : [SELECT Id, Name FROM Account LIMIT 20]) {
+rows[1].selected = true;`,
+            en: `List<AccountPicker.Row> rows =
+    new List<AccountPicker.Row>();
+for (Account a : [
+        SELECT Id, Name FROM Account LIMIT 20]) {
     rows.add(new AccountPicker.Row(a));
-}`,
-        en: `public class AccountPicker {
-    public class Row {
-        public Boolean selected = false;   // what the account lacks
-        public Account record;             // the whole record
-        public Row(Account record) { this.record = record; }
-    }
 }
 
-List<AccountPicker.Row> rows = new List<AccountPicker.Row>();
-for (Account a : [SELECT Id, Name FROM Account LIMIT 20]) {
-    rows.add(new AccountPicker.Row(a));
-}`,
-      },
+rows[1].selected = true;`,
+          },
+        },
+      ],
+      steps: [
+        {
+          title: { es: "Registro y casilla, juntos", en: "Record and checkbox, together" },
+          text: {
+            es: "Row envuelve la cuenta entera y le pone al lado lo que le falta: si está marcada o no.",
+            en: "Row wraps the whole account and puts what it lacks beside it: whether it is ticked or not.",
+          },
+          at: [0, 2, 4],
+          objects: [],
+        },
+        {
+          title: { es: "Una fila por cuenta", en: "One row per account" },
+          text: {
+            es: "Cada cuenta que devuelve la consulta se mete en su propia Row, sin marcar.",
+            en: "Each account the query returns goes into its own Row, unticked.",
+          },
+          at: [1, 5, 5],
+          objects: [
+            {
+              name: "Row",
+              refs: ["rows[0]"],
+              fields: [
+                { name: "selected", value: { es: "false", en: "false" }, fresh: true },
+                { name: "record →", value: { es: "Acme", en: "Acme" }, fresh: true },
+              ],
+            },
+            {
+              name: "Row",
+              refs: ["rows[1]"],
+              fields: [
+                { name: "selected", value: { es: "false", en: "false" }, fresh: true },
+                { name: "record →", value: { es: "Globex", en: "Globex" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Alguien marca la segunda", en: "Someone ticks the second" },
+          text: {
+            es: "En una pantalla de verdad esto lo hace el clic. La cuenta no cambia: cambia su envoltorio.",
+            en: "On a real screen the click does this. The account does not change: its wrapper does.",
+          },
+          at: [1, 8, 8],
+          objects: [
+            {
+              name: "Row",
+              refs: ["rows[0]"],
+              fields: [
+                { name: "selected", value: { es: "false", en: "false" } },
+                { name: "record →", value: { es: "Acme", en: "Acme" } },
+              ],
+            },
+            {
+              name: "Row",
+              refs: ["rows[1]"],
+              fields: [
+                { name: "selected", value: { es: "true", en: "true" }, fresh: true },
+                { name: "record →", value: { es: "Globex", en: "Globex" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿y la primera?", en: "Your turn: and the first?" },
+          text: {
+            es: "¿Cuánto vale ahora rows[0].selected?",
+            en: "What is rows[0].selected now?",
+          },
+          at: [1, 8, 8],
+          guess: {
+            options: ["true", "false"],
+            answer: 1,
+            right: { es: "Eso es: sigue en false. Cada Row es un objeto distinto, con su propia casilla.", en: "That is it: it is still false. Each Row is a different object, with its own checkbox." },
+            wrong: { es: "Sigue en false. Cada Row es un objeto distinto, con su propia casilla.", en: "It is still false. Each Row is a different object, with its own checkbox." },
+          },
+          objects: [
+            {
+              name: "Row",
+              refs: ["rows[0]"],
+              fields: [
+                { name: "selected", value: { es: "false", en: "false" }, secret: true },
+                { name: "record →", value: { es: "Acme", en: "Acme" } },
+              ],
+            },
+            {
+              name: "Row",
+              refs: ["rows[1]"],
+              fields: [
+                { name: "selected", value: { es: "true", en: "true" } },
+                { name: "record →", value: { es: "Globex", en: "Globex" } },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "callout",
@@ -241,6 +628,7 @@ for (Account a : [SELECT Id, Name FROM Account LIMIT 20]) {
     },
     {
       type: "callout",
+      fold: true,
       variant: "tip",
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
