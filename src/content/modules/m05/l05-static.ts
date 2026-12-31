@@ -71,45 +71,152 @@ export const l05Static: Lesson = {
       },
     },
     {
-      type: "diagram",
-      id: "m05-static",
-      caption: {
-        es: "Cada instancia tiene sus atributos; la parte estática existe una sola vez, en la clase, y la comparten todas.",
-        en: "Each instance has its own attributes; the static part exists once, on the class, and they all share it.",
-      },
-    },
-    {
       type: "h",
       text: { es: "Una clase de utilidades", en: "A utility class" },
     },
     {
-      type: "code",
-      code: {
-        es: `public class PricingUtils {
+      type: "livecode",
+      parts: [
+        {
+          file: "PricingUtils.cls",
+          code: {
+            es: `public class PricingUtils {
     public static final Decimal VAT_RATE = 0.21;
 
     public static Decimal withVat(Decimal amount) {
         return (amount ?? 0) * (1 + VAT_RATE);
     }
-}
-
-// Se usa con el nombre de la clase, sin new
-Decimal total = PricingUtils.withVat(1000);   // 1210`,
-        en: `public class PricingUtils {
+}`,
+            en: `public class PricingUtils {
     public static final Decimal VAT_RATE = 0.21;
 
     public static Decimal withVat(Decimal amount) {
         return (amount ?? 0) * (1 + VAT_RATE);
     }
-}
-
-// Used through the class name, with no new
-Decimal total = PricingUtils.withVat(1000);   // 1210`,
-      },
-      caption: {
-        es: "static final es la constante de toda la clase: un único valor, compartido y que no se puede cambiar.",
-        en: "static final is the class-wide constant: a single value, shared, and unchangeable.",
-      },
+}`,
+          },
+        },
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `Decimal total = PricingUtils.withVat(1000);
+Decimal none = PricingUtils.withVat(null);`,
+            en: `Decimal total = PricingUtils.withVat(1000);
+Decimal none = PricingUtils.withVat(null);`,
+          },
+        },
+      ],
+      panel: { es: "En la clase y en memoria", en: "In the class and in memory" },
+      steps: [
+        {
+          title: { es: "Un valor de la clase", en: "A value of the class" },
+          text: {
+            es: "static: existe uno solo, en la clase, sin crear ningún objeto. final: nadie lo puede cambiar.",
+            en: "static: there is just one, in the class, without creating any object. final: nobody can change it.",
+          },
+          at: [0, 2, 2],
+          objects: [
+            {
+              name: { es: "PricingUtils (la clase)", en: "PricingUtils (the class)" },
+              fields: [
+                { name: "VAT_RATE", value: { es: "0.21", en: "0.21" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Se llama sin new", en: "Called without new" },
+          text: {
+            es: "Nombre de la clase, punto y método. Igual que Date.today().",
+            en: "Class name, dot, method. Just like Date.today().",
+          },
+          at: [1, 1, 1],
+          objects: [
+            {
+              name: { es: "PricingUtils (la clase)", en: "PricingUtils (the class)" },
+              fields: [
+                { name: "VAT_RATE", value: { es: "0.21", en: "0.21" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Trabaja con lo que le das", en: "It works with what you give it" },
+          text: {
+            es: "Aquí no hay this, porque no hay objeto. Solo tiene el parámetro y lo estático de su clase.",
+            en: "There is no this here, because there is no object. It only has the parameter and its class's static part.",
+          },
+          at: [0, 4, 6],
+          objects: [
+            {
+              name: { es: "PricingUtils (la clase)", en: "PricingUtils (the class)" },
+              fields: [
+                { name: "VAT_RATE", value: { es: "0.21", en: "0.21" } },
+              ],
+            },
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "1000", en: "1000" },
+            },
+          ],
+        },
+        {
+          title: { es: "Y devuelve el resultado", en: "And returns the result" },
+          text: {
+            es: "El 1000 con su IVA vuelve a quien lo pidió. No ha quedado ningún objeto por el camino.",
+            en: "The 1000 with its VAT goes back to whoever asked. No object was left along the way.",
+          },
+          at: [1, 1, 1],
+          objects: [
+            {
+              name: { es: "PricingUtils (la clase)", en: "PricingUtils (the class)" },
+              fields: [
+                { name: "VAT_RATE", value: { es: "0.21", en: "0.21" } },
+              ],
+            },
+            {
+              name: "total",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "1210", en: "1210" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿y sin importe?", en: "Your turn: and with no amount?" },
+          text: {
+            es: "Le pasas null. ¿Cuánto vale none?",
+            en: "You pass null. What is none worth?",
+          },
+          at: [1, 2, 2],
+          guess: {
+            options: ["null", "0", "Error"],
+            answer: 1,
+            right: { es: "Eso es: vale 0. Los ?? del método cambian el null por 0 antes de multiplicar.", en: "That is it: it is 0. The ?? in the method swaps null for 0 before multiplying." },
+            wrong: { es: "Vale 0. Los ?? del método cambian el null por 0 antes de multiplicar.", en: "It is 0. The ?? in the method swaps null for 0 before multiplying." },
+          },
+          objects: [
+            {
+              name: { es: "PricingUtils (la clase)", en: "PricingUtils (the class)" },
+              fields: [
+                { name: "VAT_RATE", value: { es: "0.21", en: "0.21" } },
+              ],
+            },
+            {
+              name: "none",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "0", en: "0" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "p",
@@ -160,6 +267,166 @@ Decimal total = PricingUtils.withVat(1000);   // 1210`,
       },
     },
     {
+      type: "livecode",
+      parts: [
+        {
+          file: "SaveTracker.cls",
+          code: {
+            es: `public class SaveTracker {
+    public static Integer total = 0;
+    public Integer mine = 0;
+
+    public void mark() {
+        total++;
+        mine++;
+    }
+}`,
+            en: `public class SaveTracker {
+    public static Integer total = 0;
+    public Integer mine = 0;
+
+    public void mark() {
+        total++;
+        mine++;
+    }
+}`,
+          },
+        },
+        {
+          file: { es: "Una transacción", en: "One transaction" },
+          code: {
+            es: `SaveTracker a = new SaveTracker();
+SaveTracker b = new SaveTracker();
+
+a.mark();
+a.mark();
+b.mark();`,
+            en: `SaveTracker a = new SaveTracker();
+SaveTracker b = new SaveTracker();
+
+a.mark();
+a.mark();
+b.mark();`,
+          },
+        },
+      ],
+      panel: { es: "En la clase y en memoria", en: "In the class and in memory" },
+      steps: [
+        {
+          title: { es: "Uno de la clase, uno de cada objeto", en: "One for the class, one per object" },
+          text: {
+            es: "Hay dos objetos y cada uno tiene su mine. total no está en ninguno: vive en la clase.",
+            en: "There are two objects and each has its own mine. total is in neither: it lives in the class.",
+          },
+          at: [1, 1, 2],
+          objects: [
+            {
+              name: { es: "SaveTracker (la clase)", en: "SaveTracker (the class)" },
+              fields: [
+                { name: "total", value: { es: "0", en: "0" }, fresh: true },
+              ],
+            },
+            {
+              name: "SaveTracker",
+              refs: ["a"],
+              fields: [
+                { name: "mine", value: { es: "0", en: "0" }, fresh: true },
+              ],
+            },
+            {
+              name: "SaveTracker",
+              refs: ["b"],
+              fields: [
+                { name: "mine", value: { es: "0", en: "0" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "a marca dos veces", en: "a marks twice" },
+          text: {
+            es: "Cada llamada suma en los dos sitios: en el objeto a y en la clase. b sigue a cero.",
+            en: "Each call adds in both places: in object a and in the class. b is still at zero.",
+          },
+          at: [1, 4, 5],
+          objects: [
+            {
+              name: { es: "SaveTracker (la clase)", en: "SaveTracker (the class)" },
+              fields: [
+                { name: "total", value: { es: "2", en: "2" }, fresh: true },
+              ],
+            },
+            {
+              name: "SaveTracker",
+              refs: ["a"],
+              fields: [
+                { name: "mine", value: { es: "2", en: "2" }, fresh: true },
+              ],
+            },
+            {
+              name: "SaveTracker",
+              refs: ["b"],
+              fields: [
+                { name: "mine", value: { es: "0", en: "0" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: marca b", en: "Your turn: b marks" },
+          text: {
+            es: "Después de esta línea, ¿cuánto vale total?",
+            en: "After this line, what is total worth?",
+          },
+          at: [1, 6, 6],
+          guess: {
+            options: ["1", "2", "3"],
+            answer: 2,
+            right: { es: "Eso es: vale 3. total es uno solo y lo comparten a y b; mine, en cambio, es de cada uno.", en: "That is it: it is 3. There is a single total, shared by a and b; mine, however, belongs to each." },
+            wrong: { es: "Vale 3. total es uno solo y lo comparten a y b; mine, en cambio, es de cada uno.", en: "It is 3. There is a single total, shared by a and b; mine, however, belongs to each." },
+          },
+          objects: [
+            {
+              name: { es: "SaveTracker (la clase)", en: "SaveTracker (the class)" },
+              fields: [
+                { name: "total", value: { es: "3", en: "3" }, secret: true },
+              ],
+            },
+            {
+              name: "SaveTracker",
+              refs: ["a"],
+              fields: [
+                { name: "mine", value: { es: "2", en: "2" } },
+              ],
+            },
+            {
+              name: "SaveTracker",
+              refs: ["b"],
+              fields: [
+                { name: "mine", value: { es: "1", en: "1" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Otra transacción: vuelta a cero", en: "Another transaction: back to zero" },
+          text: {
+            es: "Termina el guardado y todo desaparece, también lo static. Quien guarde después empieza con total a 0.",
+            en: "The save ends and everything disappears, static included. Whoever saves next starts with total at 0.",
+          },
+          at: [0, 2, 2],
+          objects: [
+            {
+              name: { es: "SaveTracker (la clase)", en: "SaveTracker (the class)" },
+              fields: [
+                { name: "total", value: { es: "0", en: "0" }, fresh: true },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
       type: "h",
       text: { es: "¿Constante en el código o configuración en la org?", en: "A constant in code or configuration in the org?" },
     },
@@ -182,6 +449,7 @@ Decimal total = PricingUtils.withVat(1000);   // 1210`,
     },
     {
       type: "callout",
+      fold: true,
       variant: "admin",
       title: { es: "Static y los triggers del Módulo 7", en: "Static and Module 7's triggers" },
       text: {
@@ -192,6 +460,7 @@ Decimal total = PricingUtils.withVat(1000);   // 1210`,
     },
     {
       type: "callout",
+      fold: true,
       variant: "tip",
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {

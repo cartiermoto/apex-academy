@@ -64,13 +64,17 @@ export const l07Herencia: Lesson = {
       text: { es: "Padre e hija", en: "Parent and child" },
     },
     {
-      type: "code",
-      code: {
-        es: `public virtual class Notification {
+      type: "livecode",
+      parts: [
+        {
+          file: { es: "Notification · padre", en: "Notification · parent" },
+          code: {
+            es: `public virtual class Notification {
     protected String recipient;
     public String subject;
 
-    public Notification(String recipient, String subject) {
+    public Notification(
+            String recipient, String subject) {
         this.recipient = recipient;
         this.subject = subject;
     }
@@ -78,25 +82,13 @@ export const l07Herencia: Lesson = {
     public String preview() {
         return subject + ' → ' + recipient;
     }
-}
-
-public class TaskReminder extends Notification {
-    public Date dueDate;
-
-    public TaskReminder(String recipient, String subject, Date dueDate) {
-        super(recipient, subject);     // el padre rellena lo suyo
-        this.dueDate = dueDate;        // la hija, lo suyo
-    }
-
-    public Boolean isOverdue() {
-        return dueDate < Date.today();
-    }
 }`,
-        en: `public virtual class Notification {
+            en: `public virtual class Notification {
     protected String recipient;
     public String subject;
 
-    public Notification(String recipient, String subject) {
+    public Notification(
+            String recipient, String subject) {
         this.recipient = recipient;
         this.subject = subject;
     }
@@ -104,73 +96,206 @@ public class TaskReminder extends Notification {
     public String preview() {
         return subject + ' → ' + recipient;
     }
-}
-
-public class TaskReminder extends Notification {
+}`,
+          },
+        },
+        {
+          file: { es: "TaskReminder · hija", en: "TaskReminder · child" },
+          code: {
+            es: `public class TaskReminder extends Notification {
     public Date dueDate;
 
-    public TaskReminder(String recipient, String subject, Date dueDate) {
-        super(recipient, subject);     // the parent fills in its part
-        this.dueDate = dueDate;        // the child, its own
+    public TaskReminder(String recipient,
+            String subject, Date dueDate) {
+        super(recipient, subject);
+        this.dueDate = dueDate;
     }
 
     public Boolean isOverdue() {
         return dueDate < Date.today();
     }
 }`,
-      },
-    },
-    {
-      type: "list",
-      items: [
-        {
-          es: "extends Notification: TaskReminder hereda recipient, subject y preview() sin volver a escribirlos.",
-          en: "extends Notification: TaskReminder inherits recipient, subject and preview() without writing them again.",
+            en: `public class TaskReminder extends Notification {
+    public Date dueDate;
+
+    public TaskReminder(String recipient,
+            String subject, Date dueDate) {
+        super(recipient, subject);
+        this.dueDate = dueDate;
+    }
+
+    public Boolean isOverdue() {
+        return dueDate < Date.today();
+    }
+}`,
+          },
         },
         {
-          es: "virtual en el padre: en Apex, una clase no se puede heredar a menos que lo permita. Sin virtual, extends Notification no compila.",
-          en: "virtual on the parent: in Apex, a class cannot be inherited from unless it allows it. Without virtual, extends Notification does not compile.",
-        },
-        {
-          es: "super(…) llama al constructor del padre y tiene que ir en la primera línea, igual que this(…).",
-          en: "super(…) calls the parent's constructor and must go on the first line, just like this(…).",
-        },
-        {
-          es: "protected: recipient es invisible para el resto de la org, pero TaskReminder sí puede usarlo. Es el nivel de acceso «solo para la familia».",
-          en: "protected: recipient is invisible to the rest of the org, but TaskReminder can use it. It is the “family only” access level.",
+          file: { es: "Uso", en: "Usage" },
+          code: {
+            es: `TaskReminder reminder = new TaskReminder(
+    'ana@acme.com', 'Llamar a Acme',
+    Date.today().addDays(-1));
+System.debug(reminder.preview());
+
+Notification notice = reminder;
+System.debug(notice.isOverdue());`,
+            en: `TaskReminder reminder = new TaskReminder(
+    'ana@acme.com', 'Call Acme',
+    Date.today().addDays(-1));
+System.debug(reminder.preview());
+
+Notification notice = reminder;
+System.debug(notice.isOverdue());`,
+          },
         },
       ],
-    },
-    {
-      type: "diagram",
-      id: "m05-inheritance",
-      caption: {
-        es: "La hija no copia al padre: lo amplía. Un arreglo en preview() llega a todas las hijas a la vez.",
-        en: "The child does not copy the parent: it extends it. A fix in preview() reaches every child at once.",
-      },
-    },
-    {
-      type: "h",
-      text: { es: "Usar la hija", en: "Using the child" },
-    },
-    {
-      type: "code",
-      code: {
-        es: `TaskReminder reminder = new TaskReminder('ana@acme.com', 'Llamar a Acme', Date.today().addDays(-1));
-System.debug(reminder.preview());     // heredado: Llamar a Acme → ana@acme.com
-System.debug(reminder.isOverdue());   // propio: true
-
-Notification anyNotice = reminder;    // una TaskReminder ES una Notification`,
-        en: `TaskReminder reminder = new TaskReminder('ana@acme.com', 'Call Acme', Date.today().addDays(-1));
-System.debug(reminder.preview());     // inherited: Call Acme → ana@acme.com
-System.debug(reminder.isOverdue());   // its own: true
-
-Notification anyNotice = reminder;    // a TaskReminder IS a Notification`,
-      },
-      caption: {
-        es: "La última línea anticipa el polimorfismo: donde se espera un padre, vale cualquier hija.",
-        en: "The last line previews polymorphism: wherever a parent is expected, any child will do.",
-      },
+      steps: [
+        {
+          title: { es: "El padre da permiso", en: "The parent gives permission" },
+          text: {
+            es: "virtual quiere decir «de mí se puede heredar». Sin esa palabra, en Apex la hija no compila.",
+            en: "virtual means “you may inherit from me”. Without that word, in Apex the child does not compile.",
+          },
+          at: [0, 1, 1],
+          objects: [],
+        },
+        {
+          title: { es: "La hija solo escribe lo suyo", en: "The child only writes what is its own" },
+          text: {
+            es: "Con extends recibe recipient, subject y preview(). Aquí solo añade la fecha.",
+            en: "With extends it receives recipient, subject and preview(). Here it only adds the date.",
+          },
+          at: [1, 1, 2],
+          objects: [],
+        },
+        {
+          title: { es: "Un solo objeto, tres campos", en: "A single object, three fields" },
+          text: {
+            es: "No se crea un padre y una hija: nace un objeto que lo tiene todo, lo heredado y lo propio.",
+            en: "There is no parent object and child object: one object is born with everything, inherited and its own.",
+          },
+          at: [2, 1, 3],
+          objects: [
+            {
+              name: "TaskReminder",
+              refs: [],
+              fields: [
+                { name: "recipient", value: { es: "null", en: "null" }, fresh: true },
+                { name: "subject", value: { es: "null", en: "null" }, fresh: true },
+                { name: "dueDate", value: { es: "null", en: "null" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "super: primero, la parte del padre", en: "super: the parent's part first" },
+          text: {
+            es: "Llama al constructor del padre y va en la primera línea. recipient es protected: la hija lo ve, el resto de la org no.",
+            en: "It calls the parent's constructor and goes on the first line. recipient is protected: the child sees it, the rest of the org does not.",
+          },
+          at: [1, 6, 6],
+          objects: [
+            {
+              name: "TaskReminder",
+              refs: ["this"],
+              fields: [
+                { name: "recipient", value: { es: "ana@acme.com", en: "ana@acme.com" }, fresh: true },
+                { name: "subject", value: { es: "Llamar a Acme", en: "Call Acme" }, fresh: true },
+                { name: "dueDate", value: { es: "null", en: "null" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Luego, la suya", en: "Then its own" },
+          text: {
+            es: "El padre no sabe nada de fechas. Esa parte la pone la hija.",
+            en: "The parent knows nothing about dates. The child fills in that part.",
+          },
+          at: [1, 7, 7],
+          objects: [
+            {
+              name: "TaskReminder",
+              refs: ["this"],
+              fields: [
+                { name: "recipient", value: { es: "ana@acme.com", en: "ana@acme.com" } },
+                { name: "subject", value: { es: "Llamar a Acme", en: "Call Acme" } },
+                { name: "dueDate", value: { es: "ayer", en: "yesterday" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Un método que no escribió", en: "A method it never wrote" },
+          text: {
+            es: "reminder.preview() ejecuta el código del padre. Si lo arreglas allí, queda arreglado en todas las hijas.",
+            en: "reminder.preview() runs the parent's code. Fix it there and it is fixed in every child.",
+          },
+          at: [0, 11, 13],
+          objects: [
+            {
+              name: "TaskReminder",
+              refs: ["reminder"],
+              fields: [
+                { name: "recipient", value: { es: "ana@acme.com", en: "ana@acme.com" } },
+                { name: "subject", value: { es: "Llamar a Acme", en: "Call Acme" } },
+                { name: "dueDate", value: { es: "ayer", en: "yesterday" } },
+              ],
+            },
+            {
+              name: "Debug",
+              fields: [
+                { name: { es: "Llamar a Acme →", en: "Call Acme →" }, value: { es: "ana@acme.com", en: "ana@acme.com" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Una hija ES una notificación", en: "A child IS a notification" },
+          text: {
+            es: "Por eso cabe en una variable del padre. Es el mismo objeto, con dos nombres.",
+            en: "That is why it fits in a variable of the parent's type. It is the same object, with two names.",
+          },
+          at: [2, 6, 6],
+          objects: [
+            {
+              name: "TaskReminder",
+              refs: ["reminder", "notice"],
+              fields: [
+                { name: "recipient", value: { es: "ana@acme.com", en: "ana@acme.com" } },
+                { name: "subject", value: { es: "Llamar a Acme", en: "Call Acme" } },
+                { name: "dueDate", value: { es: "ayer", en: "yesterday" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿y esta línea?", en: "Your turn: and this line?" },
+          text: {
+            es: "El objeto tiene isOverdue(), pero notice es de tipo Notification. ¿Qué pasa?",
+            en: "The object has isOverdue(), but notice is of type Notification. What happens?",
+          },
+          at: [2, 7, 7],
+          guess: {
+            options: ["true", { es: "No compila", en: "Does not compile" }],
+            answer: 1,
+            right: { es: "Eso es: no compila. El compilador mira el tipo de la variable, y una Notification no promete isOverdue().", en: "That is it: it does not compile. The compiler looks at the variable's type, and a Notification does not promise isOverdue()." },
+            wrong: { es: "No compila. El compilador mira el tipo de la variable, y una Notification no promete isOverdue().", en: "It does not compile. The compiler looks at the variable's type, and a Notification does not promise isOverdue()." },
+          },
+          objects: [
+            {
+              name: "TaskReminder",
+              refs: ["reminder", "notice"],
+              fields: [
+                { name: "recipient", value: { es: "ana@acme.com", en: "ana@acme.com" } },
+                { name: "subject", value: { es: "Llamar a Acme", en: "Call Acme" } },
+                { name: "dueDate", value: { es: "ayer", en: "yesterday" } },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "callout",
@@ -193,27 +318,6 @@ Notification anyNotice = reminder;    // a TaskReminder IS a Notification`,
       },
     },
     {
-      type: "code",
-      code: {
-        es: `public class TaskReminder extends Notification {
-    private Date dueDate;
-
-    public TaskReminder(String recipient, String subject, Date dueDate) {
-        super(recipient, subject);   // 1º: el padre monta su parte
-        this.dueDate = dueDate;      // 2º: la hija añade la suya
-    }
-}`,
-        en: `public class TaskReminder extends Notification {
-    private Date dueDate;
-
-    public TaskReminder(String recipient, String subject, Date dueDate) {
-        super(recipient, subject);   // 1st: the parent builds its part
-        this.dueDate = dueDate;      // 2nd: the child adds its own
-    }
-}`,
-      },
-    },
-    {
       type: "callout",
       variant: "admin",
       title: { es: "Un perfil base y lo que se añade encima", en: "A base profile and what is added on top" },
@@ -225,6 +329,7 @@ Notification anyNotice = reminder;    // a TaskReminder IS a Notification`,
     },
     {
       type: "callout",
+      fold: true,
       variant: "tip",
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {

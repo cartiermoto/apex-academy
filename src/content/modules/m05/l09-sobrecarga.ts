@@ -71,37 +71,164 @@ export const l09Sobrecarga: Lesson = {
       },
     },
     {
-      type: "code",
-      code: {
-        es: `public class MoneyFormatter {
+      type: "livecode",
+      parts: [
+        {
+          file: "MoneyFormatter.cls",
+          code: {
+            es: `public class MoneyFormatter {
     public static String format(Decimal amount) {
-        return format(amount, 'EUR');          // reutiliza la otra versión
+        return format(amount, 'EUR');
     }
 
-    public static String format(Decimal amount, String currencyCode) {
+    public static String format(
+            Decimal amount, String currencyCode) {
         return currencyCode + ' ' + amount;
     }
-}
-
-MoneyFormatter.format(1500);           // EUR 1500
-MoneyFormatter.format(1500, 'USD');    // USD 1500`,
-        en: `public class MoneyFormatter {
+}`,
+            en: `public class MoneyFormatter {
     public static String format(Decimal amount) {
-        return format(amount, 'EUR');          // reuses the other version
+        return format(amount, 'EUR');
     }
 
-    public static String format(Decimal amount, String currencyCode) {
+    public static String format(
+            Decimal amount, String currencyCode) {
         return currencyCode + ' ' + amount;
     }
-}
-
-MoneyFormatter.format(1500);           // EUR 1500
-MoneyFormatter.format(1500, 'USD');    // USD 1500`,
-      },
-      caption: {
-        es: "La versión corta llama a la larga con un valor por defecto: la lógica vive en un único sitio, como con this(…) en los constructores.",
-        en: "The short version calls the long one with a default value: the logic lives in one place, as with this(…) in constructors.",
-      },
+}`,
+          },
+        },
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `String a = MoneyFormatter.format(1500);
+String b = MoneyFormatter.format(1500, 'USD');`,
+            en: `String a = MoneyFormatter.format(1500);
+String b = MoneyFormatter.format(1500, 'USD');`,
+          },
+        },
+      ],
+      steps: [
+        {
+          title: { es: "Un nombre, dos versiones", en: "One name, two versions" },
+          text: {
+            es: "Las dos se llaman format. Lo que las distingue es lo que piden: una, solo el importe; la otra, también la moneda.",
+            en: "Both are called format. What tells them apart is what they ask for: one, just the amount; the other, the currency too.",
+          },
+          at: [0, 6, 7],
+          objects: [],
+        },
+        {
+          title: { es: "Un dato: la versión corta", en: "One value: the short version" },
+          text: {
+            es: "Apex cuenta y mira lo que le pasas. Con un número solo, encaja la primera.",
+            en: "Apex counts and looks at what you pass. With just one number, the first one fits.",
+          },
+          at: [1, 1, 1],
+          objects: [
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "1500", en: "1500" },
+            },
+          ],
+        },
+        {
+          title: { es: "La corta llama a la larga", en: "The short one calls the long one" },
+          text: {
+            es: "Añade 'EUR' y le pasa el trabajo. Así el formato está escrito una sola vez.",
+            en: "It adds 'EUR' and hands over the work. That way the format is written only once.",
+          },
+          at: [0, 3, 3],
+          objects: [
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "1500", en: "1500" },
+            },
+            {
+              name: "currencyCode",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'EUR'", en: "'EUR'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Y vuelve el resultado", en: "And the result comes back" },
+          text: {
+            es: "Una junta el texto y la otra lo devuelve tal cual.",
+            en: "One builds the text and the other returns it as it is.",
+          },
+          at: [0, 8, 8],
+          objects: [
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "1500", en: "1500" },
+            },
+            {
+              name: "currencyCode",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'EUR'", en: "'EUR'" },
+            },
+            {
+              name: "a",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'EUR 1500'", en: "'EUR 1500'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: dos datos", en: "Your turn: two values" },
+          text: {
+            es: "¿Cuánto vale b?",
+            en: "What is b worth?",
+          },
+          at: [1, 2, 2],
+          guess: {
+            options: ["'EUR 1500'", "'USD 1500'"],
+            answer: 1,
+            right: { es: "Eso es: vale 'USD 1500'. Con dos datos encaja la versión larga y la corta ni se ejecuta.", en: "That is it: it is 'USD 1500'. With two values the long version fits and the short one never runs." },
+            wrong: { es: "Vale 'USD 1500'. Con dos datos encaja la versión larga y la corta ni se ejecuta.", en: "It is 'USD 1500'. With two values the long version fits and the short one never runs." },
+          },
+          objects: [
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "1500", en: "1500" },
+            },
+            {
+              name: "currencyCode",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'USD'", en: "'USD'" },
+            },
+            {
+              name: "b",
+              fields: [
+                { name: "String", value: { es: "", en: "" } },
+              ],
+              result: { es: "'USD 1500'", en: "'USD 1500'" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "callout",
@@ -184,6 +311,7 @@ MoneyFormatter.format(1500, 'USD');    // USD 1500`,
     },
     {
       type: "callout",
+      fold: true,
       variant: "tip",
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {

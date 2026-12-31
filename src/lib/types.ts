@@ -64,7 +64,7 @@ export interface LiveStep {
   /** lines being explained: [file index, first line, last line], lines from 1 */
   at: [number, number, number];
   objects: LiveObject[];
-  guess?: { options: string[]; answer: number; right: L; wrong: L };
+  guess?: { options: Array<string | L>; answer: number; right: L; wrong: L };
 }
 
 /** Code explained step by step, next to the objects it leaves in memory. */

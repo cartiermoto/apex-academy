@@ -120,9 +120,12 @@ export const l06AccessModifiers: Lesson = {
       },
     },
     {
-      type: "code",
-      code: {
-        es: `public class CreditLine {
+      type: "livecode",
+      parts: [
+        {
+          file: { es: "CreditLine: datos", en: "CreditLine: data" },
+          code: {
+            es: `public class CreditLine {
     public Decimal creditLimit { get; private set; }
     public Decimal usedAmount { get; private set; }
 
@@ -130,8 +133,24 @@ export const l06AccessModifiers: Lesson = {
         this.creditLimit = creditLimit;
         this.usedAmount = 0;
     }
+    // …
+}`,
+            en: `public class CreditLine {
+    public Decimal creditLimit { get; private set; }
+    public Decimal usedAmount { get; private set; }
 
-    // La única puerta para cambiar usedAmount: valida antes de tocar
+    public CreditLine(Decimal creditLimit) {
+        this.creditLimit = creditLimit;
+        this.usedAmount = 0;
+    }
+    // …
+}`,
+          },
+        },
+        {
+          file: { es: "CreditLine: métodos", en: "CreditLine: methods" },
+          code: {
+            es: `// la misma clase, más abajo
     public Boolean charge(Decimal amount) {
         if (!fits(amount)) {
             return false;
@@ -140,26 +159,11 @@ export const l06AccessModifiers: Lesson = {
         return true;
     }
 
-    // Detalle interno: nadie de fuera necesita llamarlo
     private Boolean fits(Decimal amount) {
-        return amount != null && amount > 0 && usedAmount + amount <= creditLimit;
-    }
-}
-
-CreditLine line = new CreditLine(5000);
-line.charge(3000);                 // true
-System.debug(line.usedAmount);     // 3000: leer sí
-line.usedAmount = 0;               // ❌ no compila: escribir no`,
-        en: `public class CreditLine {
-    public Decimal creditLimit { get; private set; }
-    public Decimal usedAmount { get; private set; }
-
-    public CreditLine(Decimal creditLimit) {
-        this.creditLimit = creditLimit;
-        this.usedAmount = 0;
-    }
-
-    // The only door to change usedAmount: it validates before touching
+        return amount != null && amount > 0
+            && usedAmount + amount <= creditLimit;
+    }`,
+            en: `// the same class, further down
     public Boolean charge(Decimal amount) {
         if (!fits(amount)) {
             return false;
@@ -168,21 +172,184 @@ line.usedAmount = 0;               // ❌ no compila: escribir no`,
         return true;
     }
 
-    // Internal detail: nobody outside needs to call it
     private Boolean fits(Decimal amount) {
-        return amount != null && amount > 0 && usedAmount + amount <= creditLimit;
-    }
-}
+        return amount != null && amount > 0
+            && usedAmount + amount <= creditLimit;
+    }`,
+          },
+        },
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `CreditLine line = new CreditLine(5000);
+Boolean first = line.charge(3000);
+Boolean second = line.charge(4000);
 
-CreditLine line = new CreditLine(5000);
-line.charge(3000);                 // true
-System.debug(line.usedAmount);     // 3000: reading is fine
-line.usedAmount = 0;               // ❌ does not compile: writing is not`,
-      },
-      caption: {
-        es: "Nadie puede dejar usedAmount por encima del límite, porque la única forma de cambiarlo pasa por la validación.",
-        en: "Nobody can push usedAmount over the limit, because the only way to change it goes through the validation.",
-      },
+System.debug(line.usedAmount);
+line.usedAmount = 0;`,
+            en: `CreditLine line = new CreditLine(5000);
+Boolean first = line.charge(3000);
+Boolean second = line.charge(4000);
+
+System.debug(line.usedAmount);
+line.usedAmount = 0;`,
+          },
+        },
+      ],
+      steps: [
+        {
+          title: { es: "Leer sí, escribir no", en: "Read yes, write no" },
+          text: {
+            es: "get abierto y set private: cualquiera puede leer el valor, pero solo esta clase lo cambia. Es un campo de solo lectura.",
+            en: "get is open and set is private: anyone can read the value, but only this class changes it. It is a read-only field.",
+          },
+          at: [0, 2, 3],
+          objects: [],
+        },
+        {
+          title: { es: "Nace con su límite", en: "Born with its limit" },
+          text: {
+            es: "El constructor sí puede escribir: está dentro de la clase.",
+            en: "The constructor can write: it is inside the class.",
+          },
+          at: [2, 1, 1],
+          objects: [
+            {
+              name: "CreditLine",
+              refs: ["line"],
+              fields: [
+                { name: "creditLimit", value: { es: "5000", en: "5000" }, fresh: true },
+                { name: "usedAmount", value: { es: "0", en: "0" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "La única puerta", en: "The only door" },
+          text: {
+            es: "Para gastar hay que pasar por charge, y lo primero que hace es comprobar.",
+            en: "To spend you have to go through charge, and the first thing it does is check.",
+          },
+          at: [1, 2, 5],
+          objects: [
+            {
+              name: "CreditLine",
+              refs: ["line"],
+              fields: [
+                { name: "creditLimit", value: { es: "5000", en: "5000" } },
+                { name: "usedAmount", value: { es: "0", en: "0" } },
+              ],
+            },
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "3000", en: "3000" },
+            },
+          ],
+        },
+        {
+          title: { es: "Un ayudante private", en: "A private helper" },
+          text: {
+            es: "fits solo se puede llamar desde aquí dentro. 0 + 3000 no pasa de 5000: true.",
+            en: "fits can only be called from in here. 0 + 3000 is not over 5000: true.",
+          },
+          at: [1, 11, 12],
+          objects: [
+            {
+              name: "CreditLine",
+              refs: ["line"],
+              fields: [
+                { name: "creditLimit", value: { es: "5000", en: "5000" } },
+                { name: "usedAmount", value: { es: "0", en: "0" } },
+              ],
+            },
+            {
+              name: "amount",
+              fields: [
+                { name: "Decimal", value: { es: "", en: "" } },
+              ],
+              result: { es: "3000", en: "3000" },
+            },
+          ],
+        },
+        {
+          title: { es: "Cabe, así que se apunta", en: "It fits, so it is recorded" },
+          text: {
+            es: "Ahora sí cambia usedAmount, y charge devuelve true.",
+            en: "Now usedAmount does change, and charge returns true.",
+          },
+          at: [1, 6, 7],
+          objects: [
+            {
+              name: "CreditLine",
+              refs: ["line"],
+              fields: [
+                { name: "creditLimit", value: { es: "5000", en: "5000" } },
+                { name: "usedAmount", value: { es: "3000", en: "3000" }, fresh: true },
+              ],
+            },
+            {
+              name: "first",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "true", en: "true" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: otros 4000", en: "Your turn: another 4000" },
+          text: {
+            es: "¿Cuánto vale usedAmount después de esta línea?",
+            en: "What is usedAmount after this line?",
+          },
+          at: [2, 3, 3],
+          guess: {
+            options: ["7000", "5000", "3000"],
+            answer: 2,
+            right: { es: "Eso es: sigue en 3000. Los 7000 pasarían del límite, así que charge devuelve false y no toca nada.", en: "That is it: it is still 3000. 7000 would go over the limit, so charge returns false and touches nothing." },
+            wrong: { es: "Sigue en 3000. Los 7000 pasarían del límite, así que charge devuelve false y no toca nada.", en: "It is still 3000. 7000 would go over the limit, so charge returns false and touches nothing." },
+          },
+          objects: [
+            {
+              name: "CreditLine",
+              refs: ["line"],
+              fields: [
+                { name: "creditLimit", value: { es: "5000", en: "5000" } },
+                { name: "usedAmount", value: { es: "3000", en: "3000" }, secret: true },
+              ],
+            },
+            {
+              name: "second",
+              fields: [
+                { name: "Boolean", value: { es: "", en: "" } },
+              ],
+              result: { es: "false", en: "false" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+        {
+          title: { es: "¿Y saltarse la puerta?", en: "What about skipping the door?" },
+          text: {
+            es: "Leer funciona. Escribir desde fuera no compila: la clase no se puede usar mal ni queriendo.",
+            en: "Reading works. Writing from outside does not compile: the class cannot be misused even on purpose.",
+          },
+          at: [2, 5, 6],
+          objects: [
+            {
+              name: "CreditLine",
+              refs: ["line"],
+              fields: [
+                { name: "creditLimit", value: { es: "5000", en: "5000" } },
+                { name: "usedAmount", value: { es: "3000", en: "3000" } },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "callout",
@@ -216,6 +383,7 @@ line.usedAmount = 0;               // ❌ does not compile: writing is not`,
     },
     {
       type: "callout",
+      fold: true,
       variant: "admin",
       title: { es: "global y los paquetes que instalas", en: "global and the packages you install" },
       text: {
@@ -226,6 +394,7 @@ line.usedAmount = 0;               // ❌ does not compile: writing is not`,
     },
     {
       type: "callout",
+      fold: true,
       variant: "tip",
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {

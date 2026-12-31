@@ -71,37 +71,182 @@ export const l04This: Lesson = {
       },
     },
     {
-      type: "code",
-      code: {
-        es: `public class SupportPlan {
+      type: "livecode",
+      parts: [
+        {
+          file: { es: "Sin this", en: "Without this" },
+          code: {
+            es: `public class SupportPlan {
     public String level;
 
     public SupportPlan(String level) {
-        level = level;        // ❌ asigna el parámetro a sí mismo: el atributo sigue null
-        this.level = level;   // ✅ atributo de esta instancia = parámetro
+        level = level;
     }
 }`,
-        en: `public class SupportPlan {
+            en: `public class SupportPlan {
     public String level;
 
     public SupportPlan(String level) {
-        level = level;        // ❌ assigns the parameter to itself: the attribute stays null
-        this.level = level;   // ✅ this instance's attribute = the parameter
+        level = level;
     }
 }`,
-      },
-      caption: {
-        es: "level = level; compila sin quejarse y no hace nada. Es de los errores más difíciles de ver, porque no avisa.",
-        en: "level = level; compiles without complaint and does nothing. It is one of the hardest bugs to spot, because it gives no warning.",
-      },
-    },
-    {
-      type: "diagram",
-      id: "m05-this",
-      caption: {
-        es: "Dentro del constructor hay dos level: el parámetro, que tapa al otro, y el atributo, al que se llega con this.",
-        en: "Inside the constructor there are two levels: the parameter, which hides the other, and the attribute, reached with this.",
-      },
+          },
+        },
+        {
+          file: { es: "Con this", en: "With this" },
+          code: {
+            es: `public class SupportPlan {
+    public String level;
+
+    public SupportPlan(String level) {
+        this.level = level;
+    }
+}`,
+            en: `public class SupportPlan {
+    public String level;
+
+    public SupportPlan(String level) {
+        this.level = level;
+    }
+}`,
+          },
+        },
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `SupportPlan plan = new SupportPlan('Gold');
+System.debug(plan.level);`,
+            en: `SupportPlan plan = new SupportPlan('Gold');
+System.debug(plan.level);`,
+          },
+        },
+      ],
+      steps: [
+        {
+          title: { es: "Nace el objeto", en: "The object is born" },
+          text: {
+            es: "new crea el plan, con su atributo level en null, y manda 'Gold' al constructor.",
+            en: "new creates the plan, with its level attribute set to null, and sends 'Gold' to the constructor.",
+          },
+          at: [2, 1, 1],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: [],
+              fields: [
+                { name: "level", value: { es: "null", en: "null" }, fresh: true },
+              ],
+            },
+            {
+              name: "level",
+              fields: [
+                { name: { es: "parámetro", en: "parameter" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "'Gold'", en: "'Gold'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Dos cosas con el mismo nombre", en: "Two things with the same name" },
+          text: {
+            es: "Aquí dentro hay dos level: el atributo del objeto y el parámetro que acaba de llegar. Si escribes level a secas, gana el más cercano: el parámetro.",
+            en: "In here there are two levels: the object's attribute and the parameter that just arrived. If you write plain level, the closest one wins: the parameter.",
+          },
+          at: [0, 4, 4],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: [],
+              fields: [
+                { name: "level", value: { es: "null", en: "null" } },
+              ],
+            },
+            {
+              name: "level",
+              fields: [
+                { name: { es: "parámetro", en: "parameter" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "'Gold'", en: "'Gold'" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: level = level", en: "Your turn: level = level" },
+          text: {
+            es: "Compila sin quejarse. ¿Cuánto vale el level del objeto después de esta línea?",
+            en: "It compiles without a complaint. What is the object's level after this line?",
+          },
+          at: [0, 5, 5],
+          guess: {
+            options: ["'Gold'", "null"],
+            answer: 1,
+            right: { es: "Eso es: sigue en null. El parámetro se ha copiado sobre sí mismo y el objeto ni se ha enterado.", en: "That is it: it is still null. The parameter was copied onto itself and the object never noticed." },
+            wrong: { es: "Sigue en null. El parámetro se ha copiado sobre sí mismo y el objeto ni se ha enterado.", en: "It is still null. The parameter was copied onto itself and the object never noticed." },
+          },
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: [],
+              fields: [
+                { name: "level", value: { es: "null", en: "null" }, secret: true },
+              ],
+            },
+            {
+              name: "level",
+              fields: [
+                { name: { es: "parámetro", en: "parameter" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "'Gold'", en: "'Gold'" },
+            },
+          ],
+        },
+        {
+          title: { es: "this señala al objeto", en: "this points at the object" },
+          text: {
+            es: "this es «el objeto que se está construyendo ahora», como $Record en un flow. this.level es su atributo, y level a secas, el parámetro.",
+            en: "this is “the object being built right now”, like $Record in a flow. this.level is its attribute, and plain level is the parameter.",
+          },
+          at: [1, 5, 5],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: ["this"],
+              fields: [
+                { name: "level", value: { es: "'Gold'", en: "'Gold'" }, fresh: true },
+              ],
+            },
+            {
+              name: "level",
+              fields: [
+                { name: { es: "parámetro", en: "parameter" }, value: { es: "", en: "" } },
+              ],
+              result: { es: "'Gold'", en: "'Gold'" },
+            },
+          ],
+        },
+        {
+          title: { es: "El plan ya está bien", en: "The plan is right now" },
+          text: {
+            es: "El parámetro desaparece al acabar el constructor. Lo que queda es el objeto, y plan llega hasta él.",
+            en: "The parameter disappears when the constructor ends. What remains is the object, and plan leads to it.",
+          },
+          at: [2, 1, 2],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: ["plan"],
+              fields: [
+                { name: "level", value: { es: "'Gold'", en: "'Gold'" } },
+              ],
+            },
+            {
+              name: "Debug",
+              fields: [],
+              result: { es: "Gold", en: "Gold" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "h",
@@ -115,9 +260,12 @@ export const l04This: Lesson = {
       },
     },
     {
-      type: "code",
-      code: {
-        es: `public class SupportPlan {
+      type: "livecode",
+      parts: [
+        {
+          file: "SupportPlan.cls",
+          code: {
+            es: `public class SupportPlan {
     public String level;
     public Date startDate;
     public List<String> contacts;
@@ -129,10 +277,10 @@ export const l04This: Lesson = {
     }
 
     public SupportPlan() {
-        this('Basic');        // «hazlo como el otro, con nivel Basic»
+        this('Basic');
     }
 }`,
-        en: `public class SupportPlan {
+            en: `public class SupportPlan {
     public String level;
     public Date startDate;
     public List<String> contacts;
@@ -144,14 +292,103 @@ export const l04This: Lesson = {
     }
 
     public SupportPlan() {
-        this('Basic');        // "do it like the other one, with level Basic"
+        this('Basic');
     }
 }`,
-      },
-      caption: {
-        es: "this(…) tiene que ser la primera línea del constructor. Si cambia la forma de crear un plan, solo se toca un constructor.",
-        en: "this(…) must be the constructor's first line. If the way a plan is created changes, only one constructor is touched.",
-      },
+          },
+        },
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `SupportPlan basic = new SupportPlan();`,
+            en: `SupportPlan basic = new SupportPlan();`,
+          },
+        },
+      ],
+      steps: [
+        {
+          title: { es: "Un new sin datos", en: "A new with no data" },
+          text: {
+            es: "Paréntesis vacíos: Apex busca el constructor que no pide nada.",
+            en: "Empty brackets: Apex looks for the constructor that asks for nothing.",
+          },
+          at: [1, 1, 1],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: [],
+              fields: [
+                { name: "level", value: { es: "null", en: "null" }, fresh: true },
+                { name: "startDate", value: { es: "null", en: "null" }, fresh: true },
+                { name: "contacts", value: { es: "null", en: "null" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Y ese llama al otro", en: "And that one calls the other" },
+          text: {
+            es: "this('Basic') quiere decir «hazlo como el otro constructor, con nivel Basic». Tiene que ser la primera línea.",
+            en: "this('Basic') means “do it like the other constructor, with level Basic”. It has to be the first line.",
+          },
+          at: [0, 12, 13],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: ["this"],
+              fields: [
+                { name: "level", value: { es: "null", en: "null" } },
+                { name: "startDate", value: { es: "null", en: "null" } },
+                { name: "contacts", value: { es: "null", en: "null" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "El otro hace el trabajo", en: "The other one does the work" },
+          text: {
+            es: "Rellena los tres atributos. Las tres líneas están escritas una sola vez en toda la clase.",
+            en: "It fills in all three attributes. Those three lines are written only once in the whole class.",
+          },
+          at: [0, 7, 9],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: ["this"],
+              fields: [
+                { name: "level", value: { es: "'Basic'", en: "'Basic'" }, fresh: true },
+                { name: "startDate", value: { es: "hoy", en: "today" }, fresh: true },
+                { name: "contacts", value: { es: "lista vacía", en: "empty list" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: un cambio", en: "Your turn: a change" },
+          text: {
+            es: "Mañana todos los planes deben empezar el lunes siguiente en vez de hoy. ¿Cuántos constructores tienes que tocar?",
+            en: "Tomorrow every plan must start next Monday instead of today. How many constructors do you have to change?",
+          },
+          at: [0, 8, 8],
+          guess: {
+            options: ["1", "2"],
+            answer: 0,
+            right: { es: "Eso es: solo uno, el que hace el trabajo. El otro lo llama, así que recibe el cambio gratis.", en: "That is it: just one, the one doing the work. The other calls it, so it gets the change for free." },
+            wrong: { es: "Solo uno: el constructor vacío llama al otro, así que recibe el cambio gratis.", en: "Just one: the empty constructor calls the other, so it gets the change for free." },
+          },
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: ["basic"],
+              fields: [
+                { name: "level", value: { es: "'Basic'", en: "'Basic'" } },
+                { name: "startDate", value: { es: "hoy", en: "today" } },
+                { name: "contacts", value: { es: "lista vacía", en: "empty list" } },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       type: "callout",
@@ -174,35 +411,140 @@ export const l04This: Lesson = {
       },
     },
     {
-      type: "code",
-      code: {
-        es: `public class SupportPlan {
-    public List<String> contacts = new List<String>();
+      type: "livecode",
+      parts: [
+        {
+          file: "SupportPlan.cls",
+          code: {
+            es: `public SupportPlan addContact(String email) {
+    this.contacts.add(email);
+    return this;
+}`,
+            en: `public SupportPlan addContact(String email) {
+    this.contacts.add(email);
+    return this;
+}`,
+          },
+        },
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `SupportPlan plan = new SupportPlan('Gold');
 
-    public SupportPlan addContact(String email) {
-        this.contacts.add(email);
-        return this;   // devuelve el mismo objeto…
-    }
-}
+plan.addContact('ana@acme.com')
+    .addContact('luis@acme.com');
 
-// …así que las llamadas se encadenan
-SupportPlan plan = new SupportPlan('Gold')
-    .addContact('ana@northwind.com')
-    .addContact('luis@northwind.com');`,
-        en: `public class SupportPlan {
-    public List<String> contacts = new List<String>();
+System.debug(plan.contacts.size());`,
+            en: `SupportPlan plan = new SupportPlan('Gold');
 
-    public SupportPlan addContact(String email) {
-        this.contacts.add(email);
-        return this;   // returns the same object…
-    }
-}
+plan.addContact('ana@acme.com')
+    .addContact('luis@acme.com');
 
-// …so the calls chain
-SupportPlan plan = new SupportPlan('Gold')
-    .addContact('ana@northwind.com')
-    .addContact('luis@northwind.com');`,
-      },
+System.debug(plan.contacts.size());`,
+          },
+        },
+      ],
+      steps: [
+        {
+          title: { es: "Un plan sin contactos", en: "A plan with no contacts" },
+          text: {
+            es: "El constructor creó la lista vacía. plan llega al objeto.",
+            en: "The constructor created the empty list. plan leads to the object.",
+          },
+          at: [1, 1, 1],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: ["plan"],
+              fields: [
+                { name: "contacts", value: { es: "vacía", en: "empty" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Primera llamada", en: "First call" },
+          text: {
+            es: "Dentro del método, this es el objeto sobre el que has llamado: el mismo al que llega plan.",
+            en: "Inside the method, this is the object you called it on: the very one plan leads to.",
+          },
+          at: [0, 1, 2],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: ["plan", "this"],
+              fields: [
+                { name: "[0]", value: { es: "ana@acme.com", en: "ana@acme.com" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Se devuelve a sí mismo", en: "It returns itself" },
+          text: {
+            es: "return this no copia nada: entrega el mismo objeto a quien llamó.",
+            en: "return this copies nothing: it hands the same object back to the caller.",
+          },
+          at: [0, 3, 3],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: ["plan", "this"],
+              fields: [
+                { name: "[0]", value: { es: "ana@acme.com", en: "ana@acme.com" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Y se encadena la segunda", en: "And the second one chains on" },
+          text: {
+            es: "Como la primera llamada devolvió el plan, puedes poner otro punto y seguir. Es lo que hacías con los métodos de String en el Módulo 1.",
+            en: "Since the first call returned the plan, you can add another dot and carry on. It is what you did with String methods in Module 1.",
+          },
+          at: [1, 4, 4],
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: ["plan"],
+              fields: [
+                { name: "[0]", value: { es: "ana@acme.com", en: "ana@acme.com" } },
+                { name: "[1]", value: { es: "luis@acme.com", en: "luis@acme.com" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ¿cuántos contactos?", en: "Your turn: how many contacts?" },
+          text: {
+            es: "¿Qué imprime el debug?",
+            en: "What does the debug print?",
+          },
+          at: [1, 6, 6],
+          guess: {
+            options: ["1", "2"],
+            answer: 1,
+            right: { es: "Eso es: hay 2 contactos. Las dos llamadas trabajaron sobre el mismo objeto.", en: "That is it: there are 2 contacts. Both calls worked on the same object." },
+            wrong: { es: "Hay 2 contactos. Las dos llamadas trabajaron sobre el mismo objeto.", en: "There are 2 contacts. Both calls worked on the same object." },
+          },
+          objects: [
+            {
+              name: "SupportPlan",
+              refs: ["plan"],
+              fields: [
+                { name: "[0]", value: { es: "ana@acme.com", en: "ana@acme.com" } },
+                { name: "[1]", value: { es: "luis@acme.com", en: "luis@acme.com" } },
+              ],
+            },
+            {
+              name: "Debug",
+              fields: [],
+              result: { es: "2", en: "2" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "callout",
@@ -216,6 +558,7 @@ SupportPlan plan = new SupportPlan('Gold')
     },
     {
       type: "callout",
+      fold: true,
       variant: "tip",
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {

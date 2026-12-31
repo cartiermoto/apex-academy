@@ -71,33 +71,123 @@ export const l08VirtualAbstract: Lesson = {
       },
     },
     {
-      type: "code",
-      code: {
-        es: `public virtual class Notification {
-    public String subject;
+      type: "livecode",
+      parts: [
+        {
+          file: "Notification",
+          code: {
+            es: `public virtual class Notification {
     public virtual String channel() {
-        return 'Correo';            // versión por defecto
-    }
-}
-
-public class SmsNotification extends Notification {
-    public override String channel() {
-        return 'SMS';               // la hija lo hace a su manera
+        return 'Correo';
     }
 }`,
-        en: `public virtual class Notification {
-    public String subject;
+            en: `public virtual class Notification {
     public virtual String channel() {
-        return 'Email';             // default version
-    }
-}
-
-public class SmsNotification extends Notification {
-    public override String channel() {
-        return 'SMS';               // the child does it its own way
+        return 'Email';
     }
 }`,
-      },
+          },
+        },
+        {
+          file: "SmsNotification",
+          code: {
+            es: `public class SmsNotification
+        extends Notification {
+    public override String channel() {
+        return 'SMS';
+    }
+}`,
+            en: `public class SmsNotification
+        extends Notification {
+    public override String channel() {
+        return 'SMS';
+    }
+}`,
+          },
+        },
+        {
+          file: { es: "Uso", en: "Usage" },
+          code: {
+            es: `Notification first = new Notification();
+System.debug(first.channel());
+
+Notification second = new SmsNotification();
+System.debug(second.channel());`,
+            en: `Notification first = new Notification();
+System.debug(first.channel());
+
+Notification second = new SmsNotification();
+System.debug(second.channel());`,
+          },
+        },
+      ],
+      steps: [
+        {
+          title: { es: "Una versión por defecto", en: "A default version" },
+          text: {
+            es: "virtual en el método: «esto es lo que hago yo, pero una hija puede cambiarlo».",
+            en: "virtual on the method: “this is what I do, but a child may change it”.",
+          },
+          at: [0, 2, 4],
+          objects: [],
+        },
+        {
+          title: { es: "El padre usa la suya", en: "The parent uses its own" },
+          text: {
+            es: "first llega a una Notification normal y corriente.",
+            en: "first leads to a plain Notification.",
+          },
+          at: [2, 1, 2],
+          objects: [
+            {
+              name: "Notification",
+              refs: ["first"],
+              fields: [],
+            },
+            {
+              name: "Debug",
+              fields: [],
+              result: { es: "Correo", en: "Email" },
+            },
+          ],
+        },
+        {
+          title: { es: "La hija la sustituye", en: "The child replaces it" },
+          text: {
+            es: "override: mismo nombre, mismos parámetros, otra respuesta. Si falta virtual arriba u override aquí, no compila.",
+            en: "override: same name, same parameters, a different answer. If virtual is missing above or override here, it does not compile.",
+          },
+          at: [1, 3, 5],
+          objects: [],
+        },
+        {
+          title: { es: "Te toca: ¿cuál de las dos?", en: "Your turn: which of the two?" },
+          text: {
+            es: "La variable second es de tipo Notification, pero el objeto se creó con new SmsNotification(). ¿Qué imprime?",
+            en: "The variable second is of type Notification, but the object was created with new SmsNotification(). What does it print?",
+          },
+          at: [2, 4, 5],
+          guess: {
+            options: [{ es: "Correo", en: "Email" }, "SMS"],
+            answer: 1,
+            right: { es: "Eso es: imprime SMS. Con override manda el objeto real, no el tipo de la variable.", en: "That is it: it prints SMS. With override the real object decides, not the variable's type." },
+            wrong: { es: "Imprime SMS. Con override manda el objeto real, no el tipo de la variable.", en: "It prints SMS. With override the real object decides, not the variable's type." },
+          },
+          objects: [
+            {
+              name: "SmsNotification",
+              refs: ["second"],
+              fields: [],
+            },
+            {
+              name: "Debug",
+              fields: [],
+              result: { es: "SMS", en: "SMS" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "h",
@@ -111,26 +201,47 @@ public class SmsNotification extends Notification {
       },
     },
     {
-      type: "code",
-      code: {
-        es: `public abstract class Discount {
+      type: "livecode",
+      parts: [
+        {
+          file: "Discount",
+          code: {
+            es: `public abstract class Discount {
     public String label;
 
     public Discount(String label) {
         this.label = label;
     }
 
-    public abstract Decimal apply(Decimal amount);   // sin cuerpo: cada hija decide
+    public abstract Decimal apply(Decimal amount);
 
     public virtual String describe() {
         return label;
     }
-}
+}`,
+            en: `public abstract class Discount {
+    public String label;
 
-public class PercentDiscount extends Discount {
+    public Discount(String label) {
+        this.label = label;
+    }
+
+    public abstract Decimal apply(Decimal amount);
+
+    public virtual String describe() {
+        return label;
+    }
+}`,
+          },
+        },
+        {
+          file: "PercentDiscount",
+          code: {
+            es: `public class PercentDiscount extends Discount {
     private Decimal percent;
 
-    public PercentDiscount(String label, Decimal percent) {
+    public PercentDiscount(
+            String label, Decimal percent) {
         super(label);
         this.percent = percent;
     }
@@ -140,27 +251,15 @@ public class PercentDiscount extends Discount {
     }
 
     public override String describe() {
-        return super.describe() + ' (' + percent + ' %)';   // amplía, no sustituye
+        return super.describe()
+            + ' (' + percent + ' %)';
     }
 }`,
-        en: `public abstract class Discount {
-    public String label;
-
-    public Discount(String label) {
-        this.label = label;
-    }
-
-    public abstract Decimal apply(Decimal amount);   // no body: each child decides
-
-    public virtual String describe() {
-        return label;
-    }
-}
-
-public class PercentDiscount extends Discount {
+            en: `public class PercentDiscount extends Discount {
     private Decimal percent;
 
-    public PercentDiscount(String label, Decimal percent) {
+    public PercentDiscount(
+            String label, Decimal percent) {
         super(label);
         this.percent = percent;
     }
@@ -170,22 +269,128 @@ public class PercentDiscount extends Discount {
     }
 
     public override String describe() {
-        return super.describe() + ' (' + percent + '%)';   // extends, does not replace
+        return super.describe()
+            + ' (' + percent + '%)';
     }
 }`,
-      },
-      caption: {
-        es: "super.describe() ejecuta la versión del padre. Así la hija añade algo sin copiar lo que ya hacía el padre.",
-        en: "super.describe() runs the parent's version. That way the child adds something without copying what the parent already did.",
-      },
-    },
-    {
-      type: "diagram",
-      id: "m05-abstract",
-      caption: {
-        es: "Abstract define lo común y lo que falta por concretar; cada hija concreta rellena el hueco a su manera.",
-        en: "Abstract defines what is common and what is left to make concrete; each concrete child fills the gap its own way.",
-      },
+          },
+        },
+        {
+          file: { es: "Uso", en: "Usage" },
+          code: {
+            es: `Discount promo =
+    new PercentDiscount('Verano', 10);
+
+System.debug(promo.apply(200));
+System.debug(promo.describe());`,
+            en: `Discount promo =
+    new PercentDiscount('Summer', 10);
+
+System.debug(promo.apply(200));
+System.debug(promo.describe());`,
+          },
+        },
+      ],
+      steps: [
+        {
+          title: { es: "Un hueco por rellenar", en: "A gap to fill" },
+          text: {
+            es: "¿Cómo se aplica «un descuento» a secas? No se sabe. Por eso apply no tiene llaves: solo un punto y coma.",
+            en: "How do you apply plain “a discount”? Nobody knows. That is why apply has no braces: just a semicolon.",
+          },
+          at: [0, 8, 8],
+          objects: [],
+        },
+        {
+          title: { es: "De esta clase no hay objetos", en: "This class has no objects" },
+          text: {
+            es: "Con un hueco sin rellenar no se puede fabricar nada: new Discount('Verano') no compila.",
+            en: "With a gap left open nothing can be built: new Discount('Summer') does not compile.",
+          },
+          at: [0, 1, 1],
+          objects: [],
+        },
+        {
+          title: { es: "La hija está obligada", en: "The child has to do it" },
+          text: {
+            es: "PercentDiscount rellena el hueco con override. Si se le olvida, no compila.",
+            en: "PercentDiscount fills the gap with override. If it forgets, it does not compile.",
+          },
+          at: [1, 10, 12],
+          objects: [],
+        },
+        {
+          title: { es: "De la hija, sí", en: "Of the child, yes" },
+          text: {
+            es: "El objeto lleva lo común (label, que pone el padre con super) y lo suyo (percent).",
+            en: "The object carries what is common (label, set by the parent through super) and its own (percent).",
+          },
+          at: [2, 1, 2],
+          objects: [
+            {
+              name: "PercentDiscount",
+              refs: ["promo"],
+              fields: [
+                { name: "label", value: { es: "'Verano'", en: "'Summer'" }, fresh: true },
+                { name: "percent", value: { es: "10", en: "10" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Cada una a su manera", en: "Each in its own way" },
+          text: {
+            es: "promo es de tipo Discount, pero se ejecuta el apply de la hija: 200 menos el 10 %.",
+            en: "promo is of type Discount, but the child's apply runs: 200 minus 10%.",
+          },
+          at: [2, 4, 4],
+          objects: [
+            {
+              name: "PercentDiscount",
+              refs: ["promo"],
+              fields: [
+                { name: "label", value: { es: "'Verano'", en: "'Summer'" } },
+                { name: "percent", value: { es: "10", en: "10" } },
+              ],
+            },
+            {
+              name: "Debug",
+              fields: [],
+              result: { es: "180", en: "180" },
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: ampliar sin copiar", en: "Your turn: extend without copying" },
+          text: {
+            es: "super.describe() ejecuta la versión del padre, que devuelve label. ¿Qué imprime promo.describe()?",
+            en: "super.describe() runs the parent's version, which returns label. What does promo.describe() print?",
+          },
+          at: [1, 14, 17],
+          guess: {
+            options: [{ es: "Verano", en: "Summer" }, { es: "Verano (10 %)", en: "Summer (10%)" }],
+            answer: 1,
+            right: { es: "Eso es: imprime las dos partes. El padre pone el nombre y la hija añade el porcentaje, sin copiar nada.", en: "That is it: it prints both parts. The parent supplies the name and the child adds the percentage, copying nothing." },
+            wrong: { es: "Imprime las dos partes. El padre pone el nombre y la hija añade el porcentaje, sin copiar nada.", en: "It prints both parts. The parent supplies the name and the child adds the percentage, copying nothing." },
+          },
+          objects: [
+            {
+              name: "PercentDiscount",
+              refs: ["promo"],
+              fields: [
+                { name: "label", value: { es: "'Verano'", en: "'Summer'" } },
+                { name: "percent", value: { es: "10", en: "10" } },
+              ],
+            },
+            {
+              name: "Debug",
+              fields: [],
+              result: { es: "Verano (10 %)", en: "Summer (10%)" },
+              secret: { es: "?", en: "?" },
+            },
+          ],
+        },
+      ],
     },
     {
       type: "table",
@@ -245,6 +450,7 @@ public class PercentDiscount extends Discount {
     },
     {
       type: "callout",
+      fold: true,
       variant: "tip",
       title: { es: "📘 Del libro de Java a Apex", en: "📘 From the Java book to Apex" },
       text: {
