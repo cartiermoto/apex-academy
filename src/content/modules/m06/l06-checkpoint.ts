@@ -80,8 +80,8 @@ export const l06Checkpoint: Lesson = {
     {
       type: "p",
       text: {
-        es: "4 · Orden de ejecución. Validación del sistema → flows before-save → triggers before → validation rules → duplicados → guardado → triggers after → asignación y workflow → flows after-save → roll-ups → commit → asíncrono. Un field update de workflow relanza los triggers de update.",
-        en: "4 · Order of execution. System validation → before-save flows → before triggers → validation rules → duplicates → save → after triggers → assignment and workflow → after-save flows → roll-ups → commit → async. A workflow field update reruns the update triggers.",
+        es: "4 · Orden de ejecución. Validación del sistema → flows before-save → triggers before → validation rules → duplicados → guardado → triggers after → asignación y workflow → flows after-save → roll-ups → commit → asíncrono. Un field update de workflow relanza los triggers de update. Hasta el commit, los demás siguen viendo los valores de antes.",
+        en: "4 · Order of execution. System validation → before-save flows → before triggers → validation rules → duplicates → save → after triggers → assignment and workflow → after-save flows → roll-ups → commit → async. A workflow field update reruns the update triggers. Until the commit, everyone else still sees the old values.",
       },
     },
     {

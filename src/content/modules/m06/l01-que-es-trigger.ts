@@ -5,7 +5,7 @@ export const l01QueEsTrigger: Lesson = {
   slug: "que-es-un-trigger",
   n: 1,
   kind: "lesson",
-  minutes: 30,
+  minutes: 34,
   warmup: {
     title: { es: "¿Te acuerdas? · Repaso del Módulo 5", en: "Remember? · Review of Module 5" },
     prompt: { es: "¿Qué es this dentro de una clase?", en: "What is this inside a class?" },
@@ -221,6 +221,53 @@ export const l01QueEsTrigger: Lesson = {
     },
     {
       type: "h",
+      text: { es: "De la Developer Console a VS Code", en: "From the Developer Console to VS Code" },
+    },
+    {
+      type: "p",
+      text: {
+        es: "En los talleres basta con la Developer Console. En un equipo, casi todo el mundo usa VS Code con las extensiones de Salesforce: editas el código en tu ordenador y luego lo mandas a la org. Las órdenes se buscan con Ctrl+Shift+P, y su nombre puede variar un poco según la versión:",
+        en: "The Developer Console is enough for the workshops. In a team, almost everyone uses VS Code with the Salesforce extensions: you edit the code on your computer and then send it to the org. You find the commands with Ctrl+Shift+P, and their names may vary slightly by version:",
+      },
+    },
+    {
+      type: "list",
+      ordered: true,
+      items: [
+        {
+          es: "SFDX: Create Project crea la carpeta del proyecto. Dentro, en force-app, vive todo: triggers, clases, objetos.",
+          en: "SFDX: Create Project creates the project folder. Everything lives inside it, in force-app: triggers, classes, objects.",
+        },
+        {
+          es: "SFDX: Authorize an Org abre el navegador para que inicies sesión. Así VS Code sabe con qué org habla: tu Developer Org o un sandbox.",
+          en: "SFDX: Authorize an Org opens the browser so you can log in. That is how VS Code knows which org it is talking to: your Developer Org or a sandbox.",
+        },
+        {
+          es: "SFDX: Retrieve Source from Org baja lo que hay en la org a tu ordenador. Cuidado: sobrescribe tu copia.",
+          en: "SFDX: Retrieve Source from Org brings what is in the org down to your computer. Careful: it overwrites your copy.",
+        },
+        {
+          es: "SFDX: Create Apex Trigger crea dos archivos: LeadWelcome.trigger, con el código, y LeadWelcome.trigger-meta.xml, con su ficha (la versión de la API y si está Active o Inactive).",
+          en: "SFDX: Create Apex Trigger creates two files: LeadWelcome.trigger, with the code, and LeadWelcome.trigger-meta.xml, with its details (the API version and whether it is Active or Inactive).",
+        },
+        {
+          es: "SFDX: Deploy This Source to Org sube tu archivo a la org. Si no compila, te enseña el error y la org se queda como estaba.",
+          en: "SFDX: Deploy This Source to Org sends your file up to the org. If it does not compile, it shows you the error and the org stays as it was.",
+        },
+      ],
+    },
+    {
+      type: "callout",
+      variant: "admin",
+      title: { es: "Guardar no es desplegar", en: "Saving is not deploying" },
+      text: {
+        es: "Esto despista al venir de Setup, donde Guardar ya cambia la org. En VS Code, Ctrl+S solo guarda el archivo en tu ordenador: hasta que no haces Deploy, la org sigue con la versión anterior. Piensa en un change set que preparas y todavía no has subido.",
+        en: "This is confusing when you come from Setup, where Save already changes the org. In VS Code, Ctrl+S only saves the file on your computer: until you Deploy, the org still has the previous version. Think of a change set you have prepared but not uploaded yet.",
+      },
+      voice: "otter",
+    },
+    {
+      type: "h",
       text: { es: "El encargo de este módulo", en: "This module's assignment" },
     },
     {
@@ -402,6 +449,25 @@ export const l01QueEsTrigger: Lesson = {
         en: "trigger InvoiceTrigger on Invoice__c (before insert, before update). The order of the events in brackets does not matter.",
       },
       tags: ["recall"],
+    },
+    {
+      id: "m06-l01-q7",
+      kind: "single",
+      prompt: {
+        es: "En VS Code cambias un trigger y pulsas Ctrl+S. Guardas un lead en tu Developer Org y el trigger se comporta como antes. ¿Qué falta?",
+        en: "In VS Code you change a trigger and press Ctrl+S. You save a lead in your Developer Org and the trigger behaves as before. What is missing?",
+      },
+      options: [
+        { es: "Hacer Retrieve", en: "Doing a Retrieve" },
+        { es: "Hacer Deploy: Ctrl+S solo guarda en tu ordenador", en: "Deploying: Ctrl+S only saves on your computer" },
+        { es: "Cerrar la sesión y volver a entrar", en: "Logging out and back in" },
+      ],
+      answer: 1,
+      explain: {
+        es: "El archivo cambió en tu ordenador, no en la org. Y ojo con hacer Retrieve en ese momento: traería la versión vieja encima de tu cambio.",
+        en: "The file changed on your computer, not in the org. And beware of a Retrieve at that point: it would bring the old version down on top of your change.",
+      },
+      tags: ["predict-output"],
     },
   ],
 
