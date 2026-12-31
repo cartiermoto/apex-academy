@@ -402,6 +402,19 @@ export const glossary: GlossaryEntry[] = [
     taughtIn: { es: "Módulo 6", en: "Module 6" },
   },
   {
+    id: "commit",
+    term: { es: "commit", en: "commit" },
+    definition: {
+      es: "El momento final de una transacción, cuando Salesforce confirma todos los cambios a la vez. Hasta entonces solo los ve tu propio código; si algo falla antes, no queda nada.",
+      en: "A transaction's final moment, when Salesforce confirms every change at once. Until then only your own code sees them; if anything fails before it, nothing remains.",
+    },
+    admin: {
+      es: "Por qué nadie ve un registro a medias mientras corren tus flows.",
+      en: "Why nobody sees a half-done record while your flows run.",
+    },
+    taughtIn: { es: "Módulo 6", en: "Module 6" },
+  },
+  {
     id: "recursion",
     term: { es: "recursión", en: "recursion" },
     definition: {
@@ -437,6 +450,32 @@ export const glossary: GlossaryEntry[] = [
     admin: {
       es: "Un subflow que varios flows distintos llaman.",
       en: "A subflow called by several different flows.",
+    },
+    taughtIn: { es: "Módulo 7", en: "Module 7" },
+  },
+  {
+    id: "helper",
+    term: { es: "helper", en: "helper" },
+    definition: {
+      es: "La clase que ayuda a un handler: contiene la regla de negocio, mientras el handler solo decide cuándo se aplica. En este curso esa capa es la clase de servicio.",
+      en: "The class that helps a handler: it holds the business rule, while the handler only decides when it applies. In this course that layer is the service class.",
+    },
+    admin: {
+      es: "El subflow que llama tu flow principal.",
+      en: "The subflow your main flow calls.",
+    },
+    taughtIn: { es: "Módulo 7", en: "Module 7" },
+  },
+  {
+    id: "metadatos-personalizados",
+    term: { es: "Custom Metadata", en: "Custom Metadata" },
+    definition: {
+      es: "Registros de configuración, no de datos. Se crean y se editan en Setup, se despliegan con el resto de la org y el código los lee, por ejemplo con getInstance. Su nombre de API acaba en __mdt.",
+      en: "Configuration records, not data. You create and edit them in Setup, they are deployed with the rest of the org, and code reads them, for instance with getInstance. Their API name ends in __mdt.",
+    },
+    admin: {
+      es: "Una lista de ajustes que cambias tú, sin pedir un despliegue de código.",
+      en: "A list of settings you change yourself, with no code deployment.",
     },
     taughtIn: { es: "Módulo 7", en: "Module 7" },
   },

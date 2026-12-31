@@ -5,7 +5,7 @@ export const l04OrdenEjecucion: Lesson = {
   slug: "orden-de-ejecucion",
   n: 4,
   kind: "lesson",
-  minutes: 35,
+  minutes: 40,
   warmup: {
     title: { es: "¿Te acuerdas? · Repaso de la lección 3", en: "Remember? · Review of lesson 3" },
     prompt: { es: "En after insert haces a.Rating = 'Warm'; sobre un registro de Trigger.new. ¿Qué pasa?", en: "In after insert you write a.Rating = 'Warm'; on a record from Trigger.new. What happens?" },
@@ -118,6 +118,193 @@ export const l04OrdenEjecucion: Lesson = {
       text: {
         es: "Si una regla de workflow (la automatización antigua, anterior a Flow) tiene una actualización de campo, al aplicarla Salesforce vuelve a ejecutar los triggers before update y after update del registro, una vez más. Muchas orgs con años a sus espaldas todavía tienen workflows activos: si tu trigger se ejecuta dos veces y no sabes por qué, busca ahí primero. Es también una de las puertas de entrada a la recursión de la lección siguiente.",
         en: "If a workflow rule (the old automation, from before Flow) has a field update, when it applies Salesforce runs the record's before update and after update triggers again, one more time. Many orgs with years behind them still have active workflows: if your trigger runs twice and you do not know why, look there first. It is also one of the entry points to next lesson's recursion.",
+      },
+    },
+    {
+      type: "h",
+      text: { es: "Guardado no es confirmado: ¿quién ve el cambio?", en: "Saved is not confirmed: who sees the change?" },
+    },
+    {
+      type: "p",
+      text: {
+        es: "La última consecuencia de la lista merece verse despacio. Entre que tu registro se guarda y que el cambio es definitivo hay un rato, y en ese rato no todo el mundo ve lo mismo.",
+        en: "The last consequence on the list deserves a slow look. Between your record being saved and the change being final there is a gap, and during that gap not everyone sees the same.",
+      },
+    },
+    {
+      type: "livecode",
+      parts: [
+        {
+          file: "Execute Anonymous",
+          code: {
+            es: `Case c = [
+    SELECT Id, Priority FROM Case
+    WHERE CaseNumber = '00001234'
+];
+c.Priority = 'High';
+update c;
+
+Case again = [
+    SELECT Priority FROM Case WHERE Id = :c.Id
+];
+System.debug(again.Priority);
+
+insert new Task(
+    WhatId = c.Id, Subject = 'Revisar caso');`,
+            en: `Case c = [
+    SELECT Id, Priority FROM Case
+    WHERE CaseNumber = '00001234'
+];
+c.Priority = 'High';
+update c;
+
+Case again = [
+    SELECT Priority FROM Case WHERE Id = :c.Id
+];
+System.debug(again.Priority);
+
+insert new Task(
+    WhatId = c.Id, Subject = 'Review case');`,
+          },
+        },
+      ],
+      panel: { es: "El mismo caso, visto por dos", en: "The same case, seen by two" },
+      steps: [
+        {
+          title: { es: "Los dos ven lo mismo", en: "Both see the same" },
+          text: {
+            es: "Tu código lee el caso. Una compañera lo tiene abierto en su pantalla. De momento, Medium para todo el mundo.",
+            en: "Your code reads the case. A colleague has it open on their screen. For now, Medium for everyone.",
+          },
+          at: [0, 1, 4],
+          objects: [
+            {
+              name: { es: "Lo que ve tu código", en: "What your code sees" },
+              db: true,
+              fields: [
+                { name: "Priority", value: { es: "Medium", en: "Medium" } },
+              ],
+            },
+            {
+              name: { es: "Lo que ve otra persona", en: "What someone else sees" },
+              db: true,
+              fields: [
+                { name: "Priority", value: { es: "Medium", en: "Medium" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: guardado, sin confirmar", en: "Your turn: saved, not confirmed" },
+          text: {
+            es: "El update ya se ha hecho y tus triggers han corrido, pero la transacción no ha terminado. Si tu compañera recarga el caso ahora, ¿qué prioridad ve?",
+            en: "The update is done and your triggers have run, but the transaction has not finished. If your colleague reloads the case now, which priority do they see?",
+          },
+          at: [0, 6, 6],
+          guess: {
+            options: ["High", "Medium"],
+            answer: 1,
+            right: { es: "Eso es: ve Medium. Hasta que la transacción termina, el valor nuevo solo existe para tu código.", en: "That is it: they see Medium. Until the transaction ends, the new value only exists for your code." },
+            wrong: { es: "Ve Medium. Hasta que la transacción termina, el valor nuevo solo existe para tu código.", en: "They see Medium. Until the transaction ends, the new value only exists for your code." },
+          },
+          objects: [
+            {
+              name: { es: "Lo que ve tu código", en: "What your code sees" },
+              db: true,
+              fields: [
+                { name: "Priority", value: { es: "High", en: "High" }, fresh: true },
+              ],
+            },
+            {
+              name: { es: "Lo que ve otra persona", en: "What someone else sees" },
+              db: true,
+              fields: [
+                { name: "Priority", value: { es: "Medium", en: "Medium" }, secret: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Tu código sí ve lo nuevo", en: "Your code does see the new value" },
+          text: {
+            es: "Vuelves a consultar el caso y sale High. Dentro de tu transacción, lo guardado ya cuenta: también para tus triggers y tus flows after.",
+            en: "You query the case again and get High. Inside your transaction, what is saved already counts: for your after triggers and flows too.",
+          },
+          at: [0, 8, 11],
+          objects: [
+            {
+              name: { es: "Lo que ve tu código", en: "What your code sees" },
+              db: true,
+              fields: [
+                { name: "Priority", value: { es: "High", en: "High" } },
+              ],
+            },
+            {
+              name: { es: "Lo que ve otra persona", en: "What someone else sees" },
+              db: true,
+              fields: [
+                { name: "Priority", value: { es: "Medium", en: "Medium" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "El final: commit", en: "The end: commit" },
+          text: {
+            es: "Cuando todo ha ido bien, Salesforce confirma los cambios de golpe. Eso es el [[commit]]: ahora los ve todo el mundo, y ahora salen los correos que mandara tu código.",
+            en: "When everything has gone well, Salesforce confirms the changes all at once. That is the [[commit]]: now everyone sees them, and now any emails your code sent go out.",
+          },
+          at: [0, 13, 14],
+          objects: [
+            {
+              name: { es: "Lo que ve tu código", en: "What your code sees" },
+              db: true,
+              fields: [
+                { name: "Priority", value: { es: "High", en: "High" } },
+              ],
+            },
+            {
+              name: { es: "Lo que ve otra persona", en: "What someone else sees" },
+              db: true,
+              fields: [
+                { name: "Priority", value: { es: "High", en: "High" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "¿Y si falla la última línea?", en: "What if the last line fails?" },
+          text: {
+            es: "No hay commit. Se deshace todo, también el update que ya había funcionado, y tu compañera no llegó a ver nada raro.",
+            en: "There is no commit. Everything is undone, including the update that had already worked, and your colleague never saw anything odd.",
+          },
+          at: [0, 13, 14],
+          objects: [
+            {
+              name: { es: "Lo que ve tu código", en: "What your code sees" },
+              db: true,
+              fields: [
+                { name: "Priority", value: { es: "Medium", en: "Medium" }, fresh: true },
+              ],
+            },
+            {
+              name: { es: "Lo que ve otra persona", en: "What someone else sees" },
+              db: true,
+              fields: [
+                { name: "Priority", value: { es: "Medium", en: "Medium" } },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: "callout",
+      variant: "tip",
+      title: { es: "No lo confundas con un savepoint", en: "Do not confuse it with a savepoint" },
+      text: {
+        es: "Ese «guardado sin confirmar» lo hace Salesforce solo, siempre. El [[savepoint]] del Módulo 4 es otra cosa: una marca que pones tú con Database.setSavepoint() para poder volver a ella. Y el commit no se escribe: en Apex no hay ninguna instrucción commit, ocurre solo al terminar.",
+        en: "That “saved but not confirmed” state is Salesforce's own doing, always. Module 4's [[savepoint]] is something else: a marker you set with Database.setSavepoint() so you can go back to it. And you do not write the commit: Apex has no commit statement, it happens by itself at the end.",
       },
     },
     {
@@ -360,6 +547,25 @@ export const l04OrdenEjecucion: Lesson = {
       explain: {
         es: "El padre se actualiza y recorre su propio orden de ejecución. Por eso un roll-up puede despertar código que no esperabas.",
         en: "The parent is updated and goes through its own order of execution. That is why a roll-up can wake up code you did not expect.",
+      },
+      tags: ["predict-output"],
+    },
+    {
+      id: "m06-l04-q7",
+      kind: "single",
+      prompt: {
+        es: "Tu trigger after update está a medias: el caso ya se guardó con prioridad 'High', pero la transacción no ha terminado. Otra persona abre ese caso. ¿Qué ve?",
+        en: "Your after update trigger is halfway through: the case has been saved with 'High' priority, but the transaction has not finished. Someone else opens that case. What do they see?",
+      },
+      options: [
+        { es: "La prioridad 'High'", en: "The 'High' priority" },
+        { es: "La prioridad anterior: los cambios se ven tras el commit", en: "The previous priority: changes are visible after the commit" },
+        { es: "Un error, porque el registro está a medias", en: "An error, because the record is half done" },
+      ],
+      answer: 1,
+      explain: {
+        es: "Hasta el [[commit]], lo nuevo solo lo ve tu propia transacción. Si algo falla antes, se deshace y nadie llegó a verlo.",
+        en: "Until the [[commit]], only your own transaction sees the new values. If something fails before it, everything is undone and nobody ever saw it.",
       },
       tags: ["predict-output"],
     },

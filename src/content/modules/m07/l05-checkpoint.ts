@@ -239,15 +239,15 @@ export const l05Checkpoint: Lesson = {
     {
       type: "p",
       text: {
-        es: "3 · El servicio. El subflow de Apex: métodos static que reciben listas y no saben nada de triggers, así que el trigger, un botón o un proceso nocturno los llaman igual. Cambia los registros; guardar es cosa de quien lo llama. Importa porque una regla que cambia se cambia en un solo sitio.",
-        en: "3 · The service. Apex's subflow: static methods that take lists and know nothing about triggers, so the trigger, a button or a nightly job call them the same way. It changes records; saving is the caller's job. It matters because a rule that changes is changed in one place.",
+        es: "3 · El servicio. El subflow de Apex: métodos static que reciben listas y no saben nada de triggers, así que el trigger, un botón o un proceso nocturno los llaman igual. Cambia los registros; guardar es cosa de quien lo llama. Importa porque una regla que cambia se cambia en un solo sitio. En otros equipos oirás «helper» para esta misma capa.",
+        en: "3 · The service. Apex's subflow: static methods that take lists and know nothing about triggers, so the trigger, a button or a nightly job call them the same way. It changes records; saving is the caller's job. It matters because a rule that changes is changed in one place. In other teams you will hear “helper” for this same layer.",
       },
     },
     {
       type: "p",
       text: {
-        es: "4 · La guardia y el interruptor. Un static Set<Id> en el servicio impide hacer dos veces lo mismo en una transacción, incluso cuando una regla de workflow vuelve a disparar el trigger con el Trigger.old de antes. Y un permiso personalizado apaga todas las reglas para quien hace una migración, igual que tu NOT($Permission.Bypass…) en las reglas de validación.",
-        en: "4 · The guard and the switch. A static Set<Id> in the service stops the same thing happening twice in a transaction, even when a workflow rule fires the trigger again with the old Trigger.old. And a custom permission turns every rule off for whoever runs a migration, just like your NOT($Permission.Bypass…) in validation rules.",
+        es: "4 · La guardia y el interruptor. Un static Set<Id> en el servicio impide hacer dos veces lo mismo en una transacción, incluso cuando una regla de workflow vuelve a disparar el trigger con el Trigger.old de antes. Y un permiso personalizado apaga todas las reglas para quien hace una migración, igual que tu NOT($Permission.Bypass…) en las reglas de validación. Para apagarlo a todo el mundo sin desplegar, un registro de Custom Metadata.",
+        en: "4 · The guard and the switch. A static Set<Id> in the service stops the same thing happening twice in a transaction, even when a workflow rule fires the trigger again with the old Trigger.old. And a custom permission turns every rule off for whoever runs a migration, just like your NOT($Permission.Bypass…) in validation rules. To turn it off for everyone without deploying, a Custom Metadata record.",
       },
     },
     {

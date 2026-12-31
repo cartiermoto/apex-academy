@@ -207,7 +207,7 @@ export const l04GuardiaBypass: Lesson = {
   slug: "guardia-y-bypass",
   n: 4,
   kind: "lesson",
-  minutes: 36,
+  minutes: 42,
   warmup: {
     title: { es: "¿Te acuerdas? · Repaso de la lección 3", en: "Remember? · Review of lesson 3" },
     prompt: { es: "El botón «Recalcular prioridad» aplica la regla del servicio a casos que ya existen. ¿Qué tiene que hacer después?", en: "The «Recalculate priority» button applies the service's rule to cases that already exist. What must it do afterwards?" },
@@ -411,6 +411,275 @@ export const l04GuardiaBypass: Lesson = {
       },
     },
     {
+      type: "h",
+      text: { es: "Y si hay que apagarlo para todos", en: "And if it has to be off for everyone" },
+    },
+    {
+      type: "p",
+      text: {
+        es: "El permiso apaga el trigger para una persona. ¿Y si las reglas ya no se usan, o fallan y hay que pararlas ya para toda la org? Un trigger tiene su casilla Is Active, y en un sandbox la quitas desde Setup. En producción no te deja: hay que desplegar el trigger como Inactive, con sus tests y sus esperas. Muchos equipos dejan preparado un segundo interruptor que un Admin puede tocar en Setup.",
+        en: "The permission turns the trigger off for one person. What if the rules are no longer used, or they fail and must stop right now for the whole org? A trigger has its Is Active checkbox, and in a sandbox you untick it from Setup. In production you cannot: you have to deploy the trigger as Inactive, with its tests and its waiting. Many teams keep a second switch ready that an Admin can flip in Setup.",
+      },
+    },
+    {
+      type: "livecode",
+      parts: [
+        {
+          file: "CaseTrigger",
+          code: {
+            es: `trigger CaseTrigger on Case (
+        before insert, after insert, after update) {
+    if (FeatureManagement.checkPermission(
+            'Bypass_Case_Triggers')) {
+        return;
+    }
+    if (!TriggerSwitch.isOn('CaseTrigger')) {
+        return;
+    }
+    CaseTriggerHandler handler = new CaseTriggerHandler();
+    switch on Trigger.operationType { /* … */ }
+}`,
+            en: `trigger CaseTrigger on Case (
+        before insert, after insert, after update) {
+    if (FeatureManagement.checkPermission(
+            'Bypass_Case_Triggers')) {
+        return;
+    }
+    if (!TriggerSwitch.isOn('CaseTrigger')) {
+        return;
+    }
+    CaseTriggerHandler handler = new CaseTriggerHandler();
+    switch on Trigger.operationType { /* … */ }
+}`,
+          },
+        },
+        {
+          file: "TriggerSwitch",
+          code: {
+            es: `public with sharing class TriggerSwitch {
+
+    public static Boolean isOn(String triggerName) {
+        Trigger_Setting__mdt setting =
+            Trigger_Setting__mdt.getInstance(triggerName);
+        return setting == null || setting.Is_Active__c;
+    }
+}`,
+            en: `public with sharing class TriggerSwitch {
+
+    public static Boolean isOn(String triggerName) {
+        Trigger_Setting__mdt setting =
+            Trigger_Setting__mdt.getInstance(triggerName);
+        return setting == null || setting.Is_Active__c;
+    }
+}`,
+          },
+        },
+      ],
+      panel: { es: "Quién guarda y cómo están los interruptores", en: "Who is saving and how the switches are set" },
+      steps: [
+        {
+          title: { es: "Un agente guarda un caso", en: "An agent saves a case" },
+          text: {
+            es: "Primer interruptor: ¿tiene el permiso de bypass? No lo tiene, así que el código sigue.",
+            en: "First switch: do they hold the bypass permission? They do not, so the code carries on.",
+          },
+          at: [0, 3, 6],
+          objects: [
+            {
+              name: { es: "Quien guarda", en: "Who saves" },
+              fields: [
+                { name: { es: "usuario", en: "user" }, value: { es: "agente", en: "agent" } },
+                { name: { es: "permiso", en: "permission" }, value: { es: "no", en: "no" } },
+              ],
+            },
+            {
+              name: "Custom Metadata",
+              fields: [
+                { name: { es: "registro", en: "record" }, value: { es: "CaseTrigger", en: "CaseTrigger" } },
+                { name: "Is_Active__c", value: { es: "true", en: "true" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "El segundo pregunta a la org", en: "The second one asks the org" },
+          text: {
+            es: "getInstance busca el registro llamado CaseTrigger. Es configuración, no datos: un registro de [[metadatos-personalizados|Custom Metadata]] que tú editas en Setup.",
+            en: "getInstance looks for the record called CaseTrigger. It is configuration, not data: a [[metadatos-personalizados|Custom Metadata]] record you edit in Setup.",
+          },
+          at: [1, 4, 5],
+          objects: [
+            {
+              name: { es: "Quien guarda", en: "Who saves" },
+              fields: [
+                { name: { es: "usuario", en: "user" }, value: { es: "agente", en: "agent" } },
+                { name: { es: "permiso", en: "permission" }, value: { es: "no", en: "no" } },
+              ],
+            },
+            {
+              name: "Custom Metadata",
+              fields: [
+                { name: { es: "registro", en: "record" }, value: { es: "CaseTrigger", en: "CaseTrigger" } },
+                { name: "Is_Active__c", value: { es: "true", en: "true" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Encendido: se aplican las reglas", en: "On: the rules apply" },
+          text: {
+            es: "Is_Active__c está marcado, así que el handler trabaja y el caso sube a High.",
+            en: "Is_Active__c is ticked, so the handler does its job and the case goes up to High.",
+          },
+          at: [0, 10, 11],
+          objects: [
+            {
+              name: "Custom Metadata",
+              fields: [
+                { name: { es: "registro", en: "record" }, value: { es: "CaseTrigger", en: "CaseTrigger" } },
+                { name: "Is_Active__c", value: { es: "true", en: "true" } },
+              ],
+            },
+            {
+              name: { es: "Caso de cuenta Hot", en: "Hot account's case" },
+              fields: [
+                { name: "Priority", value: { es: "High", en: "High" }, fresh: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Guarda el usuario de la migración", en: "The migration user saves" },
+          text: {
+            es: "Tiene el permiso: return, y no se aplica ninguna regla. Solo para él; los agentes siguen como siempre.",
+            en: "They hold the permission: return, and no rule applies. Only for them; agents carry on as usual.",
+          },
+          at: [0, 3, 6],
+          objects: [
+            {
+              name: { es: "Quien guarda", en: "Who saves" },
+              fields: [
+                { name: { es: "usuario", en: "user" }, value: { es: "migración", en: "migration" } },
+                { name: { es: "permiso", en: "permission" }, value: { es: "sí", en: "yes" } },
+              ],
+            },
+            {
+              name: "Custom Metadata",
+              fields: [
+                { name: { es: "registro", en: "record" }, value: { es: "CaseTrigger", en: "CaseTrigger" } },
+                { name: "Is_Active__c", value: { es: "true", en: "true" } },
+              ],
+            },
+            {
+              name: { es: "Caso de cuenta Hot", en: "Hot account's case" },
+              fields: [
+                { name: "Priority", value: { es: "Medium", en: "Medium" } },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "Te toca: desmarcas la casilla", en: "Your turn: you untick the box" },
+          text: {
+            es: "Entras en Setup y quitas Is Active del registro. Ahora un agente, sin permiso de bypass, guarda un caso de una cuenta Hot. ¿Qué prioridad queda?",
+            en: "You go to Setup and untick Is Active on the record. Now an agent, with no bypass permission, saves a Hot account's case. Which priority is left?",
+          },
+          at: [0, 7, 9],
+          guess: {
+            options: ["High", "Medium"],
+            answer: 1,
+            right: { es: "Eso es: queda Medium. Este interruptor apaga las reglas para todo el mundo, y sin desplegar nada.", en: "That is it: Medium is left. This switch turns the rules off for everyone, and without deploying anything." },
+            wrong: { es: "Queda Medium. Este interruptor apaga las reglas para todo el mundo, y sin desplegar nada.", en: "Medium is left. This switch turns the rules off for everyone, and without deploying anything." },
+          },
+          objects: [
+            {
+              name: "Custom Metadata",
+              fields: [
+                { name: { es: "registro", en: "record" }, value: { es: "CaseTrigger", en: "CaseTrigger" } },
+                { name: "Is_Active__c", value: { es: "false", en: "false" }, fresh: true },
+              ],
+            },
+            {
+              name: { es: "Caso de cuenta Hot", en: "Hot account's case" },
+              fields: [
+                { name: "Priority", value: { es: "Medium", en: "Medium" }, secret: true },
+              ],
+            },
+          ],
+        },
+        {
+          title: { es: "¿Y si nadie creó el registro?", en: "What if nobody created the record?" },
+          text: {
+            es: "getInstance devuelve null. Por eso el código pregunta antes por null: si falta el registro, el trigger funciona. Un olvido no debe apagar tu automatización.",
+            en: "getInstance returns null. That is why the code checks for null first: if the record is missing, the trigger works. An oversight must not switch off your automation.",
+          },
+          at: [1, 6, 6],
+          objects: [
+            {
+              name: "Custom Metadata",
+              refs: ["setting"],
+              fields: [],
+              result: { es: "null", en: "null" },
+            },
+            {
+              name: { es: "Caso de cuenta Hot", en: "Hot account's case" },
+              fields: [
+                { name: "Priority", value: { es: "High", en: "High" }, fresh: true },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: "table",
+      head: [
+        { es: "Interruptor", en: "Switch" },
+        { es: "A quién apaga", en: "Who it turns off" },
+        { es: "En producción", en: "In production" },
+        { es: "Úsalo para…", en: "Use it for…" },
+      ],
+      rows: [
+        [
+          { es: "Permiso personalizado", en: "Custom permission" },
+          { es: "A quien se lo asignes", en: "Whoever you assign it to" },
+          { es: "Lo asignas en Setup", en: "You assign it in Setup" },
+          { es: "Migraciones e integraciones", en: "Migrations and integrations" },
+        ],
+        [
+          { es: "Custom Metadata", en: "Custom Metadata" },
+          { es: "A todo el mundo", en: "Everyone" },
+          { es: "Editas el registro en Setup", en: "You edit the record in Setup" },
+          { es: "Parar una regla que falla", en: "Stopping a rule that fails" },
+        ],
+        [
+          { es: "Casilla Is Active", en: "Is Active checkbox" },
+          { es: "A todo el mundo", en: "Everyone" },
+          { es: "Exige un despliegue", en: "Needs a deployment" },
+          { es: "Retirar un trigger para siempre", en: "Retiring a trigger for good" },
+        ],
+      ],
+    },
+    {
+      type: "callout",
+      variant: "warn",
+      title: { es: "Lo que se guarda con el trigger apagado se queda sin sus reglas", en: "What is saved while the trigger is off misses its rules" },
+      text: {
+        es: "Cuando lo vuelves a encender, el trigger no revisa lo que pasó mientras tanto. Los casos de esas horas se quedan sin prioridad y sin tarea hasta que alguien los corrija. Tú ya tienes con qué: CaseActions.recalculatePriority, la puerta que abriste en la tarea 3.",
+        en: "When you turn it back on, the trigger does not review what happened in the meantime. The cases from those hours are left with no priority and no task until someone fixes them. You already have the tool for the priority: CaseActions.recalculatePriority, the door you opened in task 3.",
+      },
+    },
+    {
+      type: "callout",
+      variant: "tip",
+      fold: true,
+      title: { es: "Cómo se crea el interruptor de Custom Metadata", en: "How to create the Custom Metadata switch" },
+      text: {
+        es: "Setup → Custom Metadata Types → New: etiqueta «Trigger Setting», nombre Trigger_Setting. Añádele un campo Checkbox llamado Is Active. Luego Manage Trigger Settings → New: un registro llamado CaseTrigger, con la casilla marcada. Es opcional: el taller solo te pide el permiso.",
+        en: "Setup → Custom Metadata Types → New: label “Trigger Setting”, name Trigger_Setting. Add a Checkbox field called Is Active. Then Manage Trigger Settings → New: a record called CaseTrigger, with the box ticked. It is optional: the workshop only asks for the permission.",
+      },
+    },
+    {
       type: "callout",
       variant: "tip",
       title: { es: "En tu Developer Org", en: "In your Developer Org" },
@@ -573,6 +842,25 @@ export const l04GuardiaBypass: Lesson = {
       explain: {
         es: "NOT($Permission.Bypass_Validation). En Apex, lo mismo es FeatureManagement.checkPermission('Bypass_Validation').",
         en: "NOT($Permission.Bypass_Validation). In Apex, the same thing is FeatureManagement.checkPermission('Bypass_Validation').",
+      },
+      tags: ["interleaving"],
+    },
+    {
+      id: "m07-l04-q8",
+      kind: "single",
+      prompt: {
+        es: "Viernes por la tarde: una regla de casos falla en producción y nadie puede guardar. ¿Qué la para para todos sin desplegar código?",
+        en: "Friday afternoon: a case rule fails in production and nobody can save. What stops it for everyone without deploying code?",
+      },
+      options: [
+        { es: "Quitar la casilla Is Active del trigger en producción", en: "Unticking the trigger's Is Active box in production" },
+        { es: "Desmarcar el registro de Custom Metadata que consulta el trigger", en: "Unticking the Custom Metadata record the trigger checks" },
+        { es: "Borrar el trigger desde la Developer Console", en: "Deleting the trigger from the Developer Console" },
+      ],
+      answer: 1,
+      explain: {
+        es: "El registro se edita en Setup y el efecto es inmediato, si el trigger se escribió para consultarlo. En producción no se puede editar ni borrar un trigger directamente: hace falta un despliegue.",
+        en: "The record is edited in Setup and takes effect straight away, provided the trigger was written to check it. In production you cannot edit or delete a trigger directly: it takes a deployment.",
       },
       tags: ["interleaving"],
     },

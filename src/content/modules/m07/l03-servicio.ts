@@ -155,7 +155,7 @@ export const l03Servicio: Lesson = {
   slug: "clases-de-servicio",
   n: 3,
   kind: "lesson",
-  minutes: 34,
+  minutes: 40,
   warmup: {
     title: { es: "¿Te acuerdas? · Repaso de la lección 2", en: "Remember? · Review of lesson 2" },
     prompt: { es: "¿Qué debe quedar dentro del trigger delgado?", en: "What should remain inside the thin trigger?" },
@@ -299,6 +299,95 @@ public with sharing class CaseEscalationService {
     },
     {
       type: "h",
+      text: { es: "Helper, servicio, utilidades: los nombres que vas a oír", en: "Helper, service, utility: the names you will hear" },
+    },
+    {
+      type: "p",
+      text: {
+        es: "En muchos equipos, y en muchos cursos, las capas se cuentan así: trigger, handler, [[helper]] y utility. Es la misma idea que estás construyendo, con otros apellidos:",
+        en: "In many teams, and many courses, the layers are told like this: trigger, handler, [[helper]] and utility. It is the same idea you are building, under other names:",
+      },
+    },
+    {
+      type: "table",
+      head: [
+        { es: "Capa", en: "Layer" },
+        { es: "Qué hace", en: "What it does" },
+        { es: "En nuestro caso", en: "In our case" },
+      ],
+      rows: [
+        [
+          { es: "Trigger", en: "Trigger" },
+          { es: "Avisa de que algo ha pasado.", en: "Says that something happened." },
+          { es: "CaseTrigger", en: "CaseTrigger" },
+        ],
+        [
+          { es: "Handler", en: "Handler" },
+          { es: "Decide qué se hace en cada evento y en qué orden.", en: "Decides what is done on each event and in which order." },
+          { es: "CaseTriggerHandler", en: "CaseTriggerHandler" },
+        ],
+        [
+          { es: "Helper o servicio", en: "Helper or service" },
+          { es: "Contiene la regla de negocio.", en: "Holds the business rule." },
+          { es: "CaseEscalationService", en: "CaseEscalationService" },
+        ],
+        [
+          { es: "Utility", en: "Utility" },
+          { es: "Tareas genéricas que sirven para cualquier objeto.", en: "Generic chores that work for any object." },
+          { es: "RecordUtils (aquí abajo)", en: "RecordUtils (just below)" },
+        ],
+      ],
+    },
+    {
+      type: "p",
+      text: {
+        es: "¿Helper o servicio? Depende del equipo, y a veces se usan como sinónimos. La costumbre es llamar helper a la clase que solo ayuda a un trigger (CaseTriggerHelper) y servicio a la que se puede llamar desde cualquier puerta. Como la tuya la va a llamar también un botón, aquí se llama servicio. La utility es fácil de reconocer: no sabe nada de casos ni de prioridades.",
+        en: "Helper or service? It depends on the team, and sometimes they are used as synonyms. The custom is to call helper the class that only helps one trigger (CaseTriggerHelper), and service the one any door can call. Since a button will call yours too, here it is a service. The utility is easy to spot: it knows nothing about cases or priorities.",
+      },
+    },
+    {
+      type: "code",
+      code: {
+        es: `public with sharing class RecordUtils {
+    // Junta los Ids de un campo, sea cual sea el objeto
+    public static Set<Id> collectIds(List<SObject> records, String fieldName) {
+        Set<Id> ids = new Set<Id>();
+        for (SObject r : records) {
+            Id value = (Id) r.get(fieldName);
+            if (value != null) {
+                ids.add(value);
+            }
+        }
+        return ids;
+    }
+}
+
+// En el servicio, el bucle que junta cuentas se queda en una línea:
+Set<Id> accountIds = RecordUtils.collectIds(cases, 'AccountId');`,
+        en: `public with sharing class RecordUtils {
+    // Gathers a field's Ids, whatever the object
+    public static Set<Id> collectIds(List<SObject> records, String fieldName) {
+        Set<Id> ids = new Set<Id>();
+        for (SObject r : records) {
+            Id value = (Id) r.get(fieldName);
+            if (value != null) {
+                ids.add(value);
+            }
+        }
+        return ids;
+    }
+}
+
+// In the service, the loop that gathers accounts becomes one line:
+Set<Id> accountIds = RecordUtils.collectIds(cases, 'AccountId');`,
+      },
+      caption: {
+        es: "Sirve igual para Contact o para Opportunity. En el taller no la necesitas: es para que la reconozcas cuando la veas.",
+        en: "It works just as well for Contact or Opportunity. You do not need it in the workshop: it is here so you recognise one when you see it.",
+      },
+    },
+    {
+      type: "h",
       text: { es: "Quién guarda: la pregunta que decide el diseño", en: "Who saves: the question that decides the design" },
     },
     {
@@ -349,6 +438,52 @@ public with sharing class CaseEscalationService {
         es: "Ni Trigger.new, ni Trigger.isInsert, ni nada que empiece por Trigger. Si el servicio preguntara «¿estoy en un trigger?», volvería a estar atado a una sola puerta. Recibe una lista, aplica la regla y termina: le da igual quién lo llame.",
         en: "No Trigger.new, no Trigger.isInsert, nothing starting with Trigger. If the service asked “am I in a trigger?”, it would be tied to a single door again. It takes a list, applies the rule and finishes: it does not care who calls it.",
       },
+    },
+    {
+      type: "h",
+      text: { es: "¿Quién puede ejecutar tu clase?", en: "Who can run your class?" },
+    },
+    {
+      type: "p",
+      text: {
+        es: "El trigger salta con cualquiera que guarde un caso: no hay ninguna casilla que lo limite por usuario. Un botón es distinto. Cuando alguien llama a tu clase desde una pantalla (un Lightning Web Component, por ejemplo), Salesforce mira si tiene acceso a ella: es la sección Apex Class Access del perfil o del permission set. Si el botón te funciona a ti, que eres Admin, y a un agente le da error, mira ahí primero.",
+        en: "The trigger fires for anyone who saves a case: there is no checkbox limiting it per user. A button is different. When someone calls your class from a screen (a Lightning Web Component, for example), Salesforce checks whether they have access to it: that is the Apex Class Access section of the profile or permission set. If the button works for you, an Admin, and gives an agent an error, look there first.",
+      },
+    },
+    {
+      type: "table",
+      head: [
+        { es: "", en: "" },
+        { es: "Perfil y permission sets", en: "Profile and permission sets" },
+        { es: "Rol", en: "Role" },
+      ],
+      rows: [
+        [
+          { es: "Responde a", en: "Answers" },
+          { es: "¿Qué puede HACER este usuario?", en: "What can this user DO?" },
+          { es: "¿Qué REGISTROS ve?", en: "Which RECORDS do they see?" },
+        ],
+        [
+          { es: "Por ejemplo", en: "For example" },
+          { es: "Crear casos, ver un campo, ejecutar una clase.", en: "Create cases, see a field, run a class." },
+          { es: "Ver los casos de quienes están por debajo en la jerarquía.", en: "See the cases of those below them in the hierarchy." },
+        ],
+        [
+          { es: "En tu código", en: "In your code" },
+          { es: "Acceso a la clase", en: "Class access" },
+          { es: "with sharing (Módulo 12)", en: "with sharing (Module 12)" },
+        ],
+      ],
+    },
+    {
+      type: "callout",
+      variant: "admin",
+      title: { es: "La pregunta que cae en las entrevistas", en: "The question that comes up in interviews" },
+      text: {
+        es: "«¿Qué diferencia hay entre perfil y rol?» suele caer de las primeras, y como Admin la tienes ganada. Yo la respondo así: el perfil y los permission sets dicen qué puedes hacer; el rol, junto con las reglas de sharing, qué registros ves. Y si quieres nota, añade la excepción: permisos como View All Data se dan en el perfil o en un permission set y se saltan el sharing.",
+        en: "“What is the difference between a profile and a role?” is often one of the first, and as an Admin you have it won. I answer it like this: the profile and permission sets say what you can do; the role, together with sharing rules, which records you see. And for extra credit, add the exception: permissions such as View All Data are granted in the profile or a permission set and bypass sharing.",
+      },
+      voice: "otter",
     },
     {
       type: "callout",
@@ -506,6 +641,45 @@ CaseEscalationService.applyPriorityRules(cases);`,
         en: "When records come from a query, they only carry the fields you asked for. From the trigger they arrived complete; from the button, you must ask for what the rule will read.",
       },
       tags: ["find-error"],
+    },
+    {
+      id: "m07-l03-q7",
+      kind: "single",
+      prompt: {
+        es: "El botón «Recalcular prioridad» te funciona a ti, que eres Admin, pero a un agente le da un error de acceso a la clase. ¿Qué revisas primero?",
+        en: "The “Recalculate priority” button works for you, an Admin, but gives an agent a class access error. What do you check first?",
+      },
+      options: [
+        { es: "Su rol en la jerarquía", en: "Their role in the hierarchy" },
+        { es: "El Apex Class Access de su perfil o de un permission set", en: "The Apex Class Access of their profile or a permission set" },
+        { es: "Si el trigger está activo", en: "Whether the trigger is active" },
+        { es: "Las reglas de sharing de Case", en: "Case sharing rules" },
+      ],
+      answer: 1,
+      explain: {
+        es: "Ejecutar una clase es algo que se puede HACER: perfil o permission set. El rol y el sharing deciden qué registros se ven.",
+        en: "Running a class is something a user can DO: profile or permission set. Role and sharing decide which records they see.",
+      },
+      tags: ["interleaving"],
+    },
+    {
+      id: "m07-l03-q8",
+      kind: "single",
+      prompt: {
+        es: "En un equipo nuevo te dicen: «la regla va en el helper, no en el handler». ¿Qué te están pidiendo?",
+        en: "In a new team they tell you: “the rule goes in the helper, not in the handler”. What are they asking of you?",
+      },
+      options: [
+        { es: "Que el handler solo reparta el trabajo y la regla viva en otra clase", en: "That the handler only hands out the work and the rule lives in another class" },
+        { es: "Que escribas la regla dentro del trigger", en: "That you write the rule inside the trigger" },
+        { es: "Que la regla sea genérica y sirva para cualquier objeto", en: "That the rule is generic and works for any object" },
+      ],
+      answer: 0,
+      explain: {
+        es: "Es la misma separación que has hecho con el servicio. Lo genérico, lo que sirve para cualquier objeto, sería una utility.",
+        en: "It is the same split you made with the service. The generic part, which works for any object, would be a utility.",
+      },
+      tags: ["recall"],
     },
   ],
 
